@@ -247,58 +247,6 @@ class _AdminHouseFormScreenState extends State<AdminHouseFormScreen> {
     }
   }
 
-  Future<void> _handleDelete() async {
-    if (!widget.isEditing) return;
-
-    final confirm = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Delete Boarding House'),
-        content: Text(
-          'Are you sure you want to delete "${widget.house!.houseName}"? All rooms inside will be permanently deleted.',
-        ),
-        actions: [
-          KosMateCancelButton(
-            isOutlined: false,
-            onPressed: () => Navigator.pop(ctx, false),
-          ),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppTheme.destructiveColor,
-              foregroundColor: Colors.white,
-            ),
-            child: const Text('Delete'),
-          ),
-        ],
-      ),
-    );
-
-    if (confirm != true || !mounted) return;
-
-    setState(() => _isSaving = true);
-    final messenger = ScaffoldMessenger.of(context);
-    try {
-      await _houseService.deleteHouse(widget.house!.houseId);
-      messenger.showSnackBar(
-        const SnackBar(
-          content: Text('House deleted successfully!'),
-          backgroundColor: AppTheme.successColor,
-        ),
-      );
-      if (mounted) Navigator.pop(context, true);
-    } catch (e) {
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text('Failed to delete house: $e'),
-          backgroundColor: AppTheme.destructiveColor,
-        ),
-      );
-    } finally {
-      if (mounted) setState(() => _isSaving = false);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -526,36 +474,6 @@ class _AdminHouseFormScreenState extends State<AdminHouseFormScreen> {
                         ),
                       ],
                     ),
-
-                    if (widget.isEditing) ...[
-                      const SizedBox(height: 16),
-                      SizedBox(
-                        width: double.infinity,
-                        child: OutlinedButton.icon(
-                          onPressed: _isSaving ? null : _handleDelete,
-                          icon: const Icon(
-                            Icons.delete_outline,
-                            color: AppTheme.destructiveColor,
-                          ),
-                          label: const Text(
-                            'Delete House',
-                            style: TextStyle(
-                              color: AppTheme.destructiveColor,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          style: OutlinedButton.styleFrom(
-                            side: const BorderSide(
-                              color: AppTheme.destructiveColor,
-                            ),
-                            padding: const EdgeInsets.symmetric(vertical: 12),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
                   ],
                 ),
               ),

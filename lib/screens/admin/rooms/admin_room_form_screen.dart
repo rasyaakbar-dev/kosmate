@@ -32,9 +32,7 @@ class AdminRoomFormScreen extends StatelessWidget {
           'Floor 2',
           'Floor 3',
         ],
-        allowDelete: true,
         onSaved: (_) => Navigator.pop(context, true),
-        onDeleted: () => Navigator.pop(context, true),
       ),
     );
   }
