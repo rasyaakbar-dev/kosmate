@@ -111,7 +111,6 @@ class KosMateSearchField extends StatelessWidget {
       controller: controller,
       decoration: InputDecoration(
         hintText: hintText,
-        hintStyle: const TextStyle(fontSize: 13, color: AppTheme.textSubtle),
         prefixIcon: const Icon(
           Icons.search,
           color: AppTheme.textMuted,
@@ -134,24 +133,8 @@ class KosMateSearchField extends StatelessWidget {
                 },
               )
             : null,
-        contentPadding: const EdgeInsets.symmetric(
-          vertical: 10,
-          horizontal: 14,
-        ),
         filled: true,
         fillColor: fillColor,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: AppTheme.borderMedium),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: AppTheme.borderMedium),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: AppTheme.accentColor, width: 1.5),
-        ),
       ),
       onChanged: onChanged,
     );
@@ -213,6 +196,13 @@ class KosMateFilterSortBar<T> extends StatelessWidget {
                 return Padding(
                   padding: const EdgeInsets.only(right: 6.0),
                   child: ChoiceChip(
+                    avatar: Icon(
+                      _filterIconFor(option),
+                      size: 16,
+                      color: isSelected
+                          ? AppTheme.accentColor
+                          : AppTheme.textMuted,
+                    ),
                     label: Text(option),
                     selected: isSelected,
                     showCheckmark: false,
@@ -341,6 +331,26 @@ class KosMateFilterSortBar<T> extends StatelessWidget {
       ],
     );
   }
+}
+
+IconData _filterIconFor(String option) {
+  final normalized = option.toLowerCase();
+  if (normalized == 'all') return Icons.tune_rounded;
+  if (normalized.contains('available')) return Icons.check_circle_outline;
+  if (normalized.contains('photo') || normalized.contains('image')) {
+    return Icons.photo_outlined;
+  }
+  if (normalized.contains('pending')) return Icons.pending_actions_outlined;
+  if (normalized.contains('paid')) return Icons.payments_outlined;
+  if (normalized.contains('overdue')) return Icons.warning_amber_outlined;
+  if (normalized.contains('resolved')) return Icons.task_alt_rounded;
+  if (normalized.contains('progress')) return Icons.sync_rounded;
+  if (normalized.contains('rejected') || normalized.contains('cancelled')) {
+    return Icons.block_outlined;
+  }
+  if (normalized.contains('active')) return Icons.check_circle_outline;
+  if (normalized.contains('inactive')) return Icons.pause_circle_outline;
+  return Icons.filter_list_rounded;
 }
 
 /// Paginates [items] cleanly, clamping [currentPage] within valid bounds.

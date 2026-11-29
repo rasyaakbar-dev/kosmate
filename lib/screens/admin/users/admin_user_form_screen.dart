@@ -261,58 +261,6 @@ class _AdminUserFormScreenState extends State<AdminUserFormScreen> {
     }
   }
 
-  Future<void> _handleDelete() async {
-    if (!widget.isEditing) return;
-
-    final confirm = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Delete User Account'),
-        content: Text(
-          'Are you sure you want to permanently delete user "${widget.user!.name}" (${widget.user!.email})?\n\nThis will remove all associated user data.',
-        ),
-        actions: [
-          KosMateCancelButton(
-            isOutlined: false,
-            onPressed: () => Navigator.pop(ctx, false),
-          ),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppTheme.destructiveColor,
-              foregroundColor: Colors.white,
-            ),
-            child: const Text('Delete'),
-          ),
-        ],
-      ),
-    );
-
-    if (confirm != true || !mounted) return;
-
-    setState(() => _isLoading = true);
-    final messenger = ScaffoldMessenger.of(context);
-    try {
-      await _userService.deleteUser(widget.user!.userId);
-      messenger.showSnackBar(
-        const SnackBar(
-          content: Text('User deleted successfully!'),
-          backgroundColor: AppTheme.successColor,
-        ),
-      );
-      if (mounted) Navigator.pop(context, true);
-    } catch (e) {
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text('Failed to delete user: $e'),
-          backgroundColor: AppTheme.destructiveColor,
-        ),
-      );
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     ImageProvider? avatarImage;
@@ -543,23 +491,34 @@ class _AdminUserFormScreenState extends State<AdminUserFormScreen> {
                 const SizedBox(height: 16),
               ],
 
-              const Text(
-                'Account role *',
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: AppTheme.textDark,
+              DropdownButtonFormField<UserRole>(
+                value: _selectedRole,
+                isExpanded: true,
+                decoration: const InputDecoration(
+                  labelText: 'Account role',
+                  prefixIcon: Icon(Icons.manage_accounts_outlined),
                 ),
-              ),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 4,
-                children: [
-                  _buildRoleChip('Tenant', UserRole.tenant),
-                  _buildRoleChip('Owner', UserRole.owner),
-                  _buildRoleChip('Admin', UserRole.admin),
-                ],
+                items: UserRole.values
+                    .map(
+                      (role) => DropdownMenuItem(
+                        value: role,
+                        child: Row(
+                          children: [
+                            Icon(_roleIcon(role), size: 18),
+                            const SizedBox(width: 10),
+                            Text(role.displayName),
+                          ],
+                        ),
+                      ),
+                    )
+                    .toList(),
+                onChanged: _isLoading
+                    ? null
+                    : (role) {
+                        if (role != null) {
+                          setState(() => _selectedRole = role);
+                        }
+                      },
               ),
               const SizedBox(height: 28),
 
@@ -583,34 +542,6 @@ class _AdminUserFormScreenState extends State<AdminUserFormScreen> {
                   ),
                 ],
               ),
-
-              if (widget.isEditing) ...[
-                const SizedBox(height: 16),
-                SizedBox(
-                  width: double.infinity,
-                  child: OutlinedButton.icon(
-                    onPressed: _isLoading ? null : _handleDelete,
-                    icon: const Icon(
-                      Icons.delete_outline,
-                      color: AppTheme.destructiveColor,
-                    ),
-                    label: const Text(
-                      'Delete User',
-                      style: TextStyle(
-                        color: AppTheme.destructiveColor,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    style: OutlinedButton.styleFrom(
-                      side: const BorderSide(color: AppTheme.destructiveColor),
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
             ],
           ),
         ),
@@ -618,26 +549,9 @@ class _AdminUserFormScreenState extends State<AdminUserFormScreen> {
     );
   }
 
-  Widget _buildRoleChip(String label, UserRole role) {
-    final isSelected = _selectedRole == role;
-    return ChoiceChip(
-      label: Center(child: Text(label)),
-      selected: isSelected,
-      showCheckmark: false,
-      checkmarkColor: AppTheme.accentColor,
-      selectedColor: AppTheme.primaryLight,
-      backgroundColor: Colors.white,
-      side: BorderSide(
-        color: isSelected ? AppTheme.accentColor : AppTheme.borderMedium,
-        width: isSelected ? 1.5 : 1.0,
-      ),
-      labelStyle: TextStyle(
-        fontFamily: 'Roboto',
-        fontSize: 13,
-        fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-        color: isSelected ? AppTheme.accentColor : AppTheme.textDark,
-      ),
-      onSelected: (_) => setState(() => _selectedRole = role),
-    );
-  }
+  IconData _roleIcon(UserRole role) => switch (role) {
+    UserRole.admin => Icons.admin_panel_settings_outlined,
+    UserRole.owner => Icons.home_work_outlined,
+    UserRole.tenant => Icons.person_outline,
+  };
 }

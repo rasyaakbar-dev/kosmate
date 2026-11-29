@@ -2,6 +2,7 @@ class SupabaseConstants {
   static const String supabaseUrl = 'https://mojbiwkvxanpkpzvamnh.supabase.co';
   static const String supabaseAnonKey =
       'sb_publishable_x-U2wU3iW7Z7YZyND2-E0g_tW-uwkfz';
+  static const String passwordRecoveryRedirect = 'kosmate://reset-password';
 
   static const String usersTable = 'users';
   static const String houseTable = 'house';

@@ -128,7 +128,10 @@ class AuthService {
 
   Future<void> resetPasswordForEmail(String email) async {
     try {
-      await _client.auth.resetPasswordForEmail(email.trim());
+      await _client.auth.resetPasswordForEmail(
+        email.trim(),
+        redirectTo: SupabaseConstants.passwordRecoveryRedirect,
+      );
     } on AuthException catch (e) {
       throw AuthAppException(e.message, code: e.statusCode, cause: e);
     } catch (e) {

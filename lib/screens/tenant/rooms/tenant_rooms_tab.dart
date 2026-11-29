@@ -34,6 +34,8 @@ class _TenantRoomsTabState extends State<TenantRoomsTab> {
   final _roomSearchController = TextEditingController();
   final _minRentController = TextEditingController();
   final _maxRentController = TextEditingController();
+  final _houseMinRentController = TextEditingController();
+  final _houseMaxRentController = TextEditingController();
 
   bool _isLoading = true;
   bool _searchRoomsDirectly = true;
@@ -43,11 +45,10 @@ class _TenantRoomsTabState extends State<TenantRoomsTab> {
 
   List<HouseModel> _houses = [];
   List<RoomModel> _availableRooms = [];
-  Set<int> _houseIdsWithAvailableRooms = {};
   List<String> _selectedFacilities = [];
+  List<String> _selectedHouseFacilities = [];
   String _houseSearchQuery = '';
   String _roomSearchQuery = '';
-  String _houseFilter = 'All';
   String _houseSortId = 'name_asc';
   int _housePage = 1;
   int _housePageSize = 10;
@@ -66,6 +67,8 @@ class _TenantRoomsTabState extends State<TenantRoomsTab> {
     _roomSearchController.dispose();
     _minRentController.dispose();
     _maxRentController.dispose();
+    _houseMinRentController.dispose();
+    _houseMaxRentController.dispose();
     super.dispose();
   }
 
@@ -88,16 +91,12 @@ class _TenantRoomsTabState extends State<TenantRoomsTab> {
 
       List<HouseModel> houses = [];
       List<RoomModel> availableRooms = [];
-      Set<int> houseIdsWithAvailableRooms = {};
       if (active == null) {
         houses = await _houseService.getAllHouses();
         if (houses.isNotEmpty) {
           availableRooms = await _roomService.getRooms(
             status: RoomStatus.available,
           );
-          houseIdsWithAvailableRooms = availableRooms
-              .map((room) => room.houseId)
-              .toSet();
         }
       }
 
@@ -108,7 +107,6 @@ class _TenantRoomsTabState extends State<TenantRoomsTab> {
           _complaints = complaints;
           _houses = houses;
           _availableRooms = availableRooms;
-          _houseIdsWithAvailableRooms = houseIdsWithAvailableRooms;
           _isLoading = false;
         });
       }
@@ -360,7 +358,8 @@ class _TenantRoomsTabState extends State<TenantRoomsTab> {
                   decimal: true,
                 ),
                 decoration: InputDecoration(
-                  labelText: 'Min monthly rent',
+                  hintText: 'Min monthly rent',
+                  prefixIcon: const Icon(Icons.south_rounded, size: 20),
                   prefixText: 'Rp ',
                   errorText: minInvalid
                       ? 'Enter a valid amount'
@@ -379,7 +378,8 @@ class _TenantRoomsTabState extends State<TenantRoomsTab> {
                   decimal: true,
                 ),
                 decoration: InputDecoration(
-                  labelText: 'Max monthly rent',
+                  hintText: 'Max monthly rent',
+                  prefixIcon: const Icon(Icons.north_rounded, size: 20),
                   prefixText: 'Rp ',
                   errorText: maxInvalid
                       ? 'Enter a valid amount'
@@ -518,44 +518,92 @@ class _TenantRoomsTabState extends State<TenantRoomsTab> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          'Room ${room.roomNumber} • ${room.roomType}',
-                          style: const TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w700,
-                            color: AppTheme.foregroundColor,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                        Row(
+                          children: [
+                            const Icon(
+                              Icons.meeting_room_outlined,
+                              size: 16,
+                              color: AppTheme.accentColor,
+                            ),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                'Room ${room.roomNumber} • ${room.roomType}',
+                                style: const TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppTheme.foregroundColor,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
                         ),
                         const SizedBox(height: 4),
-                        Text(
-                          house?.houseName ?? 'Boarding house',
-                          style: const TextStyle(
-                            fontSize: 13,
-                            color: AppTheme.textDark,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        if (house?.houseAddress case final address?)
-                          Text(
-                            address,
-                            style: const TextStyle(
-                              fontSize: 12,
+                        Row(
+                          children: [
+                            const Icon(
+                              Icons.home_work_outlined,
+                              size: 14,
                               color: AppTheme.textMuted,
                             ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                house?.houseName ?? 'Boarding house',
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  color: AppTheme.textDark,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
+                        if (house?.houseAddress case final address?)
+                          Row(
+                            children: [
+                              const Icon(
+                                Icons.location_on_outlined,
+                                size: 14,
+                                color: AppTheme.textMuted,
+                              ),
+                              const SizedBox(width: 6),
+                              Expanded(
+                                child: Text(
+                                  address,
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    color: AppTheme.textMuted,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ],
                           ),
                         const SizedBox(height: 4),
-                        Text(
-                          '${Formatters.formatCurrency(room.price)} / month',
-                          style: const TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
-                            color: AppTheme.accentColor,
-                          ),
+                        Row(
+                          children: [
+                            const Icon(
+                              Icons.payments_outlined,
+                              size: 15,
+                              color: AppTheme.accentColor,
+                            ),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                '${Formatters.formatCurrency(room.price)} / month',
+                                style: const TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppTheme.accentColor,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),
@@ -571,6 +619,10 @@ class _TenantRoomsTabState extends State<TenantRoomsTab> {
                       .take(4)
                       .map(
                         (facility) => Chip(
+                          avatar: Icon(
+                            RoomFacilities.iconFor(facility),
+                            size: 16,
+                          ),
                           visualDensity: VisualDensity.compact,
                           label: Text(facility),
                           padding: EdgeInsets.zero,
@@ -634,14 +686,40 @@ class _TenantRoomsTabState extends State<TenantRoomsTab> {
       ),
     ];
 
+    final houseMinText = _houseMinRentController.text.trim();
+    final houseMaxText = _houseMaxRentController.text.trim();
+    final houseMinRent = double.tryParse(houseMinText);
+    final houseMaxRent = double.tryParse(houseMaxText);
+    final houseRentInvalid =
+        (houseMinText.isNotEmpty && houseMinRent == null) ||
+        (houseMaxText.isNotEmpty && houseMaxRent == null) ||
+        (houseMinRent != null &&
+            houseMaxRent != null &&
+            houseMinRent > houseMaxRent);
+    final hasHouseRoomFilters =
+        houseMinText.isNotEmpty ||
+        houseMaxText.isNotEmpty ||
+        _selectedHouseFacilities.isNotEmpty;
+    final activeHouseFilterCount =
+        (houseMinText.isNotEmpty || houseMaxText.isNotEmpty ? 1 : 0) +
+        _selectedHouseFacilities.length;
+
     final filteredHouses = _houses.where((h) {
-      if (_houseFilter == 'Available rooms' &&
-          !_houseIdsWithAvailableRooms.contains(h.houseId)) {
-        return false;
-      }
-      if (_houseFilter == 'With photos' &&
-          (h.thumbnailUrl == null || h.thumbnailUrl!.trim().isEmpty)) {
-        return false;
+      if (hasHouseRoomFilters) {
+        if (houseRentInvalid) return false;
+        final selectedFacilities = _selectedHouseFacilities
+            .map((facility) => facility.toLowerCase())
+            .toSet();
+        final hasMatchingRoom = _availableRooms.any((room) {
+          if (room.houseId != h.houseId) return false;
+          if (houseMinRent != null && room.price < houseMinRent) return false;
+          if (houseMaxRent != null && room.price > houseMaxRent) return false;
+          final roomFacilities = RoomFacilities.parse(room.facilities)
+              .map((facility) => facility.toLowerCase())
+              .toSet();
+          return selectedFacilities.every(roomFacilities.contains);
+        });
+        if (!hasMatchingRoom) return false;
       }
       if (_houseSearchQuery.isEmpty) return true;
       final q = _houseSearchQuery.toLowerCase();
@@ -771,16 +849,6 @@ class _TenantRoomsTabState extends State<TenantRoomsTab> {
                     const SizedBox(height: 10),
 
                     KosMateFilterSortBar<HouseModel>(
-                      filterOptions: const [
-                        'All',
-                        'Available rooms',
-                        'With photos',
-                      ],
-                      selectedFilter: _houseFilter,
-                      onFilterChanged: (val) => setState(() {
-                        _houseFilter = val;
-                        _housePage = 1;
-                      }),
                       sortOptions: houseSortOptions,
                       selectedSortId: _houseSortId,
                       onSortChanged: (val) => setState(() {
@@ -791,6 +859,88 @@ class _TenantRoomsTabState extends State<TenantRoomsTab> {
                       itemLabel: filteredHouses.length == 1
                           ? 'house'
                           : 'houses',
+                    ),
+                    ExpansionTile(
+                      tilePadding: EdgeInsets.zero,
+                      title: Text(
+                        hasHouseRoomFilters
+                            ? 'Room filters ($activeHouseFilterCount applied)'
+                            : 'Filter houses by room rent or facilities',
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: AppTheme.textDark,
+                        ),
+                      ),
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: TextField(
+                                controller: _houseMinRentController,
+                                keyboardType:
+                                    const TextInputType.numberWithOptions(
+                                      decimal: true,
+                                    ),
+                                decoration: InputDecoration(
+                                  hintText: 'Min monthly rent',
+                                  prefixIcon: const Icon(
+                                    Icons.south_rounded,
+                                    size: 20,
+                                  ),
+                                  prefixText: 'Rp ',
+                                  errorText:
+                                      houseMinText.isNotEmpty &&
+                                          houseMinRent == null
+                                      ? 'Enter a valid amount'
+                                      : houseRentInvalid
+                                      ? 'Must be below max'
+                                      : null,
+                                ),
+                                onChanged: (_) => setState(() {
+                                  _housePage = 1;
+                                }),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: TextField(
+                                controller: _houseMaxRentController,
+                                keyboardType:
+                                    const TextInputType.numberWithOptions(
+                                      decimal: true,
+                                    ),
+                                decoration: InputDecoration(
+                                  hintText: 'Max monthly rent',
+                                  prefixIcon: const Icon(
+                                    Icons.north_rounded,
+                                    size: 20,
+                                  ),
+                                  prefixText: 'Rp ',
+                                  errorText:
+                                      houseMaxText.isNotEmpty &&
+                                          houseMaxRent == null
+                                      ? 'Enter a valid amount'
+                                      : houseRentInvalid
+                                      ? 'Must be above min'
+                                      : null,
+                                ),
+                                onChanged: (_) => setState(() {
+                                  _housePage = 1;
+                                }),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        RoomFacilitiesSelector(
+                          selectedFacilities: _selectedHouseFacilities,
+                          onChanged: (facilities) => setState(() {
+                            _selectedHouseFacilities = facilities;
+                            _housePage = 1;
+                          }),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 14),
 
