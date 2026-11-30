@@ -5,6 +5,7 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../../core/constants/room_facilities.dart';
 import '../../../core/di/service_locator.dart';
+import '../../../core/errors/app_exception.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/kosmate_components.dart';
 import '../../../core/widgets/room_facilities_selector.dart';
@@ -286,9 +287,12 @@ class _RoomFormBodyState extends State<RoomFormBody> {
       }
     } catch (e) {
       if (mounted) {
+        final message = e is ValidationException
+            ? e.message
+            : 'Failed to save room: $e';
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to save room: $e'),
+            content: Text(message),
             backgroundColor: AppTheme.destructiveColor,
           ),
         );
@@ -428,7 +432,7 @@ class _RoomFormBodyState extends State<RoomFormBody> {
                 const SizedBox(height: 18),
               ],
               const Text(
-                'Room name',
+                'Room number',
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
@@ -444,7 +448,7 @@ class _RoomFormBodyState extends State<RoomFormBody> {
                 ),
                 validator: (val) {
                   if (val == null || val.trim().isEmpty) {
-                    return 'Please enter room name';
+                    return 'Please enter a room number';
                   }
                   return null;
                 },

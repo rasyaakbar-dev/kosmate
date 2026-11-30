@@ -167,6 +167,39 @@ class BookingService {
     }
   }
 
+  Future<BookingModel> forceCancelBooking({required int bookingId}) async {
+    try {
+      final response = await _client
+          .from(SupabaseConstants.bookingTable)
+          .update({'status': BookingStatus.cancelled.name})
+          .eq('booking_id', bookingId)
+          .inFilter('status', [
+            BookingStatus.pending.name,
+            BookingStatus.approved.name,
+          ])
+          .select(_selectWithRelations)
+          .maybeSingle();
+
+      if (response == null) {
+        throw const ValidationException(
+          'This booking is no longer active and cannot be cancelled.',
+        );
+      }
+
+      return BookingModel.fromJson(response);
+    } on AppException {
+      rethrow;
+    } on PostgrestException catch (e) {
+      throw ServiceException(
+        'Failed to force-cancel booking.',
+        code: e.code,
+        cause: e,
+      );
+    } catch (e) {
+      throw ServiceException('Failed to force-cancel booking.', cause: e);
+    }
+  }
+
   /// Checks whether a tenant booking is eligible for cancellation:
   /// 1. Cannot cancel during the first 30 days of tenancy.
   /// 2. Cannot cancel 7 to 14 days before month-end.

@@ -144,10 +144,22 @@ class PaymentService {
 
   Future<void> deletePayment(int paymentId) async {
     try {
-      await _client
+      final deleted = await _client
           .from(SupabaseConstants.paymentTable)
           .delete()
-          .eq('payment_id', paymentId);
+          .eq('payment_id', paymentId)
+          .inFilter('status', [
+            PaymentStatus.pending.name,
+            PaymentStatus.overdue.name,
+          ])
+          .select('payment_id')
+          .maybeSingle();
+
+      if (deleted == null) {
+        throw const ServiceException(
+          'Only pending or overdue invoices can be deleted.',
+        );
+      }
     } on PostgrestException catch (e) {
       throw ServiceException(
         'Failed to delete payment.',
@@ -155,6 +167,7 @@ class PaymentService {
         cause: e,
       );
     } catch (e) {
+      if (e is ServiceException) rethrow;
       throw ServiceException('Failed to delete payment.', cause: e);
     }
   }

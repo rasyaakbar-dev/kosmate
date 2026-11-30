@@ -105,6 +105,13 @@ Supabase configuration is in `supabase/`: versioned SQL migrations and the
 authenticated `midtrans-payment` Edge Function. Keep the Midtrans server key in
 Supabase Function secrets; it must never be embedded in the Flutter app.
 
+For implementation-level documentation, see:
+
+- [Codebase overview](docs/CODEBASE_OVERVIEW.md)
+- [Architecture and security](docs/ARCHITECTURE_AND_SECURITY.md)
+- [Database and payment reference](docs/DATABASE_AND_PAYMENTS.md)
+- [Development guide](docs/DEVELOPMENT.md)
+
 ---
 
 ## 📊 Database Schema & Entities

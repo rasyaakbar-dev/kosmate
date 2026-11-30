@@ -93,6 +93,48 @@ class OwnerPaymentsSheetState extends State<OwnerPaymentsSheet> {
     }
   }
 
+  Future<void> _deletePayment(PaymentModel payment) async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Delete Invoice?'),
+        content: Text(
+          'Permanently delete the ${Formatters.formatCurrency(payment.amount)} invoice for ${payment.user?.name ?? 'this tenant'}? This cannot be undone.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Keep Invoice'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppTheme.destructiveColor,
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Delete Invoice'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm != true || !mounted) return;
+
+    try {
+      await _paymentService.deletePayment(payment.paymentId);
+      widget.onPaymentUpdated();
+      if (mounted) Navigator.pop(context);
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Failed to delete invoice: $e'),
+          backgroundColor: AppTheme.destructiveColor,
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final sortOptions = [
@@ -275,6 +317,9 @@ class OwnerPaymentsSheetState extends State<OwnerPaymentsSheet> {
                               itemBuilder: (ctx, idx) {
                                 final p = paged.pageItems[idx];
                                 final isPaid = p.status == PaymentStatus.paid;
+                                final canDelete =
+                                    p.status == PaymentStatus.pending ||
+                                    p.status == PaymentStatus.overdue;
                                 return InkWell(
                                   onTap: () => PaymentDetailSheet.show(
                                     context,
@@ -376,6 +421,27 @@ class OwnerPaymentsSheetState extends State<OwnerPaymentsSheet> {
                                                 ),
                                               ),
                                             ],
+                                            if (canDelete)
+                                              IconButton(
+                                                tooltip:
+                                                    'Delete unpaid invoice',
+                                                icon: const Icon(
+                                                  Icons.delete_outline,
+                                                  color:
+                                                      AppTheme.destructiveColor,
+                                                  size: 20,
+                                                ),
+                                                visualDensity:
+                                                    VisualDensity.compact,
+                                                constraints:
+                                                    const BoxConstraints(
+                                                      minWidth: 32,
+                                                      minHeight: 32,
+                                                    ),
+                                                padding: EdgeInsets.zero,
+                                                onPressed: () =>
+                                                    _deletePayment(p),
+                                              ),
                                           ],
                                         ),
                                       ],

@@ -192,25 +192,6 @@ class _OwnerHomeTabState extends State<OwnerHomeTab> {
                                                       BookingStatus.approved,
                                                 );
 
-                                            final roomPrice =
-                                                b.room?.price ?? 0.0;
-                                            if (roomPrice > 0) {
-                                              try {
-                                                await _paymentService
-                                                    .createPayment(
-                                                      userId: b.userId,
-                                                      roomId: b.roomId,
-                                                      amount: roomPrice,
-                                                      dueDate: b.requestDate
-                                                          .add(
-                                                            const Duration(
-                                                              days: 7,
-                                                            ),
-                                                          ),
-                                                    );
-                                              } catch (_) {}
-                                            }
-
                                             if (ctx.mounted) Navigator.pop(ctx);
                                             _loadDashboardData();
                                           },

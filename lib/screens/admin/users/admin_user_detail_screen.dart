@@ -46,6 +46,7 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen> {
   List<ComplaintModel> _complaints = [];
   List<HouseModel> _houses = [];
   Map<int, List<RoomModel>> _houseRooms = {};
+  final Set<int> _cancellingBookingIds = {};
 
   bool _isLoading = true;
 
@@ -114,6 +115,72 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen> {
     );
     if (updated == true && mounted) {
       _loadUserData();
+    }
+  }
+
+  Future<void> _forceCancelBooking(BookingModel booking) async {
+    if (widget.currentUser?.role != UserRole.admin ||
+        (booking.status != BookingStatus.pending &&
+            booking.status != BookingStatus.approved) ||
+        _cancellingBookingIds.contains(booking.bookingId)) {
+      return;
+    }
+
+    final roomName = booking.room?.roomNumber ?? '${booking.roomId}';
+    final houseName = booking.room?.house?.houseName ?? 'the boarding house';
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Force-cancel booking?'),
+        content: Text(
+          "Cancel ${booking.user?.name ?? 'this tenant'}'s booking for Room $roomName at $houseName? "
+          'This bypasses tenant cancellation restrictions and cannot be undone.'
+          '${booking.status == BookingStatus.approved ? '\n\nThe room will be made available again.' : ''}',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Keep booking'),
+          ),
+          ElevatedButton.icon(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            icon: const Icon(Icons.cancel_outlined, size: 18),
+            label: const Text('Force cancel'),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppTheme.destructiveColor,
+              foregroundColor: Colors.white,
+            ),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !mounted) return;
+
+    setState(() => _cancellingBookingIds.add(booking.bookingId));
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await _bookingService.forceCancelBooking(bookingId: booking.bookingId);
+      if (!mounted) return;
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text('Booking force-cancelled.'),
+          backgroundColor: AppTheme.successColor,
+        ),
+      );
+      await _loadUserData();
+    } catch (error) {
+      if (!mounted) return;
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text('Failed to force-cancel booking: $error'),
+          backgroundColor: AppTheme.destructiveColor,
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _cancellingBookingIds.remove(booking.bookingId));
+      }
     }
   }
 
@@ -363,6 +430,15 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen> {
                             onTap: b.room != null
                                 ? () => _openRoomDetail(b.room!)
                                 : null,
+                            onForceCancel:
+                                widget.currentUser?.role == UserRole.admin &&
+                                    (b.status == BookingStatus.pending ||
+                                        b.status == BookingStatus.approved)
+                                ? () => _forceCancelBooking(b)
+                                : null,
+                            isCancelling: _cancellingBookingIds.contains(
+                              b.bookingId,
+                            ),
                           ),
                         ),
                       const SizedBox(height: 22),

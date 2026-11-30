@@ -130,21 +130,9 @@ class _OwnerManagementHubTabState extends State<OwnerManagementHubTab> {
         status: BookingStatus.approved,
       );
 
-      final roomPrice = booking.room?.price ?? 0.0;
-      if (roomPrice > 0) {
-        try {
-          await _paymentService.createPayment(
-            userId: booking.userId,
-            roomId: booking.roomId,
-            amount: roomPrice,
-            dueDate: booking.requestDate.add(const Duration(days: 7)),
-          );
-        } catch (_) {}
-      }
-
       messenger.showSnackBar(
         const SnackBar(
-          content: Text('Booking approved! Initial invoice created.'),
+          content: Text('Booking approved.'),
           backgroundColor: AppTheme.successColor,
         ),
       );
@@ -220,187 +208,22 @@ class _OwnerManagementHubTabState extends State<OwnerManagementHubTab> {
       return;
     }
 
-    BookingModel selectedBooking =
-        preselectedBooking ?? _occupiedBookings.first;
-    final amountController = TextEditingController(
-      text: selectedBooking.room?.price.toInt().toString() ?? '',
-    );
-    DateTime dueDate = DateTime.now().add(const Duration(days: 30));
-    final formKey = GlobalKey<FormState>();
-
-    showDialog(
+    showDialog<void>(
       context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (context, setDialogState) => AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-          title: const Text(
-            'Issue Invoice to Tenant',
-            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
-          ),
-          content: Form(
-            key: formKey,
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Select Tenant / Room',
-                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
-                  ),
-                  const SizedBox(height: 6),
-                  DropdownButtonFormField<BookingModel>(
-                    isExpanded: true,
-                    initialValue: selectedBooking,
-                    decoration: InputDecoration(
-                      filled: true,
-                      fillColor: Colors.white,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 10,
-                      ),
-                    ),
-                    items: _occupiedBookings.map((b) {
-                      final name = b.user?.name ?? 'Tenant';
-                      final room = b.room?.roomNumber ?? 'Room ${b.roomId}';
-                      return DropdownMenuItem(
-                        value: b,
-                        child: Text(
-                          '$name • $room',
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      );
-                    }).toList(),
-                    onChanged: (val) {
-                      if (val != null) {
-                        setDialogState(() {
-                          selectedBooking = val;
-                          amountController.text =
-                              val.room?.price.toInt().toString() ?? '';
-                        });
-                      }
-                    },
-                  ),
-                  const SizedBox(height: 14),
-                  const Text(
-                    'Invoice Amount (Rp) *',
-                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
-                  ),
-                  const SizedBox(height: 6),
-                  TextFormField(
-                    controller: amountController,
-                    keyboardType: TextInputType.number,
-                    decoration: InputDecoration(
-                      prefixText: 'Rp ',
-                      filled: true,
-                      fillColor: Colors.white,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 10,
-                      ),
-                    ),
-                    validator: (v) {
-                      if (v == null || v.trim().isEmpty) {
-                        return 'Please enter an amount';
-                      }
-                      if (double.tryParse(v.trim()) == null ||
-                          double.parse(v.trim()) <= 0) {
-                        return 'Enter a valid amount';
-                      }
-                      return null;
-                    },
-                  ),
-                  const SizedBox(height: 14),
-                  const Text(
-                    'Payment Due Date *',
-                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
-                  ),
-                  const SizedBox(height: 6),
-                  InkWell(
-                    onTap: () async {
-                      final picked = await showDatePicker(
-                        context: context,
-                        initialDate: dueDate,
-                        firstDate: DateTime.now(),
-                        lastDate: DateTime.now().add(const Duration(days: 365)),
-                      );
-                      if (picked != null) {
-                        setDialogState(() => dueDate = picked);
-                      }
-                    },
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 12,
-                      ),
-                      decoration: BoxDecoration(
-                        border: Border.all(color: AppTheme.borderMedium),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(Formatters.formatDate(dueDate)),
-                          const Icon(
-                            Icons.calendar_today_outlined,
-                            size: 18,
-                            color: AppTheme.accentColor,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          actions: [
-            KosMateCancelButton(
-              isOutlined: false,
-              onPressed: () => Navigator.pop(ctx),
-            ),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppTheme.accentColor,
-                foregroundColor: Colors.white,
-              ),
-              onPressed: () async {
-                if (!formKey.currentState!.validate()) return;
-                Navigator.pop(ctx);
-                final messenger = ScaffoldMessenger.of(context);
-                try {
-                  final amount = double.parse(amountController.text.trim());
-                  await _paymentService.createPayment(
-                    userId: selectedBooking.userId,
-                    roomId: selectedBooking.roomId,
-                    amount: amount,
-                    dueDate: dueDate,
-                  );
-                  messenger.showSnackBar(
-                    const SnackBar(
-                      content: Text('Invoice issued successfully!'),
-                      backgroundColor: AppTheme.successColor,
-                    ),
-                  );
-                  _loadManagementData();
-                } catch (e) {
-                  messenger.showSnackBar(SnackBar(content: Text('Error: $e')));
-                }
-              },
-              child: const Text('Issue Invoice'),
-            ),
-          ],
-        ),
+      builder: (_) => _IssueInvoiceDialog(
+        bookings: _occupiedBookings,
+        initialBooking: preselectedBooking ?? _occupiedBookings.first,
+        onSubmit: (booking, amount, dueDate) async {
+          await _paymentService.createPayment(
+            userId: booking.userId,
+            roomId: booking.roomId,
+            amount: amount,
+            dueDate: dueDate,
+          );
+          if (mounted) _loadManagementData();
+        },
       ),
-    ).whenComplete(amountController.dispose);
+    );
   }
 
   void _openComplaintsManagement() {
@@ -1201,6 +1024,242 @@ class _OwnerManagementHubTabState extends State<OwnerManagementHubTab> {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _IssueInvoiceDialog extends StatefulWidget {
+  final List<BookingModel> bookings;
+  final BookingModel initialBooking;
+  final Future<void> Function(
+    BookingModel booking,
+    double amount,
+    DateTime dueDate,
+  )
+  onSubmit;
+
+  const _IssueInvoiceDialog({
+    required this.bookings,
+    required this.initialBooking,
+    required this.onSubmit,
+  });
+
+  @override
+  State<_IssueInvoiceDialog> createState() => _IssueInvoiceDialogState();
+}
+
+class _IssueInvoiceDialogState extends State<_IssueInvoiceDialog> {
+  final _formKey = GlobalKey<FormState>();
+  late final TextEditingController _amountController;
+  late BookingModel _selectedBooking;
+  DateTime _dueDate = DateTime.now().add(const Duration(days: 30));
+  bool _isSubmitting = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedBooking = widget.initialBooking;
+    _amountController = TextEditingController(
+      text: _selectedBooking.room?.price.toInt().toString() ?? '',
+    );
+  }
+
+  @override
+  void dispose() {
+    _amountController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (!_formKey.currentState!.validate()) return;
+
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _isSubmitting = true);
+    try {
+      await widget.onSubmit(
+        _selectedBooking,
+        double.parse(_amountController.text.trim()),
+        _dueDate,
+      );
+      if (!mounted) return;
+      Navigator.of(context).pop();
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text('Invoice issued successfully!'),
+          backgroundColor: AppTheme.successColor,
+        ),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _isSubmitting = false);
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text('Error: $error'),
+          backgroundColor: AppTheme.destructiveColor,
+        ),
+      );
+    }
+  }
+
+  Future<void> _selectDueDate() async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _dueDate,
+      firstDate: DateTime.now(),
+      lastDate: DateTime.now().add(const Duration(days: 365)),
+    );
+    if (picked != null && mounted) {
+      setState(() => _dueDate = picked);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      title: const Text(
+        'Issue Invoice to Tenant',
+        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+      ),
+      content: Form(
+        key: _formKey,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Select Tenant / Room',
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+              ),
+              const SizedBox(height: 6),
+              DropdownButtonFormField<BookingModel>(
+                isExpanded: true,
+                initialValue: _selectedBooking,
+                decoration: InputDecoration(
+                  filled: true,
+                  fillColor: Colors.white,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
+                ),
+                items: widget.bookings.map((booking) {
+                  final name = booking.user?.name ?? 'Tenant';
+                  final room =
+                      booking.room?.roomNumber ?? 'Room ${booking.roomId}';
+                  return DropdownMenuItem(
+                    value: booking,
+                    child: Text(
+                      '$name • $room',
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  );
+                }).toList(),
+                onChanged: _isSubmitting
+                    ? null
+                    : (booking) {
+                        if (booking == null) return;
+                        setState(() {
+                          _selectedBooking = booking;
+                          _amountController.text =
+                              booking.room?.price.toInt().toString() ?? '';
+                        });
+                      },
+              ),
+              const SizedBox(height: 14),
+              const Text(
+                'Invoice Amount (Rp) *',
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+              ),
+              const SizedBox(height: 6),
+              TextFormField(
+                controller: _amountController,
+                enabled: !_isSubmitting,
+                keyboardType: TextInputType.number,
+                decoration: InputDecoration(
+                  prefixText: 'Rp ',
+                  filled: true,
+                  fillColor: Colors.white,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
+                ),
+                validator: (value) {
+                  if (value == null || value.trim().isEmpty) {
+                    return 'Please enter an amount';
+                  }
+                  final amount = double.tryParse(value.trim());
+                  if (amount == null || amount <= 0) {
+                    return 'Enter a valid amount';
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 14),
+              const Text(
+                'Payment Due Date *',
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+              ),
+              const SizedBox(height: 6),
+              InkWell(
+                onTap: _isSubmitting ? null : _selectDueDate,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 12,
+                  ),
+                  decoration: BoxDecoration(
+                    border: Border.all(color: AppTheme.borderMedium),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(Formatters.formatDate(_dueDate)),
+                      const Icon(
+                        Icons.calendar_today_outlined,
+                        size: 18,
+                        color: AppTheme.accentColor,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        KosMateCancelButton(
+          isOutlined: false,
+          onPressed: _isSubmitting ? null : () => Navigator.pop(context),
+        ),
+        ElevatedButton(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: AppTheme.accentColor,
+            foregroundColor: Colors.white,
+          ),
+          onPressed: _isSubmitting ? null : _submit,
+          child: _isSubmitting
+              ? const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: Colors.white,
+                  ),
+                )
+              : const Text('Issue Invoice'),
+        ),
+      ],
     );
   }
 }

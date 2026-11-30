@@ -119,6 +119,8 @@ CREATE INDEX IF NOT EXISTS idx_house_owner_id ON public.house (owner_id);
 CREATE INDEX IF NOT EXISTS idx_payment_user_id ON public.payment (user_id);
 CREATE INDEX IF NOT EXISTS idx_payment_room_id ON public.payment (room_id);
 CREATE INDEX IF NOT EXISTS idx_room_house_id ON public.room (house_id);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_room_house_room_number_unique
+  ON public.room (house_id, lower(btrim(room_number)));
 
 -- ============================================================================
 -- 4. AUTOMATIC PROFILE SYNCHRONIZATION WITH SUPABASE AUTH

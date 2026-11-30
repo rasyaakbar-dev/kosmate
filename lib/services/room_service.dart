@@ -67,6 +67,13 @@ class RoomService {
 
       return RoomModel.fromJson(response);
     } on PostgrestException catch (e) {
+      if (e.code == '23505') {
+        throw ValidationException(
+          'A room with this number already exists in this house.',
+          code: 'duplicate_room_number',
+          cause: e,
+        );
+      }
       throw ServiceException('Failed to create room.', code: e.code, cause: e);
     } catch (e) {
       throw ServiceException('Failed to create room.', cause: e);
@@ -84,6 +91,13 @@ class RoomService {
 
       return RoomModel.fromJson(response);
     } on PostgrestException catch (e) {
+      if (e.code == '23505') {
+        throw ValidationException(
+          'A room with this number already exists in this house.',
+          code: 'duplicate_room_number',
+          cause: e,
+        );
+      }
       throw ServiceException('Failed to update room.', code: e.code, cause: e);
     } catch (e) {
       throw ServiceException('Failed to update room.', cause: e);

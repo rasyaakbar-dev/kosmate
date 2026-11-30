@@ -90,8 +90,16 @@ class UserDetailEmptyTile extends StatelessWidget {
 class UserDetailBookingTile extends StatelessWidget {
   final BookingModel booking;
   final VoidCallback? onTap;
+  final VoidCallback? onForceCancel;
+  final bool isCancelling;
 
-  const UserDetailBookingTile({super.key, required this.booking, this.onTap});
+  const UserDetailBookingTile({
+    super.key,
+    required this.booking,
+    this.onTap,
+    this.onForceCancel,
+    this.isCancelling = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -151,11 +159,27 @@ class UserDetailBookingTile extends StatelessWidget {
                     ],
                   ),
                 ),
-                if (room != null)
+                if (room != null && onForceCancel == null)
                   const Icon(
                     Icons.chevron_right,
                     size: 18,
                     color: AppTheme.textSubtle,
+                  ),
+                if (onForceCancel != null)
+                  IconButton(
+                    tooltip: 'Force cancel booking',
+                    onPressed: isCancelling ? null : onForceCancel,
+                    icon: isCancelling
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(
+                            Icons.cancel_outlined,
+                            color: AppTheme.destructiveColor,
+                            size: 20,
+                          ),
                   ),
               ],
             ),
