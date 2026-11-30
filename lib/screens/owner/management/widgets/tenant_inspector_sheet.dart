@@ -61,7 +61,7 @@ class TenantInspectorSheetState extends State<TenantInspectorSheet> {
     final roomNumber = complaint.room?.roomNumber;
     final room = roomNumber == null || roomNumber.isEmpty
         ? '${complaint.roomId}'
-        : '$roomNumber';
+        : roomNumber;
     final houseName = complaint.room?.house?.houseName;
     return houseName == null || houseName.isEmpty ? room : '$houseName • $room';
   }
