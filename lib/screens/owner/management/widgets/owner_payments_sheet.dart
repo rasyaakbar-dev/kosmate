@@ -29,6 +29,8 @@ class OwnerPaymentsSheetState extends State<OwnerPaymentsSheet> {
   final _paymentService = sl.payment;
   final _searchController = TextEditingController();
   String _selectedFilter = 'All';
+  String _selectedYear = 'all';
+  String _selectedMonth = 'all';
   String _search = '';
   String _sortId = 'due_desc';
   int _page = 1;
@@ -137,6 +139,14 @@ class OwnerPaymentsSheetState extends State<OwnerPaymentsSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final years = widget.payments
+        .map((payment) => payment.dueDate.year.toString())
+        .toSet()
+        .toList();
+    if (_selectedYear != 'all' && !years.contains(_selectedYear)) {
+      years.add(_selectedYear);
+    }
+    years.sort((a, b) => b.compareTo(a));
     final sortOptions = [
       KosMateSortOption<PaymentModel>(
         id: 'due_desc',
@@ -175,6 +185,14 @@ class OwnerPaymentsSheetState extends State<OwnerPaymentsSheet> {
         return false;
       }
       if (_selectedFilter == 'Overdue' && p.status != PaymentStatus.overdue) {
+        return false;
+      }
+      if (_selectedYear != 'all' &&
+          p.dueDate.year.toString() != _selectedYear) {
+        return false;
+      }
+      if (_selectedMonth != 'all' &&
+          p.dueDate.month.toString() != _selectedMonth) {
         return false;
       }
 
@@ -300,6 +318,64 @@ class OwnerPaymentsSheetState extends State<OwnerPaymentsSheet> {
                     _search = val.trim();
                     _page = 1;
                   }),
+                ),
+              ),
+              const SizedBox(height: 10),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: _buildDateFilter(
+                        value: _selectedYear,
+                        hint: 'All years',
+                        options: [
+                          const DropdownMenuItem(
+                            value: 'all',
+                            child: Text('All years'),
+                          ),
+                          ...years.map(
+                            (year) => DropdownMenuItem(
+                              value: year,
+                              child: Text(year),
+                            ),
+                          ),
+                        ],
+                        onChanged: (value) => setState(() {
+                          _selectedYear = value;
+                          _page = 1;
+                        }),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: _buildDateFilter(
+                        value: _selectedMonth,
+                        hint: 'All months',
+                        options: [
+                          const DropdownMenuItem(
+                            value: 'all',
+                            child: Text('All months'),
+                          ),
+                          ...List.generate(
+                            12,
+                            (index) => DropdownMenuItem(
+                              value: '${index + 1}',
+                              child: Text(
+                                Formatters.formatMonthYear(
+                                  DateTime(2000, index + 1),
+                                ).split(' ').first,
+                              ),
+                            ),
+                          ),
+                        ],
+                        onChanged: (value) => setState(() {
+                          _selectedMonth = value;
+                          _page = 1;
+                        }),
+                      ),
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(height: 10),
@@ -549,4 +625,47 @@ class OwnerPaymentsSheetState extends State<OwnerPaymentsSheet> {
 
   String _monthKey(DateTime date) =>
       '${date.year}-${date.month.toString().padLeft(2, '0')}';
+
+  Widget _buildDateFilter({
+    required String value,
+    required String hint,
+    required List<DropdownMenuItem<String>> options,
+    required ValueChanged<String> onChanged,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      decoration: BoxDecoration(
+        color: AppTheme.surfaceLight,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: AppTheme.borderMedium),
+      ),
+      child: Row(
+        children: [
+          const Icon(
+            Icons.calendar_month_outlined,
+            size: 18,
+            color: AppTheme.accentColor,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: DropdownButton<String>(
+              value: value,
+              hint: Text(hint),
+              isExpanded: true,
+              underline: const SizedBox.shrink(),
+              style: const TextStyle(
+                fontFamily: 'Roboto',
+                fontSize: 13,
+                color: AppTheme.textDark,
+              ),
+              items: options,
+              onChanged: (selected) {
+                if (selected != null) onChanged(selected);
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }

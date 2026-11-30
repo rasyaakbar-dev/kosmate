@@ -35,27 +35,8 @@ class TenantInspectorSheet extends StatefulWidget {
 
 class TenantInspectorSheetState extends State<TenantInspectorSheet> {
   final _paymentService = sl.payment;
-  final _complaintSearchController = TextEditingController();
-  final _paymentSearchController = TextEditingController();
-
-  String _complaintSearch = '';
   String _complaintFilter = 'All';
-  String _complaintSortId = 'newest';
-  int _complaintPage = 1;
-  int _complaintPageSize = 5;
-
-  String _paymentSearch = '';
   String _paymentFilter = 'All';
-  String _paymentSortId = 'due_desc';
-  int _paymentPage = 1;
-  int _paymentPageSize = 5;
-
-  @override
-  void dispose() {
-    _complaintSearchController.dispose();
-    _paymentSearchController.dispose();
-    super.dispose();
-  }
 
   String _complaintRoomLabel(ComplaintModel complaint) {
     final roomNumber = complaint.room?.roomNumber;
@@ -68,6 +49,43 @@ class TenantInspectorSheetState extends State<TenantInspectorSheet> {
 
   String _monthKey(DateTime date) =>
       '${date.year}-${date.month.toString().padLeft(2, '0')}';
+
+  Widget _buildFilterChips({
+    required List<String> options,
+    required String selected,
+    required ValueChanged<String> onSelected,
+  }) {
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: options.map((option) {
+          final isSelected = selected == option;
+          return Padding(
+            padding: const EdgeInsets.only(right: 6),
+            child: ChoiceChip(
+              label: Text(option),
+              selected: isSelected,
+              showCheckmark: false,
+              selectedColor: AppTheme.primaryLight,
+              backgroundColor: Colors.white,
+              side: BorderSide(
+                color: isSelected
+                    ? AppTheme.accentColor
+                    : AppTheme.borderMedium,
+              ),
+              labelStyle: TextStyle(
+                fontFamily: 'Roboto',
+                fontSize: 12,
+                fontWeight: isSelected ? FontWeight.w700 : FontWeight.normal,
+                color: isSelected ? AppTheme.accentColor : AppTheme.textDark,
+              ),
+              onSelected: (_) => onSelected(option),
+            ),
+          );
+        }).toList(),
+      ),
+    );
+  }
 
   void _showComplaintResponseDialog(ComplaintModel complaint) {
     ComplaintResponseSheet.show(
@@ -181,29 +199,6 @@ class TenantInspectorSheetState extends State<TenantInspectorSheet> {
     final room = widget.booking.room;
     final house = room?.house;
 
-    final complaintSortOptions = [
-      KosMateSortOption<ComplaintModel>(
-        id: 'newest',
-        label: 'Newest',
-        comparator: (a, b) => b.date.compareTo(a.date),
-      ),
-      KosMateSortOption<ComplaintModel>(
-        id: 'oldest',
-        label: 'Oldest',
-        comparator: (a, b) => a.date.compareTo(b.date),
-      ),
-      KosMateSortOption<ComplaintModel>(
-        id: 'priority',
-        label: 'Priority (High–Low)',
-        comparator: (a, b) => b.priority.index.compareTo(a.priority.index),
-      ),
-      KosMateSortOption<ComplaintModel>(
-        id: 'title',
-        label: 'Title (A–Z)',
-        comparator: (a, b) =>
-            a.title.toLowerCase().compareTo(b.title.toLowerCase()),
-      ),
-    ];
     final filteredComplaints = widget.complaints.where((complaint) {
       if (_complaintFilter == 'Open' &&
           complaint.status != ComplaintStatus.pending) {
@@ -221,18 +216,8 @@ class TenantInspectorSheetState extends State<TenantInspectorSheet> {
           complaint.status != ComplaintStatus.rejected) {
         return false;
       }
-      if (_complaintSearch.isNotEmpty) {
-        final query = _complaintSearch.toLowerCase();
-        return complaint.title.toLowerCase().contains(query) ||
-            complaint.description.toLowerCase().contains(query) ||
-            _complaintRoomLabel(complaint).toLowerCase().contains(query);
-      }
       return true;
     }).toList();
-    final selectedComplaintSort = complaintSortOptions.firstWhere(
-      (option) => option.id == _complaintSortId,
-      orElse: () => complaintSortOptions.first,
-    );
     final complaintsByRoom = <int, List<ComplaintModel>>{};
     for (final complaint in filteredComplaints) {
       complaintsByRoom.putIfAbsent(complaint.roomId, () => []).add(complaint);
@@ -249,18 +234,13 @@ class TenantInspectorSheetState extends State<TenantInspectorSheet> {
     final groupedComplaints = <ComplaintModel>[];
     for (final roomId in complaintRoomIds) {
       final roomComplaints = complaintsByRoom[roomId]!
-        ..sort(selectedComplaintSort.comparator);
+        ..sort((a, b) => b.date.compareTo(a.date));
       groupedComplaints.addAll(roomComplaints);
     }
-    final complaintPaged = paginateList(
-      groupedComplaints,
-      _complaintPage,
-      _complaintPageSize,
-    );
     final complaintEntries =
         <({String? roomLabel, ComplaintModel? complaint})>[];
     int? previousRoomId;
-    for (final complaint in complaintPaged.pageItems) {
+    for (final complaint in groupedComplaints) {
       if (complaint.roomId != previousRoomId) {
         complaintEntries.add((
           roomLabel: _complaintRoomLabel(complaint),
@@ -271,28 +251,6 @@ class TenantInspectorSheetState extends State<TenantInspectorSheet> {
       complaintEntries.add((roomLabel: null, complaint: complaint));
     }
 
-    final paymentSortOptions = [
-      KosMateSortOption<PaymentModel>(
-        id: 'due_desc',
-        label: 'Due Date (Newest)',
-        comparator: (a, b) => b.dueDate.compareTo(a.dueDate),
-      ),
-      KosMateSortOption<PaymentModel>(
-        id: 'due_asc',
-        label: 'Due Date (Oldest)',
-        comparator: (a, b) => a.dueDate.compareTo(b.dueDate),
-      ),
-      KosMateSortOption<PaymentModel>(
-        id: 'amount_desc',
-        label: 'Amount: High to Low',
-        comparator: (a, b) => b.amount.compareTo(a.amount),
-      ),
-      KosMateSortOption<PaymentModel>(
-        id: 'amount_asc',
-        label: 'Amount: Low to High',
-        comparator: (a, b) => a.amount.compareTo(b.amount),
-      ),
-    ];
     final filteredPayments = widget.payments.where((payment) {
       if (_paymentFilter == 'Pending' &&
           payment.status != PaymentStatus.pending) {
@@ -305,20 +263,8 @@ class TenantInspectorSheetState extends State<TenantInspectorSheet> {
           payment.status != PaymentStatus.overdue) {
         return false;
       }
-      if (_paymentSearch.isNotEmpty) {
-        final query = _paymentSearch.toLowerCase();
-        return Formatters.formatCurrency(payment.amount)
-                .toLowerCase()
-                .contains(query) ||
-            Formatters.formatDate(payment.dueDate).contains(query) ||
-            payment.status.displayName.toLowerCase().contains(query);
-      }
       return true;
     }).toList();
-    final selectedPaymentSort = paymentSortOptions.firstWhere(
-      (option) => option.id == _paymentSortId,
-      orElse: () => paymentSortOptions.first,
-    );
     final paymentsByMonth = <String, List<PaymentModel>>{};
     for (final payment in filteredPayments) {
       paymentsByMonth
@@ -330,17 +276,12 @@ class TenantInspectorSheetState extends State<TenantInspectorSheet> {
     final groupedPayments = <PaymentModel>[];
     for (final month in paymentMonths) {
       final monthPayments = paymentsByMonth[month]!
-        ..sort(selectedPaymentSort.comparator);
+        ..sort((a, b) => b.dueDate.compareTo(a.dueDate));
       groupedPayments.addAll(monthPayments);
     }
-    final paymentPaged = paginateList(
-      groupedPayments,
-      _paymentPage,
-      _paymentPageSize,
-    );
     final paymentEntries = <({String? monthLabel, PaymentModel? payment})>[];
     String? previousMonth;
-    for (final payment in paymentPaged.pageItems) {
+    for (final payment in groupedPayments) {
       final month = _monthKey(payment.dueDate);
       if (month != previousMonth) {
         paymentEntries.add((
@@ -546,39 +487,18 @@ class TenantInspectorSheetState extends State<TenantInspectorSheet> {
                       ],
                     ),
                     const SizedBox(height: 10),
-                    KosMateSearchField(
-                      controller: _complaintSearchController,
-                      hintText: 'Search complaints...',
-                      fillColor: AppTheme.surfaceLight,
-                      onChanged: (value) => setState(() {
-                        _complaintSearch = value.trim();
-                        _complaintPage = 1;
-                      }),
-                    ),
-                    const SizedBox(height: 8),
-                    KosMateFilterSortBar<ComplaintModel>(
-                      filterOptions: const [
+                    _buildFilterChips(
+                      options: const [
                         'All',
                         'Open',
                         'In Progress',
                         'Resolved',
                         'Rejected',
                       ],
-                      selectedFilter: _complaintFilter,
-                      onFilterChanged: (value) => setState(() {
+                      selected: _complaintFilter,
+                      onSelected: (value) => setState(() {
                         _complaintFilter = value;
-                        _complaintPage = 1;
                       }),
-                      sortOptions: complaintSortOptions,
-                      selectedSortId: _complaintSortId,
-                      onSortChanged: (value) => setState(() {
-                        _complaintSortId = value;
-                        _complaintPage = 1;
-                      }),
-                      totalCount: filteredComplaints.length,
-                      itemLabel: filteredComplaints.length == 1
-                          ? 'complaint'
-                          : 'complaints',
                     ),
                     const SizedBox(height: 8),
                     if (widget.complaints.isEmpty)
@@ -703,24 +623,6 @@ class TenantInspectorSheetState extends State<TenantInspectorSheet> {
                           ),
                         );
                       }),
-                    if (filteredComplaints.isNotEmpty)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 4),
-                        child: KosMatePaginationBar(
-                          currentPage: complaintPaged.safePage,
-                          totalPages: complaintPaged.totalPages,
-                          totalItems: groupedComplaints.length,
-                          startIndex: complaintPaged.startIndex,
-                          endIndex: complaintPaged.endIndex,
-                          pageSize: _complaintPageSize,
-                          onPageChanged: (page) =>
-                              setState(() => _complaintPage = page),
-                          onPageSizeChanged: (size) => setState(() {
-                            _complaintPageSize = size;
-                            _complaintPage = 1;
-                          }),
-                        ),
-                      ),
                     const SizedBox(height: 24),
 
                     Row(
@@ -764,38 +666,12 @@ class TenantInspectorSheetState extends State<TenantInspectorSheet> {
                       ],
                     ),
                     const SizedBox(height: 10),
-                    KosMateSearchField(
-                      controller: _paymentSearchController,
-                      hintText: 'Search amount, due date, or status...',
-                      fillColor: AppTheme.surfaceLight,
-                      onChanged: (value) => setState(() {
-                        _paymentSearch = value.trim();
-                        _paymentPage = 1;
-                      }),
-                    ),
-                    const SizedBox(height: 8),
-                    KosMateFilterSortBar<PaymentModel>(
-                      filterOptions: const [
-                        'All',
-                        'Pending',
-                        'Paid',
-                        'Overdue',
-                      ],
-                      selectedFilter: _paymentFilter,
-                      onFilterChanged: (value) => setState(() {
+                    _buildFilterChips(
+                      options: const ['All', 'Pending', 'Paid', 'Overdue'],
+                      selected: _paymentFilter,
+                      onSelected: (value) => setState(() {
                         _paymentFilter = value;
-                        _paymentPage = 1;
                       }),
-                      sortOptions: paymentSortOptions,
-                      selectedSortId: _paymentSortId,
-                      onSortChanged: (value) => setState(() {
-                        _paymentSortId = value;
-                        _paymentPage = 1;
-                      }),
-                      totalCount: filteredPayments.length,
-                      itemLabel: filteredPayments.length == 1
-                          ? 'invoice'
-                          : 'invoices',
                     ),
                     const SizedBox(height: 8),
                     if (widget.payments.isEmpty)
@@ -974,24 +850,6 @@ class TenantInspectorSheetState extends State<TenantInspectorSheet> {
                           ),
                         );
                       }),
-                    if (filteredPayments.isNotEmpty)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 4),
-                        child: KosMatePaginationBar(
-                          currentPage: paymentPaged.safePage,
-                          totalPages: paymentPaged.totalPages,
-                          totalItems: groupedPayments.length,
-                          startIndex: paymentPaged.startIndex,
-                          endIndex: paymentPaged.endIndex,
-                          pageSize: _paymentPageSize,
-                          onPageChanged: (page) =>
-                              setState(() => _paymentPage = page),
-                          onPageSizeChanged: (size) => setState(() {
-                            _paymentPageSize = size;
-                            _paymentPage = 1;
-                          }),
-                        ),
-                      ),
                     const SizedBox(height: 30),
                   ],
                 ),
