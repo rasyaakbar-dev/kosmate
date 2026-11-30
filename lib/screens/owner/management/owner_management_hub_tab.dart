@@ -862,7 +862,7 @@ class _OwnerManagementHubTabState extends State<OwnerManagementHubTab> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           Expanded(
                             child: Text(
@@ -877,22 +877,29 @@ class _OwnerManagementHubTabState extends State<OwnerManagementHubTab> {
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 3,
-                            ),
-                            decoration: BoxDecoration(
-                              color: AppTheme.surfaceLight,
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: Text(
-                              roomNumber,
-                              style: const TextStyle(
-                                fontFamily: 'Roboto',
-                                fontSize: 11,
-                                fontWeight: FontWeight.w600,
-                                color: AppTheme.primaryColor,
+                          const SizedBox(width: 8),
+                          ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 110),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 3,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppTheme.surfaceLight,
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: Text(
+                                roomNumber,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(
+                                  fontFamily: 'Roboto',
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppTheme.primaryColor,
+                                ),
                               ),
                             ),
                           ),
@@ -915,7 +922,7 @@ class _OwnerManagementHubTabState extends State<OwnerManagementHubTab> {
                             color: AppTheme.textMuted,
                           ),
                           const SizedBox(width: 4),
-                          Flexible(
+                          Expanded(
                             child: Text(
                               phone,
                               style: const TextStyle(
@@ -926,46 +933,51 @@ class _OwnerManagementHubTabState extends State<OwnerManagementHubTab> {
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
-                          const Spacer(),
-                          if (openComplaintsCount > 0) ...[
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 6,
-                                vertical: 2,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppTheme.warningLight,
-                                borderRadius: BorderRadius.circular(4),
-                              ),
-                              child: Text(
-                                '$openComplaintsCount complaint${openComplaintsCount > 1 ? "s" : ""}',
-                                style: const TextStyle(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.bold,
-                                  color: AppTheme.warningColor,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 6),
-                          ],
-                          if (hasUnpaidPayment) ...[
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 6,
-                                vertical: 2,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppTheme.destructiveLight,
-                                borderRadius: BorderRadius.circular(4),
-                              ),
-                              child: const Text(
-                                'Payment Due',
-                                style: TextStyle(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.bold,
-                                  color: AppTheme.destructiveColor,
-                                ),
-                              ),
+                          if (openComplaintsCount > 0 || hasUnpaidPayment) ...[
+                            const SizedBox(width: 8),
+                            Wrap(
+                              spacing: 6,
+                              runSpacing: 4,
+                              children: [
+                                if (openComplaintsCount > 0)
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 6,
+                                      vertical: 2,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: AppTheme.warningLight,
+                                      borderRadius: BorderRadius.circular(4),
+                                    ),
+                                    child: Text(
+                                      '$openComplaintsCount complaint${openComplaintsCount > 1 ? "s" : ""}',
+                                      style: const TextStyle(
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.bold,
+                                        color: AppTheme.warningColor,
+                                      ),
+                                    ),
+                                  ),
+                                if (hasUnpaidPayment)
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 6,
+                                      vertical: 2,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: AppTheme.destructiveLight,
+                                      borderRadius: BorderRadius.circular(4),
+                                    ),
+                                    child: const Text(
+                                      'Payment Due',
+                                      style: TextStyle(
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.bold,
+                                        color: AppTheme.destructiveColor,
+                                      ),
+                                    ),
+                                  ),
+                              ],
                             ),
                           ],
                         ],

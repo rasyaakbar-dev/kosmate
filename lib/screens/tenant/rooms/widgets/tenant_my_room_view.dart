@@ -301,7 +301,7 @@ class _TenantMyRoomViewState extends State<TenantMyRoomView> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    'House rules',
+                    'House description',
                     style: TextStyle(
                       fontFamily: 'Roboto',
                       fontSize: 15,
@@ -314,7 +314,7 @@ class _TenantMyRoomViewState extends State<TenantMyRoomView> {
                     house?.description != null &&
                             house!.description!.trim().isNotEmpty
                         ? house.description!
-                        : 'Quiet hours after 22:00. Keep shared areas clean. Guests must leave by 21:00.',
+                        : 'This house doesn\'t have any description.',
                     style: const TextStyle(
                       fontSize: 13,
                       color: AppTheme.textDark,
@@ -357,7 +357,7 @@ class _TenantMyRoomViewState extends State<TenantMyRoomView> {
                 ),
               ],
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 16),
             KosMateSearchField(
               controller: _complaintSearchController,
               hintText: 'Search complaints by title or category...',
@@ -366,7 +366,7 @@ class _TenantMyRoomViewState extends State<TenantMyRoomView> {
                 _complaintPage = 1;
               }),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 16),
             KosMateFilterSortBar<ComplaintModel>(
               filterOptions: const [
                 'All',
@@ -382,6 +382,7 @@ class _TenantMyRoomViewState extends State<TenantMyRoomView> {
               }),
               sortOptions: complaintSortOptions,
               selectedSortId: _complaintSortId,
+              filterSortSpacing: 16,
               onSortChanged: (val) => setState(() {
                 _complaintSortId = val;
                 _complaintPage = 1;
@@ -391,7 +392,7 @@ class _TenantMyRoomViewState extends State<TenantMyRoomView> {
                   ? 'complaint'
                   : 'complaints',
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 16),
             if (filteredComplaints.isEmpty)
               Container(
                 padding: const EdgeInsets.all(20),
@@ -484,6 +485,7 @@ class _TenantMyRoomViewState extends State<TenantMyRoomView> {
                   );
                 },
               ),
+              const SizedBox(height: 16),
               KosMatePaginationBar(
                 currentPage: pagedComplaints.safePage,
                 totalPages: pagedComplaints.totalPages,
@@ -498,7 +500,7 @@ class _TenantMyRoomViewState extends State<TenantMyRoomView> {
                 }),
               ),
             ],
-            const SizedBox(height: 36),
+            const SizedBox(height: 16),
             Center(
               child: OutlinedButton.icon(
                 icon: const Icon(

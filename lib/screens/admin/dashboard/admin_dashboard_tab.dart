@@ -108,110 +108,115 @@ class _AdminDashboardTabState extends State<AdminDashboardTab> {
             ),
             const SizedBox(height: 20),
 
-            Row(
-              children: [
-                Expanded(
-                  child: Material(
-                    color: AppTheme.primaryLight,
-                    borderRadius: BorderRadius.circular(14),
-                    child: InkWell(
-                      onTap: () => widget.onNavigateToTab(1),
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    child: Material(
+                      color: AppTheme.primaryLight,
                       borderRadius: BorderRadius.circular(14),
-                      child: Container(
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: AppTheme.borderLight),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text(
-                                  'Users',
-                                  style: TextStyle(
-                                    fontFamily: 'Roboto',
-                                    fontSize: 14,
-                                    color: AppTheme.textDark,
+                      child: InkWell(
+                        onTap: () => widget.onNavigateToTab(1),
+                        borderRadius: BorderRadius.circular(14),
+                        child: Container(
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(color: AppTheme.borderLight),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text(
+                                    'Users',
+                                    style: TextStyle(
+                                      fontFamily: 'Roboto',
+                                      fontSize: 14,
+                                      color: AppTheme.textDark,
+                                    ),
                                   ),
-                                ),
-                                Icon(
-                                  Icons.group_outlined,
-                                  color: AppTheme.accentColor,
-                                  size: 22,
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 12),
-                            Text(
-                              '$_userCount',
-                              style: const TextStyle(
-                                fontFamily: 'Roboto',
-                                fontSize: 26,
-                                fontWeight: FontWeight.w700,
-                                color: AppTheme.primaryColor,
+                                  Icon(
+                                    Icons.group_outlined,
+                                    color: AppTheme.accentColor,
+                                    size: 22,
+                                  ),
+                                ],
                               ),
-                            ),
-                          ],
+                              const SizedBox(height: 12),
+                              Text(
+                                '$_userCount',
+                                style: const TextStyle(
+                                  fontFamily: 'Roboto',
+                                  fontSize: 26,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppTheme.primaryColor,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Material(
-                    color: AppTheme.warningLight,
-                    borderRadius: BorderRadius.circular(14),
-                    child: InkWell(
-                      onTap: () => widget.onNavigateToTab(2),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Material(
+                      color: AppTheme.warningLight,
                       borderRadius: BorderRadius.circular(14),
-                      child: Container(
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: AppTheme.warningLight),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text(
-                                  'Houses',
-                                  style: TextStyle(
-                                    fontFamily: 'Roboto',
-                                    fontSize: 14,
-                                    color: AppTheme.textDark,
+                      child: InkWell(
+                        onTap: () => widget.onNavigateToTab(2),
+                        borderRadius: BorderRadius.circular(14),
+                        child: Container(
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(color: AppTheme.warningLight),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text(
+                                    'Houses',
+                                    style: TextStyle(
+                                      fontFamily: 'Roboto',
+                                      fontSize: 14,
+                                      color: AppTheme.textDark,
+                                    ),
                                   ),
-                                ),
-                                Icon(
-                                  Icons.apartment_outlined,
-                                  color: AppTheme.accentColor,
-                                  size: 22,
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 12),
-                            Text(
-                              '$_houseCount',
-                              style: const TextStyle(
-                                fontFamily: 'Roboto',
-                                fontSize: 26,
-                                fontWeight: FontWeight.w700,
-                                color: AppTheme.primaryColor,
+                                  Icon(
+                                    Icons.apartment_outlined,
+                                    color: AppTheme.accentColor,
+                                    size: 22,
+                                  ),
+                                ],
                               ),
-                            ),
-                          ],
+                              const SizedBox(height: 12),
+                              Text(
+                                '$_houseCount',
+                                style: const TextStyle(
+                                  fontFamily: 'Roboto',
+                                  fontSize: 26,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppTheme.primaryColor,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
             const SizedBox(height: 24),
 

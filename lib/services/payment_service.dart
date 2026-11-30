@@ -142,22 +142,24 @@ class PaymentService {
     }
   }
 
-  Future<void> deletePayment(int paymentId) async {
+  Future<void> deletePayment(int paymentId, {bool onlyUnpaid = false}) async {
     try {
-      final deleted = await _client
+      var query = _client
           .from(SupabaseConstants.paymentTable)
           .delete()
-          .eq('payment_id', paymentId)
-          .inFilter('status', [
-            PaymentStatus.pending.name,
-            PaymentStatus.overdue.name,
-          ])
-          .select('payment_id')
-          .maybeSingle();
+          .eq('payment_id', paymentId);
 
-      if (deleted == null) {
+      if (onlyUnpaid) {
+        query = query.inFilter('status', [
+          PaymentStatus.pending.name,
+          PaymentStatus.overdue.name,
+        ]);
+      }
+
+      final deleted = await query.select('payment_id');
+      if (deleted.isEmpty) {
         throw const ServiceException(
-          'Only pending or overdue invoices can be deleted.',
+          'Payment could not be deleted. It may not exist or you may not have permission.',
         );
       }
     } on PostgrestException catch (e) {

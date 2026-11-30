@@ -333,7 +333,7 @@ class _AdminPaymentFormScreenState extends State<AdminPaymentFormScreen> {
                         return DropdownMenuItem<int>(
                           value: r.roomId,
                           child: Text(
-                            'Room ${r.roomNumber} - $houseName (${Formatters.formatCurrency(r.price)})',
+                            '${r.roomNumber} - $houseName (${Formatters.formatCurrency(r.price)})',
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(fontSize: 14),
                           ),

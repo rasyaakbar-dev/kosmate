@@ -35,6 +35,39 @@ class TenantInspectorSheet extends StatefulWidget {
 
 class TenantInspectorSheetState extends State<TenantInspectorSheet> {
   final _paymentService = sl.payment;
+  final _complaintSearchController = TextEditingController();
+  final _paymentSearchController = TextEditingController();
+
+  String _complaintSearch = '';
+  String _complaintFilter = 'All';
+  String _complaintSortId = 'newest';
+  int _complaintPage = 1;
+  int _complaintPageSize = 5;
+
+  String _paymentSearch = '';
+  String _paymentFilter = 'All';
+  String _paymentSortId = 'due_desc';
+  int _paymentPage = 1;
+  int _paymentPageSize = 5;
+
+  @override
+  void dispose() {
+    _complaintSearchController.dispose();
+    _paymentSearchController.dispose();
+    super.dispose();
+  }
+
+  String _complaintRoomLabel(ComplaintModel complaint) {
+    final roomNumber = complaint.room?.roomNumber;
+    final room = roomNumber == null || roomNumber.isEmpty
+        ? '${complaint.roomId}'
+        : '$roomNumber';
+    final houseName = complaint.room?.house?.houseName;
+    return houseName == null || houseName.isEmpty ? room : '$houseName • $room';
+  }
+
+  String _monthKey(DateTime date) =>
+      '${date.year}-${date.month.toString().padLeft(2, '0')}';
 
   void _showComplaintResponseDialog(ComplaintModel complaint) {
     ComplaintResponseSheet.show(
@@ -99,12 +132,225 @@ class TenantInspectorSheetState extends State<TenantInspectorSheet> {
     }
   }
 
+  Future<void> _deletePayment(PaymentModel payment) async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Delete Invoice?'),
+        content: Text(
+          'Permanently delete the ${Formatters.formatCurrency(payment.amount)} invoice? This cannot be undone.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Keep Invoice'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppTheme.destructiveColor,
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Delete Invoice'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm != true || !mounted) return;
+
+    try {
+      await _paymentService.deletePayment(payment.paymentId, onlyUnpaid: true);
+      widget.onDataChanged();
+      if (mounted) Navigator.of(context).pop();
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Failed to delete invoice: $e'),
+          backgroundColor: AppTheme.destructiveColor,
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final tenant = widget.booking.user;
     final avatarUrl = tenant?.avatarUrl?.trim();
     final room = widget.booking.room;
     final house = room?.house;
+
+    final complaintSortOptions = [
+      KosMateSortOption<ComplaintModel>(
+        id: 'newest',
+        label: 'Newest',
+        comparator: (a, b) => b.date.compareTo(a.date),
+      ),
+      KosMateSortOption<ComplaintModel>(
+        id: 'oldest',
+        label: 'Oldest',
+        comparator: (a, b) => a.date.compareTo(b.date),
+      ),
+      KosMateSortOption<ComplaintModel>(
+        id: 'priority',
+        label: 'Priority (High–Low)',
+        comparator: (a, b) => b.priority.index.compareTo(a.priority.index),
+      ),
+      KosMateSortOption<ComplaintModel>(
+        id: 'title',
+        label: 'Title (A–Z)',
+        comparator: (a, b) =>
+            a.title.toLowerCase().compareTo(b.title.toLowerCase()),
+      ),
+    ];
+    final filteredComplaints = widget.complaints.where((complaint) {
+      if (_complaintFilter == 'Open' &&
+          complaint.status != ComplaintStatus.pending) {
+        return false;
+      }
+      if (_complaintFilter == 'In Progress' &&
+          complaint.status != ComplaintStatus.inProgress) {
+        return false;
+      }
+      if (_complaintFilter == 'Resolved' &&
+          complaint.status != ComplaintStatus.resolved) {
+        return false;
+      }
+      if (_complaintFilter == 'Rejected' &&
+          complaint.status != ComplaintStatus.rejected) {
+        return false;
+      }
+      if (_complaintSearch.isNotEmpty) {
+        final query = _complaintSearch.toLowerCase();
+        return complaint.title.toLowerCase().contains(query) ||
+            complaint.description.toLowerCase().contains(query) ||
+            _complaintRoomLabel(complaint).toLowerCase().contains(query);
+      }
+      return true;
+    }).toList();
+    final selectedComplaintSort = complaintSortOptions.firstWhere(
+      (option) => option.id == _complaintSortId,
+      orElse: () => complaintSortOptions.first,
+    );
+    final complaintsByRoom = <int, List<ComplaintModel>>{};
+    for (final complaint in filteredComplaints) {
+      complaintsByRoom.putIfAbsent(complaint.roomId, () => []).add(complaint);
+    }
+    final complaintRoomIds = complaintsByRoom.keys.toList()
+      ..sort((a, b) {
+        final comparison = _complaintRoomLabel(complaintsByRoom[a]!.first)
+            .toLowerCase()
+            .compareTo(
+              _complaintRoomLabel(complaintsByRoom[b]!.first).toLowerCase(),
+            );
+        return comparison != 0 ? comparison : a.compareTo(b);
+      });
+    final groupedComplaints = <ComplaintModel>[];
+    for (final roomId in complaintRoomIds) {
+      final roomComplaints = complaintsByRoom[roomId]!
+        ..sort(selectedComplaintSort.comparator);
+      groupedComplaints.addAll(roomComplaints);
+    }
+    final complaintPaged = paginateList(
+      groupedComplaints,
+      _complaintPage,
+      _complaintPageSize,
+    );
+    final complaintEntries =
+        <({String? roomLabel, ComplaintModel? complaint})>[];
+    int? previousRoomId;
+    for (final complaint in complaintPaged.pageItems) {
+      if (complaint.roomId != previousRoomId) {
+        complaintEntries.add((
+          roomLabel: _complaintRoomLabel(complaint),
+          complaint: null,
+        ));
+        previousRoomId = complaint.roomId;
+      }
+      complaintEntries.add((roomLabel: null, complaint: complaint));
+    }
+
+    final paymentSortOptions = [
+      KosMateSortOption<PaymentModel>(
+        id: 'due_desc',
+        label: 'Due Date (Newest)',
+        comparator: (a, b) => b.dueDate.compareTo(a.dueDate),
+      ),
+      KosMateSortOption<PaymentModel>(
+        id: 'due_asc',
+        label: 'Due Date (Oldest)',
+        comparator: (a, b) => a.dueDate.compareTo(b.dueDate),
+      ),
+      KosMateSortOption<PaymentModel>(
+        id: 'amount_desc',
+        label: 'Amount: High to Low',
+        comparator: (a, b) => b.amount.compareTo(a.amount),
+      ),
+      KosMateSortOption<PaymentModel>(
+        id: 'amount_asc',
+        label: 'Amount: Low to High',
+        comparator: (a, b) => a.amount.compareTo(b.amount),
+      ),
+    ];
+    final filteredPayments = widget.payments.where((payment) {
+      if (_paymentFilter == 'Pending' &&
+          payment.status != PaymentStatus.pending) {
+        return false;
+      }
+      if (_paymentFilter == 'Paid' && payment.status != PaymentStatus.paid) {
+        return false;
+      }
+      if (_paymentFilter == 'Overdue' &&
+          payment.status != PaymentStatus.overdue) {
+        return false;
+      }
+      if (_paymentSearch.isNotEmpty) {
+        final query = _paymentSearch.toLowerCase();
+        return Formatters.formatCurrency(payment.amount)
+                .toLowerCase()
+                .contains(query) ||
+            Formatters.formatDate(payment.dueDate).contains(query) ||
+            payment.status.displayName.toLowerCase().contains(query);
+      }
+      return true;
+    }).toList();
+    final selectedPaymentSort = paymentSortOptions.firstWhere(
+      (option) => option.id == _paymentSortId,
+      orElse: () => paymentSortOptions.first,
+    );
+    final paymentsByMonth = <String, List<PaymentModel>>{};
+    for (final payment in filteredPayments) {
+      paymentsByMonth
+          .putIfAbsent(_monthKey(payment.dueDate), () => [])
+          .add(payment);
+    }
+    final paymentMonths = paymentsByMonth.keys.toList()
+      ..sort((a, b) => b.compareTo(a));
+    final groupedPayments = <PaymentModel>[];
+    for (final month in paymentMonths) {
+      final monthPayments = paymentsByMonth[month]!
+        ..sort(selectedPaymentSort.comparator);
+      groupedPayments.addAll(monthPayments);
+    }
+    final paymentPaged = paginateList(
+      groupedPayments,
+      _paymentPage,
+      _paymentPageSize,
+    );
+    final paymentEntries = <({String? monthLabel, PaymentModel? payment})>[];
+    String? previousMonth;
+    for (final payment in paymentPaged.pageItems) {
+      final month = _monthKey(payment.dueDate);
+      if (month != previousMonth) {
+        paymentEntries.add((
+          monthLabel: Formatters.formatMonthYear(payment.dueDate),
+          payment: null,
+        ));
+        previousMonth = month;
+      }
+      paymentEntries.add((monthLabel: null, payment: payment));
+    }
 
     return DraggableScrollableSheet(
       initialChildSize: 0.85,
@@ -291,7 +537,7 @@ class TenantInspectorSheetState extends State<TenantInspectorSheet> {
                         ),
                         const SizedBox(width: 8),
                         Text(
-                          '${widget.complaints.length} filed',
+                          '${filteredComplaints.length} found',
                           style: const TextStyle(
                             fontSize: 12,
                             color: AppTheme.textMuted,
@@ -300,6 +546,41 @@ class TenantInspectorSheetState extends State<TenantInspectorSheet> {
                       ],
                     ),
                     const SizedBox(height: 10),
+                    KosMateSearchField(
+                      controller: _complaintSearchController,
+                      hintText: 'Search complaints...',
+                      fillColor: AppTheme.surfaceLight,
+                      onChanged: (value) => setState(() {
+                        _complaintSearch = value.trim();
+                        _complaintPage = 1;
+                      }),
+                    ),
+                    const SizedBox(height: 8),
+                    KosMateFilterSortBar<ComplaintModel>(
+                      filterOptions: const [
+                        'All',
+                        'Open',
+                        'In Progress',
+                        'Resolved',
+                        'Rejected',
+                      ],
+                      selectedFilter: _complaintFilter,
+                      onFilterChanged: (value) => setState(() {
+                        _complaintFilter = value;
+                        _complaintPage = 1;
+                      }),
+                      sortOptions: complaintSortOptions,
+                      selectedSortId: _complaintSortId,
+                      onSortChanged: (value) => setState(() {
+                        _complaintSortId = value;
+                        _complaintPage = 1;
+                      }),
+                      totalCount: filteredComplaints.length,
+                      itemLabel: filteredComplaints.length == 1
+                          ? 'complaint'
+                          : 'complaints',
+                    ),
+                    const SizedBox(height: 8),
                     if (widget.complaints.isEmpty)
                       const Padding(
                         padding: EdgeInsets.symmetric(vertical: 12),
@@ -311,8 +592,48 @@ class TenantInspectorSheetState extends State<TenantInspectorSheet> {
                           ),
                         ),
                       )
+                    else if (filteredComplaints.isEmpty)
+                      const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 12),
+                        child: Text(
+                          'No complaints match these filters.',
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: AppTheme.textMuted,
+                          ),
+                        ),
+                      )
                     else
-                      ...widget.complaints.map((c) {
+                      ...complaintEntries.map((entry) {
+                        if (entry.complaint == null) {
+                          return Padding(
+                            padding: const EdgeInsets.fromLTRB(2, 10, 2, 6),
+                            child: Row(
+                              children: [
+                                const Icon(
+                                  Icons.meeting_room_outlined,
+                                  size: 16,
+                                  color: AppTheme.accentColor,
+                                ),
+                                const SizedBox(width: 8),
+                                Text(
+                                  entry.roomLabel!,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 14,
+                                    color: AppTheme.foregroundColor,
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                const Expanded(
+                                  child: Divider(color: AppTheme.borderLight),
+                                ),
+                              ],
+                            ),
+                          );
+                        }
+
+                        final c = entry.complaint!;
                         final isResolved = c.status == ComplaintStatus.resolved;
                         return Container(
                           margin: const EdgeInsets.only(bottom: 8),
@@ -382,6 +703,24 @@ class TenantInspectorSheetState extends State<TenantInspectorSheet> {
                           ),
                         );
                       }),
+                    if (filteredComplaints.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: KosMatePaginationBar(
+                          currentPage: complaintPaged.safePage,
+                          totalPages: complaintPaged.totalPages,
+                          totalItems: groupedComplaints.length,
+                          startIndex: complaintPaged.startIndex,
+                          endIndex: complaintPaged.endIndex,
+                          pageSize: _complaintPageSize,
+                          onPageChanged: (page) =>
+                              setState(() => _complaintPage = page),
+                          onPageSizeChanged: (size) => setState(() {
+                            _complaintPageSize = size;
+                            _complaintPage = 1;
+                          }),
+                        ),
+                      ),
                     const SizedBox(height: 24),
 
                     Row(
@@ -414,7 +753,7 @@ class TenantInspectorSheetState extends State<TenantInspectorSheet> {
                               const SizedBox(width: 8),
                             ],
                             Text(
-                              '${widget.payments.length} invoices',
+                              '${filteredPayments.length} invoices',
                               style: const TextStyle(
                                 fontSize: 12,
                                 color: AppTheme.textMuted,
@@ -425,6 +764,40 @@ class TenantInspectorSheetState extends State<TenantInspectorSheet> {
                       ],
                     ),
                     const SizedBox(height: 10),
+                    KosMateSearchField(
+                      controller: _paymentSearchController,
+                      hintText: 'Search amount, due date, or status...',
+                      fillColor: AppTheme.surfaceLight,
+                      onChanged: (value) => setState(() {
+                        _paymentSearch = value.trim();
+                        _paymentPage = 1;
+                      }),
+                    ),
+                    const SizedBox(height: 8),
+                    KosMateFilterSortBar<PaymentModel>(
+                      filterOptions: const [
+                        'All',
+                        'Pending',
+                        'Paid',
+                        'Overdue',
+                      ],
+                      selectedFilter: _paymentFilter,
+                      onFilterChanged: (value) => setState(() {
+                        _paymentFilter = value;
+                        _paymentPage = 1;
+                      }),
+                      sortOptions: paymentSortOptions,
+                      selectedSortId: _paymentSortId,
+                      onSortChanged: (value) => setState(() {
+                        _paymentSortId = value;
+                        _paymentPage = 1;
+                      }),
+                      totalCount: filteredPayments.length,
+                      itemLabel: filteredPayments.length == 1
+                          ? 'invoice'
+                          : 'invoices',
+                    ),
+                    const SizedBox(height: 8),
                     if (widget.payments.isEmpty)
                       const Padding(
                         padding: EdgeInsets.symmetric(vertical: 12),
@@ -436,9 +809,52 @@ class TenantInspectorSheetState extends State<TenantInspectorSheet> {
                           ),
                         ),
                       )
+                    else if (filteredPayments.isEmpty)
+                      const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 12),
+                        child: Text(
+                          'No invoices match these filters.',
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: AppTheme.textMuted,
+                          ),
+                        ),
+                      )
                     else
-                      ...widget.payments.map((p) {
+                      ...paymentEntries.map((entry) {
+                        if (entry.payment == null) {
+                          return Padding(
+                            padding: const EdgeInsets.fromLTRB(2, 10, 2, 6),
+                            child: Row(
+                              children: [
+                                const Icon(
+                                  Icons.calendar_month_outlined,
+                                  size: 16,
+                                  color: AppTheme.accentColor,
+                                ),
+                                const SizedBox(width: 8),
+                                Text(
+                                  entry.monthLabel!,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 14,
+                                    color: AppTheme.foregroundColor,
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                const Expanded(
+                                  child: Divider(color: AppTheme.borderLight),
+                                ),
+                              ],
+                            ),
+                          );
+                        }
+
+                        final p = entry.payment!;
                         final isPaid = p.status == PaymentStatus.paid;
+                        final canDelete =
+                            p.status == PaymentStatus.pending ||
+                            p.status == PaymentStatus.overdue;
                         return InkWell(
                           onTap: () => PaymentDetailSheet.show(
                             context,
@@ -456,83 +872,126 @@ class TenantInspectorSheetState extends State<TenantInspectorSheet> {
                               borderRadius: BorderRadius.circular(10),
                               border: Border.all(color: AppTheme.borderLight),
                             ),
-                            child: Row(
+                            child: Column(
                               children: [
-                                Icon(
-                                  isPaid
-                                      ? Icons.check_circle_outline
-                                      : Icons.receipt_long_outlined,
-                                  color: isPaid
-                                      ? AppTheme.successColor
-                                      : AppTheme.destructiveColor,
-                                  size: 20,
-                                ),
-                                const SizedBox(width: 10),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        Formatters.formatCurrency(p.amount),
-                                        style: const TextStyle(
-                                          fontFamily: 'Roboto',
-                                          fontSize: 14,
-                                          fontWeight: FontWeight.w700,
-                                          color: AppTheme.foregroundColor,
+                                Row(
+                                  children: [
+                                    Icon(
+                                      isPaid
+                                          ? Icons.check_circle_outline
+                                          : Icons.receipt_long_outlined,
+                                      color: isPaid
+                                          ? AppTheme.successColor
+                                          : AppTheme.destructiveColor,
+                                      size: 20,
+                                    ),
+                                    const SizedBox(width: 10),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            Formatters.formatCurrency(p.amount),
+                                            style: const TextStyle(
+                                              fontFamily: 'Roboto',
+                                              fontSize: 14,
+                                              fontWeight: FontWeight.w700,
+                                              color: AppTheme.foregroundColor,
+                                            ),
+                                          ),
+                                          Text(
+                                            'Due: ${Formatters.formatDate(p.dueDate)}',
+                                            style: const TextStyle(
+                                              fontSize: 12,
+                                              color: AppTheme.textMuted,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    if (isPaid)
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 8,
+                                          vertical: 3,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: AppTheme.successLight,
+                                          borderRadius: BorderRadius.circular(
+                                            4,
+                                          ),
+                                        ),
+                                        child: const Text(
+                                          'Paid',
+                                          style: TextStyle(
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.bold,
+                                            color: AppTheme.successColor,
+                                          ),
                                         ),
                                       ),
-                                      Text(
-                                        'Due: ${Formatters.formatDate(p.dueDate)}',
-                                        style: const TextStyle(
-                                          fontSize: 12,
-                                          color: AppTheme.textMuted,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
+                                  ],
                                 ),
-                                if (!isPaid)
-                                  ElevatedButton(
-                                    onPressed: () => _markPaymentPaid(p),
-                                    style: ElevatedButton.styleFrom(
-                                      backgroundColor: AppTheme.accentColor,
-                                      foregroundColor: Colors.white,
-                                      visualDensity: VisualDensity.compact,
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 10,
-                                        vertical: 4,
-                                      ),
-                                    ),
-                                    child: const Text(
-                                      'Mark Paid',
-                                      style: TextStyle(fontSize: 11),
-                                    ),
-                                  )
-                                else
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 8,
-                                      vertical: 3,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: AppTheme.successLight,
-                                      borderRadius: BorderRadius.circular(4),
-                                    ),
-                                    child: const Text(
-                                      'Paid',
-                                      style: TextStyle(
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.bold,
-                                        color: AppTheme.successColor,
-                                      ),
+                                if (!isPaid && canDelete) ...[
+                                  const SizedBox(height: 8),
+                                  const Divider(height: 1),
+                                  Align(
+                                    alignment: Alignment.centerRight,
+                                    child: Wrap(
+                                      spacing: 4,
+                                      children: [
+                                        TextButton.icon(
+                                          onPressed: () => _deletePayment(p),
+                                          icon: const Icon(
+                                            Icons.delete_outline,
+                                            size: 18,
+                                          ),
+                                          label: const Text('Delete Invoice'),
+                                          style: TextButton.styleFrom(
+                                            foregroundColor:
+                                                AppTheme.destructiveColor,
+                                            visualDensity:
+                                                VisualDensity.compact,
+                                          ),
+                                        ),
+                                        TextButton(
+                                          onPressed: () => _markPaymentPaid(p),
+                                          style: TextButton.styleFrom(
+                                            foregroundColor:
+                                                AppTheme.accentColor,
+                                            visualDensity:
+                                                VisualDensity.compact,
+                                          ),
+                                          child: const Text('Mark Paid'),
+                                        ),
+                                      ],
                                     ),
                                   ),
+                                ],
                               ],
                             ),
                           ),
                         );
                       }),
+                    if (filteredPayments.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: KosMatePaginationBar(
+                          currentPage: paymentPaged.safePage,
+                          totalPages: paymentPaged.totalPages,
+                          totalItems: groupedPayments.length,
+                          startIndex: paymentPaged.startIndex,
+                          endIndex: paymentPaged.endIndex,
+                          pageSize: _paymentPageSize,
+                          onPageChanged: (page) =>
+                              setState(() => _paymentPage = page),
+                          onPageSizeChanged: (size) => setState(() {
+                            _paymentPageSize = size;
+                            _paymentPage = 1;
+                          }),
+                        ),
+                      ),
                     const SizedBox(height: 30),
                   ],
                 ),

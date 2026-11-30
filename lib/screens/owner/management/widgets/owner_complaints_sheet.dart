@@ -124,9 +124,47 @@ class OwnerComplaintsSheetState extends State<OwnerComplaintsSheet> {
     ComplaintResponseSheet.show(context, complaint, onUpdated: _loadComplaints);
   }
 
+  String _roomGroupLabel(ComplaintModel complaint) {
+    final roomNumber = complaint.room?.roomNumber;
+    final roomLabel = roomNumber == null || roomNumber.isEmpty
+        ? 'Room ${complaint.roomId}'
+        : 'Room $roomNumber';
+    final houseName = complaint.room?.house?.houseName;
+    return houseName == null || houseName.isEmpty
+        ? roomLabel
+        : '$houseName • $roomLabel';
+  }
+
   @override
   Widget build(BuildContext context) {
-    final paged = paginateList(_filteredComplaints, _page, _pageSize);
+    final complaintsByRoom = <int, List<ComplaintModel>>{};
+    for (final complaint in _filteredComplaints) {
+      complaintsByRoom.putIfAbsent(complaint.roomId, () => []).add(complaint);
+    }
+
+    final roomIds = complaintsByRoom.keys.toList()
+      ..sort((a, b) {
+        final labelComparison = _roomGroupLabel(complaintsByRoom[a]!.first)
+            .toLowerCase()
+            .compareTo(
+              _roomGroupLabel(complaintsByRoom[b]!.first).toLowerCase(),
+            );
+        return labelComparison != 0 ? labelComparison : a.compareTo(b);
+      });
+    final groupedComplaints = [
+      for (final roomId in roomIds) ...complaintsByRoom[roomId]!,
+    ];
+    final paged = paginateList(groupedComplaints, _page, _pageSize);
+    final entries = <({String? roomLabel, ComplaintModel? complaint})>[];
+    int? previousRoomId;
+    for (final complaint in paged.pageItems) {
+      if (complaint.roomId != previousRoomId) {
+        entries.add((roomLabel: _roomGroupLabel(complaint), complaint: null));
+        previousRoomId = complaint.roomId;
+      }
+      entries.add((roomLabel: null, complaint: complaint));
+    }
+
     final openCount = _allComplaints
         .where(
           (c) =>
@@ -247,12 +285,39 @@ class OwnerComplaintsSheetState extends State<OwnerComplaintsSheet> {
                           horizontal: 20,
                           vertical: 6,
                         ),
-                        itemCount: paged.pageItems.length,
+                        itemCount: entries.length,
                         itemBuilder: (context, index) {
-                          final c = paged.pageItems[index];
+                          final entry = entries[index];
+                          if (entry.complaint == null) {
+                            return Padding(
+                              padding: const EdgeInsets.fromLTRB(2, 10, 2, 6),
+                              child: Row(
+                                children: [
+                                  const Icon(
+                                    Icons.meeting_room_outlined,
+                                    size: 16,
+                                    color: AppTheme.accentColor,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Text(
+                                    entry.roomLabel!,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 14,
+                                      color: AppTheme.foregroundColor,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 10),
+                                  const Expanded(
+                                    child: Divider(color: AppTheme.borderLight),
+                                  ),
+                                ],
+                              ),
+                            );
+                          }
+
+                          final c = entry.complaint!;
                           final tenant = c.user?.name ?? 'Tenant';
-                          final room = c.room?.roomNumber ?? 'Room ${c.roomId}';
-                          final subtitle = '$tenant • $room';
 
                           return Card(
                             margin: const EdgeInsets.only(bottom: 10),
@@ -303,7 +368,7 @@ class OwnerComplaintsSheetState extends State<OwnerComplaintsSheet> {
                                           ),
                                           const SizedBox(height: 3),
                                           Text(
-                                            subtitle,
+                                            tenant,
                                             style: const TextStyle(
                                               fontSize: 12,
                                               color: AppTheme.textMuted,
@@ -336,7 +401,7 @@ class OwnerComplaintsSheetState extends State<OwnerComplaintsSheet> {
                   child: KosMatePaginationBar(
                     currentPage: paged.safePage,
                     totalPages: paged.totalPages,
-                    totalItems: _filteredComplaints.length,
+                    totalItems: groupedComplaints.length,
                     startIndex: paged.startIndex,
                     endIndex: paged.endIndex,
                     pageSize: _pageSize,

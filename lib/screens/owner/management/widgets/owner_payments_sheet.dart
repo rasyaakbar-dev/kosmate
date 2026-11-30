@@ -121,7 +121,7 @@ class OwnerPaymentsSheetState extends State<OwnerPaymentsSheet> {
     if (confirm != true || !mounted) return;
 
     try {
-      await _paymentService.deletePayment(payment.paymentId);
+      await _paymentService.deletePayment(payment.paymentId, onlyUnpaid: true);
       widget.onPaymentUpdated();
       if (mounted) Navigator.pop(context);
     } catch (e) {
@@ -191,9 +191,36 @@ class OwnerPaymentsSheetState extends State<OwnerPaymentsSheet> {
       (s) => s.id == _sortId,
       orElse: () => sortOptions.first,
     );
-    filtered.sort(selectedSort.comparator);
+    final paymentsByMonth = <String, List<PaymentModel>>{};
+    for (final payment in filtered) {
+      paymentsByMonth
+          .putIfAbsent(_monthKey(payment.dueDate), () => [])
+          .add(payment);
+    }
 
-    final paged = paginateList(filtered, _page, _pageSize);
+    final orderedMonths = paymentsByMonth.keys.toList()
+      ..sort((a, b) => b.compareTo(a));
+    final groupedPayments = <PaymentModel>[];
+    for (final month in orderedMonths) {
+      final monthPayments = paymentsByMonth[month]!
+        ..sort(selectedSort.comparator);
+      groupedPayments.addAll(monthPayments);
+    }
+
+    final paged = paginateList(groupedPayments, _page, _pageSize);
+    final entries = <({String? monthLabel, PaymentModel? payment})>[];
+    String? previousMonth;
+    for (final payment in paged.pageItems) {
+      final month = _monthKey(payment.dueDate);
+      if (month != previousMonth) {
+        entries.add((
+          monthLabel: Formatters.formatMonthYear(payment.dueDate),
+          payment: null,
+        ));
+        previousMonth = month;
+      }
+      entries.add((monthLabel: null, payment: payment));
+    }
 
     return DraggableScrollableSheet(
       initialChildSize: 0.85,
@@ -313,139 +340,184 @@ class OwnerPaymentsSheetState extends State<OwnerPaymentsSheet> {
                                 horizontal: 20,
                                 vertical: 8,
                               ),
-                              itemCount: paged.pageItems.length,
+                              itemCount: entries.length,
                               itemBuilder: (ctx, idx) {
-                                final p = paged.pageItems[idx];
+                                final entry = entries[idx];
+                                if (entry.payment == null) {
+                                  return Padding(
+                                    padding: const EdgeInsets.fromLTRB(
+                                      2,
+                                      10,
+                                      2,
+                                      6,
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        const Icon(
+                                          Icons.calendar_month_outlined,
+                                          size: 16,
+                                          color: AppTheme.accentColor,
+                                        ),
+                                        const SizedBox(width: 8),
+                                        Text(
+                                          entry.monthLabel!,
+                                          style: const TextStyle(
+                                            fontWeight: FontWeight.w700,
+                                            fontSize: 14,
+                                            color: AppTheme.foregroundColor,
+                                          ),
+                                        ),
+                                        const SizedBox(width: 10),
+                                        const Expanded(
+                                          child: Divider(
+                                            color: AppTheme.borderLight,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  );
+                                }
+                                final p = entry.payment!;
                                 final isPaid = p.status == PaymentStatus.paid;
                                 final canDelete =
                                     p.status == PaymentStatus.pending ||
                                     p.status == PaymentStatus.overdue;
-                                return InkWell(
-                                  onTap: () => PaymentDetailSheet.show(
-                                    context,
-                                    p,
-                                    onMarkPaid: !isPaid
-                                        ? () => _markPaid(p)
-                                        : null,
-                                  ),
-                                  borderRadius: BorderRadius.circular(10),
-                                  child: Container(
-                                    margin: const EdgeInsets.only(bottom: 10),
-                                    padding: const EdgeInsets.all(12),
-                                    decoration: BoxDecoration(
-                                      color: Colors.white,
-                                      borderRadius: BorderRadius.circular(10),
-                                      border: Border.all(
-                                        color: AppTheme.borderLight,
-                                      ),
-                                    ),
-                                    child: Row(
-                                      children: [
-                                        CircleAvatar(
-                                          radius: 18,
-                                          backgroundColor: isPaid
-                                              ? AppTheme.successLight
-                                              : AppTheme.destructiveLight,
-                                          child: Icon(
-                                            isPaid
-                                                ? Icons.check
-                                                : Icons.receipt_outlined,
-                                            size: 16,
-                                            color: isPaid
-                                                ? AppTheme.successColor
-                                                : AppTheme.destructiveColor,
-                                          ),
+                                return Padding(
+                                  padding: const EdgeInsets.only(bottom: 10),
+                                  child: Column(
+                                    children: [
+                                      InkWell(
+                                        onTap: () => PaymentDetailSheet.show(
+                                          context,
+                                          p,
+                                          onMarkPaid: !isPaid
+                                              ? () => _markPaid(p)
+                                              : null,
                                         ),
-                                        const SizedBox(width: 12),
-                                        Expanded(
-                                          child: Column(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            children: [
-                                              Text(
-                                                p.user?.name ?? 'Tenant',
-                                                style: const TextStyle(
-                                                  fontWeight: FontWeight.w700,
-                                                  fontSize: 14,
-                                                ),
-                                              ),
-                                              Text(
-                                                'Room ${p.room?.roomNumber ?? p.roomId} • Due ${Formatters.formatDate(p.dueDate)}',
-                                                style: const TextStyle(
-                                                  fontSize: 12,
-                                                  color: AppTheme.textMuted,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                        Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.end,
-                                          children: [
-                                            Text(
-                                              Formatters.formatCurrency(
-                                                p.amount,
-                                              ),
-                                              style: const TextStyle(
-                                                fontWeight: FontWeight.bold,
-                                                fontSize: 13,
-                                              ),
+                                        borderRadius: BorderRadius.circular(10),
+                                        child: Container(
+                                          padding: const EdgeInsets.all(12),
+                                          decoration: BoxDecoration(
+                                            color: Colors.white,
+                                            borderRadius: BorderRadius.circular(
+                                              10,
                                             ),
-                                            if (!isPaid) ...[
-                                              const SizedBox(height: 4),
-                                              GestureDetector(
-                                                onTap: () => _markPaid(p),
-                                                child: Container(
-                                                  padding:
-                                                      const EdgeInsets.symmetric(
-                                                        horizontal: 8,
-                                                        vertical: 2,
+                                            border: Border.all(
+                                              color: AppTheme.borderLight,
+                                            ),
+                                          ),
+                                          child: Row(
+                                            children: [
+                                              CircleAvatar(
+                                                radius: 18,
+                                                backgroundColor: isPaid
+                                                    ? AppTheme.successLight
+                                                    : AppTheme.destructiveLight,
+                                                child: Icon(
+                                                  isPaid
+                                                      ? Icons.check
+                                                      : Icons.receipt_outlined,
+                                                  size: 16,
+                                                  color: isPaid
+                                                      ? AppTheme.successColor
+                                                      : AppTheme
+                                                            .destructiveColor,
+                                                ),
+                                              ),
+                                              const SizedBox(width: 12),
+                                              Expanded(
+                                                child: Column(
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
+                                                  children: [
+                                                    Text(
+                                                      p.user?.name ?? 'Tenant',
+                                                      style: const TextStyle(
+                                                        fontWeight:
+                                                            FontWeight.w700,
+                                                        fontSize: 14,
                                                       ),
-                                                  decoration: BoxDecoration(
-                                                    color: AppTheme.accentColor,
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                          4,
-                                                        ),
-                                                  ),
-                                                  child: const Text(
-                                                    'Mark Paid',
-                                                    style: TextStyle(
-                                                      fontSize: 10,
-                                                      color: Colors.white,
+                                                    ),
+                                                    Text(
+                                                      'Room ${p.room?.roomNumber ?? p.roomId} • Due ${Formatters.formatDate(p.dueDate)}',
+                                                      style: const TextStyle(
+                                                        fontSize: 12,
+                                                        color:
+                                                            AppTheme.textMuted,
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                              Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.end,
+                                                children: [
+                                                  Text(
+                                                    Formatters.formatCurrency(
+                                                      p.amount,
+                                                    ),
+                                                    style: const TextStyle(
                                                       fontWeight:
                                                           FontWeight.bold,
+                                                      fontSize: 13,
                                                     ),
                                                   ),
-                                                ),
+                                                  if (!isPaid) ...[
+                                                    const SizedBox(height: 4),
+                                                    GestureDetector(
+                                                      onTap: () => _markPaid(p),
+                                                      child: Container(
+                                                        padding:
+                                                            const EdgeInsets.symmetric(
+                                                              horizontal: 8,
+                                                              vertical: 2,
+                                                            ),
+                                                        decoration: BoxDecoration(
+                                                          color: AppTheme
+                                                              .accentColor,
+                                                          borderRadius:
+                                                              BorderRadius.circular(
+                                                                4,
+                                                              ),
+                                                        ),
+                                                        child: const Text(
+                                                          'Mark Paid',
+                                                          style: TextStyle(
+                                                            fontSize: 10,
+                                                            color: Colors.white,
+                                                            fontWeight:
+                                                                FontWeight.bold,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ],
                                               ),
                                             ],
-                                            if (canDelete)
-                                              IconButton(
-                                                tooltip:
-                                                    'Delete unpaid invoice',
-                                                icon: const Icon(
-                                                  Icons.delete_outline,
-                                                  color:
-                                                      AppTheme.destructiveColor,
-                                                  size: 20,
-                                                ),
-                                                visualDensity:
-                                                    VisualDensity.compact,
-                                                constraints:
-                                                    const BoxConstraints(
-                                                      minWidth: 32,
-                                                      minHeight: 32,
-                                                    ),
-                                                padding: EdgeInsets.zero,
-                                                onPressed: () =>
-                                                    _deletePayment(p),
-                                              ),
-                                          ],
+                                          ),
                                         ),
-                                      ],
-                                    ),
+                                      ),
+                                      if (canDelete)
+                                        Align(
+                                          alignment: Alignment.centerRight,
+                                          child: TextButton.icon(
+                                            onPressed: () => _deletePayment(p),
+                                            icon: const Icon(
+                                              Icons.delete_outline,
+                                              size: 18,
+                                            ),
+                                            label: const Text('Delete Invoice'),
+                                            style: TextButton.styleFrom(
+                                              foregroundColor:
+                                                  AppTheme.destructiveColor,
+                                              visualDensity:
+                                                  VisualDensity.compact,
+                                            ),
+                                          ),
+                                        ),
+                                    ],
                                   ),
                                 );
                               },
@@ -454,7 +526,7 @@ class OwnerPaymentsSheetState extends State<OwnerPaymentsSheet> {
                           KosMatePaginationBar(
                             currentPage: paged.safePage,
                             totalPages: paged.totalPages,
-                            totalItems: filtered.length,
+                            totalItems: groupedPayments.length,
                             startIndex: paged.startIndex,
                             endIndex: paged.endIndex,
                             pageSize: _pageSize,
@@ -474,4 +546,7 @@ class OwnerPaymentsSheetState extends State<OwnerPaymentsSheet> {
       },
     );
   }
+
+  String _monthKey(DateTime date) =>
+      '${date.year}-${date.month.toString().padLeft(2, '0')}';
 }

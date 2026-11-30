@@ -400,7 +400,7 @@ class _TenantPaymentsTabState extends State<TenantPaymentsTab> {
                   _historyPage = 1;
                 }),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 16),
               Builder(
                 builder: (context) {
                   final sortOptions = [
@@ -487,6 +487,7 @@ class _TenantPaymentsTabState extends State<TenantPaymentsTab> {
                         }),
                         sortOptions: sortOptions,
                         selectedSortId: _historySortId,
+                        filterSortSpacing: 16,
                         onSortChanged: (val) => setState(() {
                           _historySortId = val;
                           _historyPage = 1;
@@ -496,7 +497,7 @@ class _TenantPaymentsTabState extends State<TenantPaymentsTab> {
                             ? 'invoice'
                             : 'invoices',
                       ),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: 16),
                       if (filteredHistory.isEmpty)
                         Container(
                           width: double.infinity,
@@ -621,6 +622,7 @@ class _TenantPaymentsTabState extends State<TenantPaymentsTab> {
                             );
                           },
                         ),
+                        const SizedBox(height: 16),
                         KosMatePaginationBar(
                           currentPage: paged.safePage,
                           totalPages: paged.totalPages,

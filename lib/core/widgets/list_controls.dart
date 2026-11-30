@@ -164,6 +164,7 @@ class KosMateFilterSortBar<T> extends StatelessWidget {
   final ValueChanged<String> onSortChanged;
   final int totalCount;
   final String itemLabel;
+  final double filterSortSpacing;
 
   const KosMateFilterSortBar({
     super.key,
@@ -175,6 +176,7 @@ class KosMateFilterSortBar<T> extends StatelessWidget {
     required this.onSortChanged,
     required this.totalCount,
     this.itemLabel = 'items',
+    this.filterSortSpacing = 8,
   });
 
   @override
@@ -229,7 +231,7 @@ class KosMateFilterSortBar<T> extends StatelessWidget {
               }).toList(),
             ),
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: filterSortSpacing),
         ],
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,

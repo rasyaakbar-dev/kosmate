@@ -167,106 +167,109 @@ class _TenantHomeTabState extends State<TenantHomeTab> {
             ),
             const SizedBox(height: 20),
 
-            Row(
-              children: [
-                Expanded(
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(14),
-                    onTap: () => widget.onNavigateToTab(1),
-                    child: Container(
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: AppTheme.primaryLight,
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: AppTheme.borderLight),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                'Room',
-                                style: TextStyle(
-                                  fontFamily: 'Roboto',
-                                  fontSize: 14,
-                                  color: AppTheme.textDark,
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(14),
+                      onTap: () => widget.onNavigateToTab(1),
+                      child: Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: AppTheme.primaryLight,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: AppTheme.borderLight),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  'Room',
+                                  style: TextStyle(
+                                    fontFamily: 'Roboto',
+                                    fontSize: 14,
+                                    color: AppTheme.textDark,
+                                  ),
                                 ),
-                              ),
-                              Icon(
-                                Icons.sensor_door_outlined,
-                                color: AppTheme.accentColor,
-                                size: 22,
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 12),
-                          Text(
-                            roomNumber,
-                            style: TextStyle(
-                              fontFamily: 'Roboto',
-                              fontSize: hasActiveRoom ? 24 : 18,
-                              fontWeight: FontWeight.w700,
-                              color: hasPendingBooking
-                                  ? AppTheme.warningColor
-                                  : AppTheme.primaryColor,
+                                Icon(
+                                  Icons.sensor_door_outlined,
+                                  color: AppTheme.accentColor,
+                                  size: 22,
+                                ),
+                              ],
                             ),
-                          ),
-                        ],
+                            const SizedBox(height: 12),
+                            Text(
+                              roomNumber,
+                              style: TextStyle(
+                                fontFamily: 'Roboto',
+                                fontSize: hasActiveRoom ? 24 : 18,
+                                fontWeight: FontWeight.w700,
+                                color: hasPendingBooking
+                                    ? AppTheme.warningColor
+                                    : AppTheme.primaryColor,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(14),
-                    onTap: () => widget.onNavigateToTab(2),
-                    child: Container(
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: AppTheme.warningLight,
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: AppTheme.warningLight),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                'Payment',
-                                style: TextStyle(
-                                  fontFamily: 'Roboto',
-                                  fontSize: 14,
-                                  color: AppTheme.textDark,
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(14),
+                      onTap: () => widget.onNavigateToTab(2),
+                      child: Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: AppTheme.warningLight,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: AppTheme.warningLight),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  'Payment',
+                                  style: TextStyle(
+                                    fontFamily: 'Roboto',
+                                    fontSize: 14,
+                                    color: AppTheme.textDark,
+                                  ),
                                 ),
-                              ),
-                              Icon(
-                                Icons.check_circle_outline_rounded,
-                                color: AppTheme.accentColor,
-                                size: 22,
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 12),
-                          Text(
-                            paymentStatus,
-                            style: TextStyle(
-                              fontFamily: 'Roboto',
-                              fontSize: hasActiveRoom ? 24 : 18,
-                              fontWeight: FontWeight.w700,
-                              color: AppTheme.primaryColor,
+                                Icon(
+                                  Icons.check_circle_outline_rounded,
+                                  color: AppTheme.accentColor,
+                                  size: 22,
+                                ),
+                              ],
                             ),
-                          ),
-                        ],
+                            const SizedBox(height: 12),
+                            Text(
+                              paymentStatus,
+                              style: TextStyle(
+                                fontFamily: 'Roboto',
+                                fontSize: hasActiveRoom ? 24 : 18,
+                                fontWeight: FontWeight.w700,
+                                color: AppTheme.primaryColor,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
             const SizedBox(height: 24),
 

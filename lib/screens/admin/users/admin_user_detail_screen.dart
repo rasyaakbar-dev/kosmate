@@ -225,6 +225,14 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final visibleBookings = _bookings
+        .where(
+          (booking) =>
+              booking.status == BookingStatus.approved ||
+              booking.status == BookingStatus.pending,
+        )
+        .toList();
+
     ImageProvider? avatarImage;
     if (_user.avatarUrl != null && _user.avatarUrl!.isNotEmpty) {
       avatarImage = NetworkImage(_user.avatarUrl!);
@@ -414,17 +422,18 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen> {
                       ),
                     ] else if (_user.role == UserRole.tenant) ...[
                       UserDetailSectionHeader(
-                        title: 'Booked Room & Boarding House',
-                        count: '${_bookings.length}',
+                        title: 'Active Room & Booking Requests',
+                        count: '${visibleBookings.length}',
                         icon: Icons.meeting_room_outlined,
                       ),
                       const SizedBox(height: 10),
-                      if (_bookings.isEmpty)
+                      if (visibleBookings.isEmpty)
                         const UserDetailEmptyTile(
-                          text: 'No active room assignments or bookings.',
+                          text:
+                              'No active room assignment or pending booking requests.',
                         )
                       else
-                        ..._bookings.map(
+                        ...visibleBookings.map(
                           (b) => UserDetailBookingTile(
                             booking: b,
                             onTap: b.room != null

@@ -262,30 +262,33 @@ class _OwnerHomeTabState extends State<OwnerHomeTab> {
             ),
             const SizedBox(height: 20),
 
-            Row(
-              children: [
-                _buildStatCard(
-                  label: 'Rooms',
-                  count: '$_availableRooms',
-                  subtext: 'available of $_totalRooms',
-                  icon: Icons.meeting_room_outlined,
-                  bgColor: AppTheme.primaryLight,
-                  borderColor: AppTheme.borderLight,
-                  textColor: AppTheme.primaryColor,
-                  onTap: () => widget.onNavigateToTab(1),
-                ),
-                const SizedBox(width: 14),
-                _buildStatCard(
-                  label: 'Payments',
-                  count: '$_unpaidOverduePaymentsCount',
-                  subtext: 'bills need attention',
-                  icon: Icons.receipt_long_outlined,
-                  bgColor: AppTheme.warningLight,
-                  borderColor: AppTheme.warningLight,
-                  textColor: AppTheme.primaryColor,
-                  onTap: () => widget.onNavigateToTab(2),
-                ),
-              ],
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _buildStatCard(
+                    label: 'Rooms',
+                    count: '$_availableRooms',
+                    subtext: 'available of $_totalRooms',
+                    icon: Icons.meeting_room_outlined,
+                    bgColor: AppTheme.primaryLight,
+                    borderColor: AppTheme.borderLight,
+                    textColor: AppTheme.primaryColor,
+                    onTap: () => widget.onNavigateToTab(1),
+                  ),
+                  const SizedBox(width: 14),
+                  _buildStatCard(
+                    label: 'Payments',
+                    count: '$_unpaidOverduePaymentsCount',
+                    subtext: 'bills need attention',
+                    icon: Icons.receipt_long_outlined,
+                    bgColor: AppTheme.warningLight,
+                    borderColor: AppTheme.warningLight,
+                    textColor: AppTheme.primaryColor,
+                    onTap: () => widget.onNavigateToTab(2),
+                  ),
+                ],
+              ),
             ),
             const SizedBox(height: 24),
 
