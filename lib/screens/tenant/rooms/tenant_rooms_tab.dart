@@ -528,7 +528,7 @@ class _TenantRoomsTabState extends State<TenantRoomsTab> {
                             const SizedBox(width: 6),
                             Expanded(
                               child: Text(
-                                'Room ${room.roomNumber} • ${room.roomType}',
+                                '${room.roomNumber} • ${room.roomType}',
                                 style: const TextStyle(
                                   fontSize: 15,
                                   fontWeight: FontWeight.w700,
