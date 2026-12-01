@@ -126,8 +126,21 @@ class _TenantRoomsTabState extends State<TenantRoomsTab> {
   }
 
   Future<void> _handleCancelBooking(BookingModel booking) async {
-    final eligibility = _bookingService.checkCancellationEligibility(booking);
+    late final ({bool allowed, String? reason}) eligibility;
+    try {
+      eligibility = await _bookingService.checkCancellationEligibility(booking);
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Could not verify cancellation eligibility: $error'),
+          backgroundColor: AppTheme.destructiveColor,
+        ),
+      );
+      return;
+    }
 
+    if (!mounted) return;
     if (!eligibility.allowed) {
       showDialog(
         context: context,

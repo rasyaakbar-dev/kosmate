@@ -5,6 +5,7 @@ import '../core/errors/app_exception.dart';
 import '../core/utils/formatters.dart';
 import '../core/utils/json_helpers.dart';
 import '../models/booking_model.dart';
+import '../models/payment_model.dart';
 
 class BookingService {
   final SupabaseClient _client;
@@ -200,14 +201,55 @@ class BookingService {
     }
   }
 
-  /// Checks whether a tenant booking is eligible for cancellation:
-  /// 1. Cannot cancel during the first 30 days of tenancy.
-  /// 2. Cannot cancel 7 to 14 days before month-end.
-  ({bool allowed, String? reason}) checkCancellationEligibility(
+  Future<List<PaymentModel>> _getCancellationPayments(
     BookingModel booking,
-  ) {
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
+  ) async {
+    try {
+      final response = await _client
+          .from(SupabaseConstants.paymentTable)
+          .select(
+            'payment_id, user_id, room_id, amount, due_date, status, paid_date',
+          )
+          .eq('user_id', booking.userId)
+          .eq('room_id', booking.roomId)
+          .gte('due_date', Formatters.toDateString(booking.requestDate))
+          .neq('status', PaymentStatus.cancelled.name)
+          .order('due_date');
+
+      return (response as List).mapToModel(PaymentModel.fromJson);
+    } on PostgrestException catch (e) {
+      throw ServiceException(
+        'Failed to verify booking cancellation eligibility.',
+        code: e.code,
+        cause: e,
+      );
+    } catch (e) {
+      throw ServiceException(
+        'Failed to verify booking cancellation eligibility.',
+        cause: e,
+      );
+    }
+  }
+
+  Future<({bool allowed, String? reason})> checkCancellationEligibility(
+    BookingModel booking, {
+    DateTime? now,
+  }) async {
+    final payments = await _getCancellationPayments(booking);
+    return evaluateCancellationEligibility(booking, payments, now: now);
+  }
+
+  static ({bool allowed, String? reason}) evaluateCancellationEligibility(
+    BookingModel booking,
+    List<PaymentModel> payments, {
+    DateTime? now,
+  }) {
+    final currentDate = now ?? DateTime.now();
+    final today = DateTime(
+      currentDate.year,
+      currentDate.month,
+      currentDate.day,
+    );
     final tenancyStart = DateTime(
       booking.requestDate.year,
       booking.requestDate.month,
@@ -216,21 +258,43 @@ class BookingService {
 
     final daysSinceStart = today.difference(tenancyStart).inDays;
     if (daysSinceStart < 30) {
-      return (
-        allowed: false,
-        reason:
-            'Cancellation is not permitted during your 1st month of tenancy. Your tenancy commenced on ${Formatters.formatDate(booking.requestDate)}.',
-      );
+      final firstMonthPayment =
+          payments
+              .where((payment) => !payment.dueDate.isBefore(tenancyStart))
+              .toList()
+            ..sort((a, b) => a.dueDate.compareTo(b.dueDate));
+      final firstPayment = firstMonthPayment.firstOrNull;
+      if (firstPayment?.status != PaymentStatus.paid) {
+        return (
+          allowed: false,
+          reason:
+              'Your first-month payment must be settled before you can cancel. Your tenancy commenced on ${Formatters.formatDate(booking.requestDate)}.',
+        );
+      }
+
+      return (allowed: true, reason: null);
     }
 
     final lastDayOfMonth = DateTime(today.year, today.month + 1, 0).day;
     final daysRemainingInMonth = lastDayOfMonth - today.day;
     if (daysRemainingInMonth >= 7 && daysRemainingInMonth <= 14) {
-      return (
-        allowed: false,
-        reason:
-            'Cancellation is locked 7 to 14 days before the end of the month ($daysRemainingInMonth days remaining in this month). Please plan your cancellation outside this cutoff window.',
-      );
+      final currentMonthPayments =
+          payments
+              .where(
+                (payment) =>
+                    payment.dueDate.year == today.year &&
+                    payment.dueDate.month == today.month,
+              )
+              .toList()
+            ..sort((a, b) => b.dueDate.compareTo(a.dueDate));
+      final currentMonthPayment = currentMonthPayments.firstOrNull;
+      if (currentMonthPayment?.status != PaymentStatus.paid) {
+        return (
+          allowed: false,
+          reason:
+              'Your payment for this month must be settled before cancelling during the month-end restriction period ($daysRemainingInMonth days remaining).',
+        );
+      }
     }
 
     return (allowed: true, reason: null);
@@ -239,7 +303,7 @@ class BookingService {
   Future<BookingModel> cancelTenantBooking({
     required BookingModel booking,
   }) async {
-    final eligibility = checkCancellationEligibility(booking);
+    final eligibility = await checkCancellationEligibility(booking);
     if (!eligibility.allowed) {
       throw ValidationException(
         eligibility.reason ??

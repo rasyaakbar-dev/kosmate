@@ -536,7 +536,7 @@ class _TenantMyRoomViewState extends State<TenantMyRoomView> {
             const SizedBox(height: 8),
             const Center(
               child: Text(
-                'Note: Cancellation is restricted in the 1st month & near month-end.',
+                'First-month cancellation requires a paid first invoice. Near month-end (7–14 days before month-end), this month\'s invoice must be paid.',
                 style: TextStyle(fontSize: 11, color: AppTheme.textSubtle),
               ),
             ),
