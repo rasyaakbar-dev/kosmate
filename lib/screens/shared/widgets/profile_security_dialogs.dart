@@ -4,6 +4,8 @@ import '../../../core/di/service_locator.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/kosmate_components.dart';
 
+import 'package:kosmate/core/errors/user_facing_error.dart';
+
 void showChangePasswordDialog(BuildContext context) {
   final newPassCtrl = TextEditingController();
   final confirmPassCtrl = TextEditingController();
@@ -22,7 +24,7 @@ void showChangePasswordDialog(BuildContext context) {
             Icon(Icons.lock_outline_rounded, color: AppTheme.accentColor),
             SizedBox(width: 10),
             Text(
-              'Change Password',
+              'Ubah Kata Sandi',
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
             ),
           ],
@@ -36,7 +38,7 @@ void showChangePasswordDialog(BuildContext context) {
                 controller: newPassCtrl,
                 obscureText: obscureNew,
                 decoration: InputDecoration(
-                  labelText: 'New Password',
+                  labelText: 'Kata Sandi Baru',
                   prefixIcon: const Icon(
                     Icons.vpn_key_outlined,
                     color: AppTheme.textMuted,
@@ -54,10 +56,10 @@ void showChangePasswordDialog(BuildContext context) {
                 ),
                 validator: (val) {
                   if (val == null || val.trim().isEmpty) {
-                    return 'Please enter new password';
+                    return 'Silakan masukkan kata sandi baru';
                   }
                   if (val.length < 6) {
-                    return 'Password must be at least 6 characters';
+                    return 'Kata sandi harus terdiri dari minimal 6 karakter';
                   }
                   return null;
                 },
@@ -67,7 +69,7 @@ void showChangePasswordDialog(BuildContext context) {
                 controller: confirmPassCtrl,
                 obscureText: obscureConfirm,
                 decoration: InputDecoration(
-                  labelText: 'Confirm New Password',
+                  labelText: 'Konfirmasi Kata Sandi Baru',
                   prefixIcon: const Icon(
                     Icons.lock_clock_outlined,
                     color: AppTheme.textMuted,
@@ -85,10 +87,10 @@ void showChangePasswordDialog(BuildContext context) {
                 ),
                 validator: (val) {
                   if (val == null || val.trim().isEmpty) {
-                    return 'Please confirm your password';
+                    return 'Silakan konfirmasi kata sandi Anda';
                   }
                   if (val != newPassCtrl.text) {
-                    return 'Passwords do not match';
+                    return 'Kata sandi tidak cocok';
                   }
                   return null;
                 },
@@ -121,7 +123,7 @@ void showChangePasswordDialog(BuildContext context) {
                       navigator.pop();
                       messenger.showSnackBar(
                         const SnackBar(
-                          content: Text('Password changed successfully!'),
+                          content: Text('Kata sandi berhasil diubah.'),
                           backgroundColor: AppTheme.successColor,
                         ),
                       );
@@ -129,7 +131,9 @@ void showChangePasswordDialog(BuildContext context) {
                       setDialogState(() => isSaving = false);
                       messenger.showSnackBar(
                         SnackBar(
-                          content: Text('Failed to update password: $e'),
+                          content: Text(
+                            'Gagal memperbarui kata sandi. ${userFacingError(e)}',
+                          ),
                           backgroundColor: AppTheme.destructiveColor,
                         ),
                       );
@@ -145,7 +149,7 @@ void showChangePasswordDialog(BuildContext context) {
                     ),
                   )
                 : const Icon(Icons.lock_reset, size: 18),
-            label: const Text('Update Password'),
+            label: const Text('Perbarui Kata Sandi'),
           ),
         ],
       ),
@@ -169,7 +173,7 @@ void showDeleteAccountDialog(
           Icon(Icons.warning_amber_rounded, color: AppTheme.destructiveColor),
           SizedBox(width: 10),
           Text(
-            'Delete Account',
+            'Hapus Akun',
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.w700,
@@ -179,13 +183,13 @@ void showDeleteAccountDialog(
         ],
       ),
       content: const Text(
-        'Are you sure you want to permanently delete your account?\n\nThis action cannot be undone. All your profile data, personal history, and active sessions will be removed.',
+        'Apakah Anda yakin ingin menghapus akun secara permanen?\n\nTindakan ini tidak dapat dibatalkan. Seluruh data profil, riwayat pribadi, dan sesi aktif Anda akan dihapus.',
         style: TextStyle(fontSize: 14, color: AppTheme.textMuted),
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(ctx),
-          child: const Text('Cancel'),
+          child: const Text('Batal'),
         ),
         ElevatedButton.icon(
           style: ElevatedButton.styleFrom(
@@ -200,7 +204,7 @@ void showDeleteAccountDialog(
             await onConfirmed();
           },
           icon: const Icon(Icons.delete_forever_outlined, size: 18),
-          label: const Text('Delete Permanently'),
+          label: const Text('Hapus Permanen'),
         ),
       ],
     ),

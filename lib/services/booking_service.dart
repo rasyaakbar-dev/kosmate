@@ -38,12 +38,12 @@ class BookingService {
       return BookingModel.fromJson(response);
     } on PostgrestException catch (e) {
       throw ServiceException(
-        'Failed to submit booking request.',
+        'Gagal mengirim permintaan pemesanan.',
         code: e.code,
         cause: e,
       );
     } catch (e) {
-      throw ServiceException('Failed to submit booking request.', cause: e);
+      throw ServiceException('Gagal mengirim permintaan pemesanan.', cause: e);
     }
   }
 
@@ -60,12 +60,12 @@ class BookingService {
       return (response as List).mapToModel(BookingModel.fromJson);
     } on PostgrestException catch (e) {
       throw ServiceException(
-        'Failed to load user bookings.',
+        'Gagal memuat pemesanan pengguna.',
         code: e.code,
         cause: e,
       );
     } catch (e) {
-      throw ServiceException('Failed to load user bookings.', cause: e);
+      throw ServiceException('Gagal memuat pemesanan pengguna.', cause: e);
     }
   }
 
@@ -82,12 +82,12 @@ class BookingService {
       return (response as List).mapToModel(BookingModel.fromJson);
     } on PostgrestException catch (e) {
       throw ServiceException(
-        'Failed to load bookings for owner.',
+        'Gagal memuat pemesanan pemilik.',
         code: e.code,
         cause: e,
       );
     } catch (e) {
-      throw ServiceException('Failed to load bookings for owner.', cause: e);
+      throw ServiceException('Gagal memuat pemesanan pemilik.', cause: e);
     }
   }
 
@@ -110,12 +110,12 @@ class BookingService {
       return (response as List).mapToModel(BookingModel.fromJson);
     } on PostgrestException catch (e) {
       throw ServiceException(
-        'Failed to load room bookings.',
+        'Gagal memuat pemesanan kamar.',
         code: e.code,
         cause: e,
       );
     } catch (e) {
-      throw ServiceException('Failed to load room bookings.', cause: e);
+      throw ServiceException('Gagal memuat pemesanan kamar.', cause: e);
     }
   }
 
@@ -134,12 +134,12 @@ class BookingService {
       return BookingModel.fromJson(response);
     } on PostgrestException catch (e) {
       throw ServiceException(
-        'Failed to load room tenant booking.',
+        'Gagal memuat pemesanan penyewa kamar.',
         code: e.code,
         cause: e,
       );
     } catch (e) {
-      throw ServiceException('Failed to load room tenant booking.', cause: e);
+      throw ServiceException('Gagal memuat pemesanan penyewa kamar.', cause: e);
     }
   }
 
@@ -148,7 +148,7 @@ class BookingService {
     required BookingStatus status,
   }) async {
     try {
-      // Room status transitions are handled by DB trigger `handle_booking_status_change`.
+      // Kamar status transitions are handled by DB trigger `handle_booking_status_change`.
       final response = await _client
           .from(SupabaseConstants.bookingTable)
           .update({'status': status.name})
@@ -159,12 +159,12 @@ class BookingService {
       return BookingModel.fromJson(response);
     } on PostgrestException catch (e) {
       throw ServiceException(
-        'Failed to update booking status.',
+        'Gagal memperbarui status pemesanan.',
         code: e.code,
         cause: e,
       );
     } catch (e) {
-      throw ServiceException('Failed to update booking status.', cause: e);
+      throw ServiceException('Gagal memperbarui status pemesanan.', cause: e);
     }
   }
 
@@ -183,7 +183,7 @@ class BookingService {
 
       if (response == null) {
         throw const ValidationException(
-          'This booking is no longer active and cannot be cancelled.',
+          'Pemesanan ini sudah tidak aktif dan tidak dapat dibatalkan.',
         );
       }
 
@@ -192,12 +192,15 @@ class BookingService {
       rethrow;
     } on PostgrestException catch (e) {
       throw ServiceException(
-        'Failed to force-cancel booking.',
+        'Gagal membatalkan pemesanan secara paksa.',
         code: e.code,
         cause: e,
       );
     } catch (e) {
-      throw ServiceException('Failed to force-cancel booking.', cause: e);
+      throw ServiceException(
+        'Gagal membatalkan pemesanan secara paksa.',
+        cause: e,
+      );
     }
   }
 
@@ -219,13 +222,13 @@ class BookingService {
       return (response as List).mapToModel(PaymentModel.fromJson);
     } on PostgrestException catch (e) {
       throw ServiceException(
-        'Failed to verify booking cancellation eligibility.',
+        'Gagal memeriksa kelayakan pembatalan pemesanan.',
         code: e.code,
         cause: e,
       );
     } catch (e) {
       throw ServiceException(
-        'Failed to verify booking cancellation eligibility.',
+        'Gagal memeriksa kelayakan pembatalan pemesanan.',
         cause: e,
       );
     }
@@ -273,7 +276,7 @@ class BookingService {
         return (
           allowed: false,
           reason:
-              'Your first-month payment must be settled before you can cancel. Your tenancy commenced on ${Formatters.formatDate(booking.requestDate)}.',
+              'Tagihan bulan pertama harus lunas sebelum Anda dapat membatalkan pemesanan. Masa sewa Anda dimulai pada ${Formatters.formatDate(booking.requestDate)}.',
         );
       }
 
@@ -297,7 +300,7 @@ class BookingService {
         return (
           allowed: false,
           reason:
-              'Your payment for this month must be settled before cancelling during the month-end restriction period ($daysRemainingInMonth days remaining).',
+              'Tagihan bulan ini harus lunas sebelum pembatalan dapat dilakukan selama periode pembatasan akhir bulan (tersisa $daysRemainingInMonth hari).',
         );
       }
     }
@@ -312,7 +315,7 @@ class BookingService {
     if (!eligibility.allowed) {
       throw ValidationException(
         eligibility.reason ??
-            'Cancellation is not allowed under current lease policy.',
+            'Pembatalan tidak diizinkan berdasarkan kebijakan sewa saat ini.',
       );
     }
 

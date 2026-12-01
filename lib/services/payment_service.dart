@@ -29,12 +29,12 @@ class PaymentService {
       return (response as List).mapToModel(PaymentModel.fromJson);
     } on PostgrestException catch (e) {
       throw ServiceException(
-        'Failed to load user payments.',
+        'Gagal memuat pembayaran pengguna.',
         code: e.code,
         cause: e,
       );
     } catch (e) {
-      throw ServiceException('Failed to load user payments.', cause: e);
+      throw ServiceException('Gagal memuat pembayaran pengguna.', cause: e);
     }
   }
 
@@ -51,12 +51,12 @@ class PaymentService {
       return (response as List).mapToModel(PaymentModel.fromJson);
     } on PostgrestException catch (e) {
       throw ServiceException(
-        'Failed to load payments for owner.',
+        'Gagal memuat pembayaran pemilik.',
         code: e.code,
         cause: e,
       );
     } catch (e) {
-      throw ServiceException('Failed to load payments for owner.', cause: e);
+      throw ServiceException('Gagal memuat pembayaran pemilik.', cause: e);
     }
   }
 
@@ -70,12 +70,12 @@ class PaymentService {
       return (response as List).mapToModel(PaymentModel.fromJson);
     } on PostgrestException catch (e) {
       throw ServiceException(
-        'Failed to load all payments.',
+        'Gagal memuat semua pembayaran.',
         code: e.code,
         cause: e,
       );
     } catch (e) {
-      throw ServiceException('Failed to load all payments.', cause: e);
+      throw ServiceException('Gagal memuat semua pembayaran.', cause: e);
     }
   }
 
@@ -93,12 +93,15 @@ class PaymentService {
       return PaymentModel.fromJson(response);
     } on PostgrestException catch (e) {
       throw ServiceException(
-        'Failed to load latest room payment.',
+        'Gagal memuat pembayaran terbaru kamar.',
         code: e.code,
         cause: e,
       );
     } catch (e) {
-      throw ServiceException('Failed to load latest room payment.', cause: e);
+      throw ServiceException(
+        'Gagal memuat pembayaran terbaru kamar.',
+        cause: e,
+      );
     }
   }
 
@@ -133,12 +136,12 @@ class PaymentService {
       return PaymentModel.fromJson(response);
     } on PostgrestException catch (e) {
       throw ServiceException(
-        'Failed to update payment.',
+        'Gagal memperbarui pembayaran.',
         code: e.code,
         cause: e,
       );
     } catch (e) {
-      throw ServiceException('Failed to update payment.', cause: e);
+      throw ServiceException('Gagal memperbarui pembayaran.', cause: e);
     }
   }
 
@@ -159,18 +162,18 @@ class PaymentService {
       final deleted = await query.select('payment_id');
       if (deleted.isEmpty) {
         throw const ServiceException(
-          'Payment could not be deleted. It may not exist or you may not have permission.',
+          'Pembayaran tidak dapat dihapus. Data mungkin tidak tersedia atau Anda tidak memiliki izin.',
         );
       }
     } on PostgrestException catch (e) {
       throw ServiceException(
-        'Failed to delete payment.',
+        'Gagal menghapus pembayaran.',
         code: e.code,
         cause: e,
       );
     } catch (e) {
       if (e is ServiceException) rethrow;
-      throw ServiceException('Failed to delete payment.', cause: e);
+      throw ServiceException('Gagal menghapus pembayaran.', cause: e);
     }
   }
 
@@ -196,12 +199,12 @@ class PaymentService {
       return PaymentModel.fromJson(response);
     } on PostgrestException catch (e) {
       throw ServiceException(
-        'Failed to create payment invoice.',
+        'Gagal membuat tagihan pembayaran.',
         code: e.code,
         cause: e,
       );
     } catch (e) {
-      throw ServiceException('Failed to create payment invoice.', cause: e);
+      throw ServiceException('Gagal membuat tagihan pembayaran.', cause: e);
     }
   }
 
@@ -220,12 +223,12 @@ class PaymentService {
       return PaymentModel.fromJson(response);
     } on PostgrestException catch (e) {
       throw ServiceException(
-        'Failed to submit receipt proof.',
+        'Gagal mengirim bukti pembayaran.',
         code: e.code,
         cause: e,
       );
     } catch (e) {
-      throw ServiceException('Failed to submit receipt proof.', cause: e);
+      throw ServiceException('Gagal mengirim bukti pembayaran.', cause: e);
     }
   }
 
@@ -254,12 +257,12 @@ class PaymentService {
       return PaymentModel.fromJson(response);
     } on PostgrestException catch (e) {
       throw ServiceException(
-        'Failed to update payment status.',
+        'Gagal memperbarui status pembayaran.',
         code: e.code,
         cause: e,
       );
     } catch (e) {
-      throw ServiceException('Failed to update payment status.', cause: e);
+      throw ServiceException('Gagal memperbarui status pembayaran.', cause: e);
     }
   }
 
@@ -276,10 +279,7 @@ class PaymentService {
     } on AppException {
       rethrow;
     } catch (e) {
-      throw ServiceException(
-        'Failed to initiate Midtrans transaction.',
-        cause: e,
-      );
+      throw ServiceException('Gagal memulai transaksi Midtrans.', cause: e);
     }
   }
 
@@ -297,7 +297,7 @@ class PaymentService {
       rethrow;
     } catch (e) {
       throw ServiceException(
-        'Failed to sync payment status with Midtrans.',
+        'Gagal menyinkronkan status pembayaran dengan Midtrans.',
         cause: e,
       );
     }
@@ -313,7 +313,10 @@ class PaymentService {
     } on AppException {
       rethrow;
     } catch (e) {
-      throw ServiceException('Failed to cancel Midtrans payment.', cause: e);
+      throw ServiceException(
+        'Gagal membatalkan pembayaran Midtrans.',
+        cause: e,
+      );
     }
   }
 

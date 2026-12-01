@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/constants/room_types.dart';
 import '../../../core/di/service_locator.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
@@ -14,6 +15,8 @@ import '../../../models/room_model.dart';
 import '../../../models/user_model.dart';
 import '../../admin/rooms/admin_room_form_screen.dart';
 import 'room_form_screen.dart';
+
+import 'package:kosmate/core/errors/user_facing_error.dart';
 
 class RoomDetailScreen extends StatefulWidget {
   final RoomModel room;
@@ -104,12 +107,14 @@ class _RoomDetailScreenState extends State<RoomDetailScreen> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Delete Room'),
-        content: Text('Are you sure you want to delete ${_room.roomNumber}?'),
+        title: const Text('Hapus Kamar'),
+        content: Text(
+          'Apakah Anda yakin ingin menghapus kamar ${_room.roomNumber}?',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
+            child: const Text('Batal'),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -117,7 +122,7 @@ class _RoomDetailScreenState extends State<RoomDetailScreen> {
               foregroundColor: Colors.white,
             ),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Delete'),
+            child: const Text('Hapus'),
           ),
         ],
       ),
@@ -129,7 +134,7 @@ class _RoomDetailScreenState extends State<RoomDetailScreen> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text('Room deleted successfully.'),
+              content: Text('Kamar berhasil dihapus.'),
               backgroundColor: AppTheme.successColor,
             ),
           );
@@ -139,7 +144,7 @@ class _RoomDetailScreenState extends State<RoomDetailScreen> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Failed to delete room: $e'),
+              content: Text('Gagal menghapus kamar. ${userFacingError(e)}'),
               backgroundColor: AppTheme.destructiveColor,
             ),
           );
@@ -183,13 +188,15 @@ class _RoomDetailScreenState extends State<RoomDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final houseName = _room.house?.houseName ?? 'Boarding House';
-    final floorLabel = _room.roomType.isNotEmpty ? _room.roomType : 'Floor 1';
+    final houseName = _room.house?.houseName ?? 'Rumah Kos';
+    final floorLabel = _room.roomType.isNotEmpty
+        ? RoomTypes.displayName(_room.roomType)
+        : 'Lantai 1';
 
     return Scaffold(
       backgroundColor: AppTheme.scaffoldBackground,
       appBar: KosMateAppBar(
-        title: 'Room details',
+        title: 'Detail kamar',
         showBackButton: true,
         showLogo: false,
         actions: [
@@ -206,7 +213,7 @@ class _RoomDetailScreenState extends State<RoomDetailScreen> {
                           Icons.edit_outlined,
                           color: AppTheme.primaryColor,
                         ),
-                        title: const Text('Edit Room'),
+                        title: const Text('Ubah Kamar'),
                         onTap: () {
                           Navigator.pop(ctx);
                           _editRoom();
@@ -218,7 +225,7 @@ class _RoomDetailScreenState extends State<RoomDetailScreen> {
                           color: AppTheme.destructiveColor,
                         ),
                         title: const Text(
-                          'Delete Room',
+                          'Hapus Kamar',
                           style: TextStyle(color: AppTheme.destructiveColor),
                         ),
                         onTap: () {
@@ -320,13 +327,13 @@ class _RoomDetailScreenState extends State<RoomDetailScreen> {
                             'Renter',
                             _activeBooking?.user?.name ??
                                 (_room.status == RoomStatus.occupied
-                                    ? 'Occupied (Unassigned)'
+                                    ? 'Terisi (Belum Ditetapkan)'
                                     : '-'),
                             isBold: true,
                           ),
                           const SizedBox(height: 14),
                           _buildInfoRow(
-                            'Monthly rent',
+                            'Sewa bulanan',
                             Formatters.formatCurrency(_room.price),
                             isBold: true,
                           ),
@@ -342,7 +349,7 @@ class _RoomDetailScreenState extends State<RoomDetailScreen> {
                           ),
                           const SizedBox(height: 14),
                           const Text(
-                            'Facilities',
+                            'Fasilitas',
                             style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w600,
@@ -371,7 +378,7 @@ class _RoomDetailScreenState extends State<RoomDetailScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const Text(
-                            'Current status',
+                            'Status saat ini',
                             style: TextStyle(
                               fontFamily: 'Roboto',
                               fontSize: 16,
@@ -413,7 +420,7 @@ class _RoomDetailScreenState extends State<RoomDetailScreen> {
                                             ? Formatters.formatMonthYear(
                                                 _currentPayment!.dueDate,
                                               )
-                                            : 'Current Billing',
+                                            : 'Tagihan Saat Ini',
                                         style: const TextStyle(
                                           fontSize: 14,
                                           fontWeight: FontWeight.w600,
@@ -423,8 +430,8 @@ class _RoomDetailScreenState extends State<RoomDetailScreen> {
                                       const SizedBox(height: 2),
                                       Text(
                                         _currentPayment != null
-                                            ? 'Due ${Formatters.formatShortDate(_currentPayment!.dueDate)}'
-                                            : 'No active dues recorded',
+                                            ? 'Jatuh tempo ${Formatters.formatShortDate(_currentPayment!.dueDate)}'
+                                            : 'Belum ada tagihan aktif',
                                         style: const TextStyle(
                                           fontSize: 12,
                                           color: AppTheme.textMuted,
@@ -460,7 +467,7 @@ class _RoomDetailScreenState extends State<RoomDetailScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const Text(
-                            'Maintenance & Complaints',
+                            'Perbaikan & Keluhan',
                             style: TextStyle(
                               fontFamily: 'Roboto',
                               fontSize: 17,
@@ -479,7 +486,7 @@ class _RoomDetailScreenState extends State<RoomDetailScreen> {
                                 ),
                                 SizedBox(width: 8),
                                 Text(
-                                  'No maintenance tickets for this room',
+                                  'Belum ada laporan perbaikan untuk kamar ini',
                                   style: TextStyle(
                                     fontSize: 13,
                                     color: AppTheme.successColor,
@@ -563,7 +570,7 @@ class _RoomDetailScreenState extends State<RoomDetailScreen> {
                               padding: const EdgeInsets.symmetric(vertical: 14),
                             ),
                             child: const Text(
-                              'Delete',
+                              'Hapus',
                               style: TextStyle(
                                 fontSize: 15,
                                 fontWeight: FontWeight.w600,
@@ -585,7 +592,7 @@ class _RoomDetailScreenState extends State<RoomDetailScreen> {
                               padding: const EdgeInsets.symmetric(vertical: 14),
                             ),
                             child: const Text(
-                              'Edit room',
+                              'Ubah kamar',
                               style: TextStyle(
                                 fontSize: 15,
                                 fontWeight: FontWeight.w600,

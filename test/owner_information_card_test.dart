@@ -19,7 +19,7 @@ void main() {
       ),
     );
 
-    expect(find.text('Owner Information'), findsOneWidget);
+    expect(find.text('Informasi Pemilik'), findsOneWidget);
     expect(find.text('Owner Name'), findsOneWidget);
     expect(find.text('owner@example.com'), findsOneWidget);
     expect(find.text('+628123456789'), findsOneWidget);

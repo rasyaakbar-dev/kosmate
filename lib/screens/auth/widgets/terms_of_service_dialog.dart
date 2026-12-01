@@ -37,7 +37,7 @@ class TermsOfServiceDialog extends StatelessWidget {
                       ),
                       SizedBox(width: 10),
                       Text(
-                        'Terms of Service',
+                        'Syarat dan Ketentuan',
                         style: TextStyle(
                           fontFamily: 'Roboto',
                           fontSize: 20,
@@ -55,7 +55,7 @@ class TermsOfServiceDialog extends StatelessWidget {
               ),
               const SizedBox(height: 6),
               const Text(
-                'Last updated: November 2026',
+                'Terakhir diperbarui: November 2026',
                 style: TextStyle(
                   fontFamily: 'Roboto',
                   fontSize: 12,
@@ -73,49 +73,49 @@ class TermsOfServiceDialog extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _buildSectionTitle('1. Acceptance of Terms'),
+                      _buildSectionTitle('1. Penerimaan Syarat'),
                       _buildSectionBody(
-                        'By creating an account and using KosMate, you agree to comply with and be bound by these Terms of Service. If you do not agree with any part of these terms, you must not use the application.',
+                        'Dengan membuat akun dan menggunakan KosMate, Anda setuju untuk mematuhi Syarat dan Ketentuan ini. Jika Anda tidak menyetujui bagian mana pun dari ketentuan ini, Anda tidak diperkenankan menggunakan aplikasi.',
                       ),
                       const SizedBox(height: 16),
 
-                      _buildSectionTitle('2. User Accounts & Verification'),
+                      _buildSectionTitle('2. Akun dan Verifikasi Pengguna'),
                       _buildSectionBody(
-                        '• Users must provide accurate, current, and complete registration information including legal name, valid phone number, and email address.\n'
-                        '• You are responsible for safeguarding your login credentials and for any activity under your account.\n'
-                        '• Owners must have verified rights to manage and rent the listed boarding houses.',
+                        '• Pengguna wajib memberikan informasi pendaftaran yang akurat, terkini, dan lengkap, termasuk nama sesuai identitas, nomor telepon yang valid, dan alamat email.\n'
+                        '• Anda bertanggung jawab menjaga kerahasiaan informasi login dan seluruh aktivitas pada akun Anda.\n'
+                        '• Pemilik wajib memiliki hak yang sah untuk mengelola dan menyewakan rumah kos yang didaftarkan.',
                       ),
                       const SizedBox(height: 16),
 
-                      _buildSectionTitle('3. Bookings & Occupancy'),
+                      _buildSectionTitle('3. Pemesanan dan Hunian'),
                       _buildSectionBody(
-                        '• Room booking requests are subject to confirmation and approval by the boarding house owner.\n'
-                        '• An approved booking constitutes a binding lease agreement for the selected duration.\n'
-                        '• Room occupancy status is automatically updated upon approval of the booking request.',
+                        '• Permintaan pemesanan kamar harus dikonfirmasi dan disetujui oleh pemilik rumah kos.\n'
+                        '• Pemesanan yang disetujui merupakan perjanjian sewa yang mengikat selama jangka waktu yang dipilih.\n'
+                        '• Status hunian kamar akan diperbarui secara otomatis setelah permintaan pemesanan disetujui.',
                       ),
                       const SizedBox(height: 16),
 
-                      _buildSectionTitle('4. Payments & Billing'),
+                      _buildSectionTitle('4. Pembayaran dan Tagihan'),
                       _buildSectionBody(
-                        '• Payments are processed securely via integrated payment gateways (including Midtrans Core API and supported e-wallets).\n'
-                        '• Renters must settle invoices on or before the specified due date.\n'
-                        '• Late payments or unpaid invoices may result in penalty charges or termination of the rental agreement according to house rules.',
+                        '• Pembayaran diproses dengan aman melalui gerbang pembayaran terintegrasi, termasuk Midtrans Core API dan dompet digital yang didukung.\n'
+                        '• Penyewa wajib melunasi tagihan paling lambat pada tanggal jatuh tempo.\n'
+                        '• Keterlambatan atau tagihan yang belum dibayar dapat dikenai denda atau berakibat pada pengakhiran perjanjian sewa sesuai peraturan rumah kos.',
                       ),
                       const SizedBox(height: 16),
 
                       _buildSectionTitle(
-                        '5. House Rules & Maintenance Complaints',
+                        '5. Peraturan Rumah Kos dan Keluhan Perbaikan',
                       ),
                       _buildSectionBody(
-                        '• Renters agree to respect the designated boarding house rules, curfews, and common area regulations.\n'
-                        '• Maintenance issues or disputes should be submitted promptly via the KosMate Complaint system.\n'
-                        '• Owners are required to review and respond to tenant complaints within a reasonable timeframe.',
+                        '• Penyewa wajib mematuhi peraturan rumah kos, jam malam, dan ketentuan area bersama.\n'
+                        '• Masalah perbaikan atau perselisihan hendaknya segera dilaporkan melalui fitur Keluhan KosMate.\n'
+                        '• Pemilik wajib meninjau dan menanggapi keluhan penyewa dalam waktu yang wajar.',
                       ),
                       const SizedBox(height: 16),
 
-                      _buildSectionTitle('6. Privacy & Data Protection'),
+                      _buildSectionTitle('6. Privasi dan Perlindungan Data'),
                       _buildSectionBody(
-                        'Your privacy is critically important to us. Personal data and uploaded documents are encrypted and managed strictly in accordance with modern security standards and PostgreSQL Row-Level Security policies.',
+                        'Privasi Anda sangat penting bagi kami. Data pribadi dan dokumen yang diunggah dienkripsi dan dikelola sesuai standar keamanan modern serta kebijakan Keamanan Tingkat Baris (RLS) PostgreSQL.',
                       ),
                     ],
                   ),
@@ -134,7 +134,7 @@ class TermsOfServiceDialog extends StatelessWidget {
                   TextButton(
                     onPressed: () => Navigator.pop(context, false),
                     child: const Text(
-                      'Cancel',
+                      'Batal',
                       style: TextStyle(
                         fontFamily: 'Roboto',
                         color: AppTheme.textMuted,
@@ -158,7 +158,7 @@ class TermsOfServiceDialog extends StatelessWidget {
                     ),
                     onPressed: () => Navigator.pop(context, true),
                     child: const Text(
-                      'I Agree & Accept',
+                      'Saya Setuju',
                       style: TextStyle(
                         fontFamily: 'Roboto',
                         fontWeight: FontWeight.w700,

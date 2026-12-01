@@ -21,13 +21,13 @@ enum BookingStatus {
   String get displayName {
     switch (this) {
       case BookingStatus.pending:
-        return 'Pending';
+        return 'Menunggu';
       case BookingStatus.approved:
-        return 'Approved';
+        return 'Disetujui';
       case BookingStatus.rejected:
-        return 'Rejected';
+        return 'Ditolak';
       case BookingStatus.cancelled:
-        return 'Cancelled';
+        return 'Dibatalkan';
     }
   }
 }

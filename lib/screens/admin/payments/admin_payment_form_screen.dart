@@ -11,6 +11,8 @@ import '../../../models/payment_model.dart';
 import '../../../models/room_model.dart';
 import '../../../models/user_model.dart';
 
+import 'package:kosmate/core/errors/user_facing_error.dart';
+
 class AdminPaymentFormScreen extends StatefulWidget {
   final PaymentModel? payment;
   final int? initialUserId;
@@ -70,7 +72,7 @@ class _AdminPaymentFormScreenState extends State<AdminPaymentFormScreen> {
         (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
       );
 
-      final rooms = await sl.room.getRooms();
+      final rooms = await sl.room.getRoom();
 
       if (mounted) {
         setState(() {
@@ -97,7 +99,7 @@ class _AdminPaymentFormScreenState extends State<AdminPaymentFormScreen> {
     if (!_formKey.currentState!.validate()) return;
     if (_selectedUserId == null || _selectedRoomId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please select a tenant and room.')),
+        const SnackBar(content: Text('Silakan pilih penyewa dan kamar.')),
       );
       return;
     }
@@ -105,7 +107,7 @@ class _AdminPaymentFormScreenState extends State<AdminPaymentFormScreen> {
     final amount = double.tryParse(_amountController.text.trim()) ?? 0.0;
     if (amount <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter a valid amount.')),
+        const SnackBar(content: Text('Silakan masukkan jumlah yang valid.')),
       );
       return;
     }
@@ -128,7 +130,7 @@ class _AdminPaymentFormScreenState extends State<AdminPaymentFormScreen> {
         );
         messenger.showSnackBar(
           const SnackBar(
-            content: Text('Payment updated successfully!'),
+            content: Text('Pembayaran berhasil diperbarui.'),
             backgroundColor: AppTheme.successColor,
           ),
         );
@@ -141,7 +143,7 @@ class _AdminPaymentFormScreenState extends State<AdminPaymentFormScreen> {
         );
         messenger.showSnackBar(
           const SnackBar(
-            content: Text('Payment invoice created successfully!'),
+            content: Text('Tagihan pembayaran berhasil dibuat.'),
             backgroundColor: AppTheme.successColor,
           ),
         );
@@ -150,7 +152,7 @@ class _AdminPaymentFormScreenState extends State<AdminPaymentFormScreen> {
     } catch (e) {
       messenger.showSnackBar(
         SnackBar(
-          content: Text('Failed to save payment: $e'),
+          content: Text('Gagal menyimpan pembayaran. ${userFacingError(e)}'),
           backgroundColor: AppTheme.destructiveColor,
         ),
       );
@@ -165,9 +167,9 @@ class _AdminPaymentFormScreenState extends State<AdminPaymentFormScreen> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Delete Payment'),
+        title: const Text('Hapus Pembayaran'),
         content: const Text(
-          'Are you sure you want to delete this payment record? This action cannot be undone.',
+          'Apakah Anda yakin ingin menghapus catatan pembayaran ini? Tindakan ini tidak dapat dibatalkan.',
         ),
         actions: [
           KosMateCancelButton(
@@ -180,7 +182,7 @@ class _AdminPaymentFormScreenState extends State<AdminPaymentFormScreen> {
               backgroundColor: AppTheme.destructiveColor,
               foregroundColor: Colors.white,
             ),
-            child: const Text('Delete'),
+            child: const Text('Hapus'),
           ),
         ],
       ),
@@ -194,7 +196,7 @@ class _AdminPaymentFormScreenState extends State<AdminPaymentFormScreen> {
       await _paymentService.deletePayment(widget.payment!.paymentId);
       messenger.showSnackBar(
         const SnackBar(
-          content: Text('Payment deleted successfully!'),
+          content: Text('Pembayaran berhasil dihapus.'),
           backgroundColor: AppTheme.successColor,
         ),
       );
@@ -202,7 +204,7 @@ class _AdminPaymentFormScreenState extends State<AdminPaymentFormScreen> {
     } catch (e) {
       messenger.showSnackBar(
         SnackBar(
-          content: Text('Failed to delete payment: $e'),
+          content: Text('Gagal menghapus pembayaran. ${userFacingError(e)}'),
           backgroundColor: AppTheme.destructiveColor,
         ),
       );
@@ -217,7 +219,7 @@ class _AdminPaymentFormScreenState extends State<AdminPaymentFormScreen> {
 
     return Scaffold(
       appBar: KosMateAppBar(
-        title: widget.isEditing ? 'Edit Payment' : 'Create Payment',
+        title: widget.isEditing ? 'Ubah Pembayaran' : 'Buat Tagihan',
         showBackButton: true,
       ),
       body: _isLoadingPrerequisites
@@ -230,7 +232,7 @@ class _AdminPaymentFormScreenState extends State<AdminPaymentFormScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Text(
-                      'Payment Details',
+                      'Detail Pembayaran',
                       style: TextStyle(
                         fontFamily: 'Roboto',
                         fontSize: 20,
@@ -240,7 +242,7 @@ class _AdminPaymentFormScreenState extends State<AdminPaymentFormScreen> {
                     ),
                     const SizedBox(height: 4),
                     const Text(
-                      'Admin can directly inspect and change all fields.',
+                      'Administrator dapat melihat dan mengubah semua kolom secara langsung.',
                       style: TextStyle(
                         fontFamily: 'Roboto',
                         fontSize: 13,
@@ -250,7 +252,7 @@ class _AdminPaymentFormScreenState extends State<AdminPaymentFormScreen> {
                     const SizedBox(height: 20),
 
                     const Text(
-                      'Tenant / User',
+                      'Penyewa / Pengguna',
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
@@ -296,7 +298,7 @@ class _AdminPaymentFormScreenState extends State<AdminPaymentFormScreen> {
                     const SizedBox(height: 16),
 
                     const Text(
-                      'Room',
+                      'Kamar',
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
@@ -329,7 +331,7 @@ class _AdminPaymentFormScreenState extends State<AdminPaymentFormScreen> {
                       ),
                       items: _rooms.map((r) {
                         final houseName =
-                            r.house?.houseName ?? 'House #${r.houseId}';
+                            r.house?.houseName ?? 'Rumah Kos #${r.houseId}';
                         return DropdownMenuItem<int>(
                           value: r.roomId,
                           child: Text(
@@ -355,7 +357,7 @@ class _AdminPaymentFormScreenState extends State<AdminPaymentFormScreen> {
                     const SizedBox(height: 16),
 
                     const Text(
-                      'Amount (Rp)',
+                      'Jumlah (Rp)',
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
@@ -367,7 +369,7 @@ class _AdminPaymentFormScreenState extends State<AdminPaymentFormScreen> {
                       controller: _amountController,
                       keyboardType: TextInputType.number,
                       decoration: InputDecoration(
-                        hintText: 'e.g. 1500000',
+                        hintText: 'Contoh: 1500000',
                         prefixIcon: const Icon(
                           Icons.attach_money,
                           color: AppTheme.textMuted,
@@ -389,7 +391,7 @@ class _AdminPaymentFormScreenState extends State<AdminPaymentFormScreen> {
                       ),
                       validator: (val) {
                         if (val == null || val.trim().isEmpty) {
-                          return 'Amount is required';
+                          return 'Jumlah wajib diisi';
                         }
                         return null;
                       },
@@ -397,7 +399,7 @@ class _AdminPaymentFormScreenState extends State<AdminPaymentFormScreen> {
                     const SizedBox(height: 16),
 
                     const Text(
-                      'Due Date',
+                      'Tanggal Jatuh Tempo',
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
@@ -450,7 +452,7 @@ class _AdminPaymentFormScreenState extends State<AdminPaymentFormScreen> {
                     const SizedBox(height: 16),
 
                     const Text(
-                      'Payment Status',
+                      'Status Pembayaran',
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
@@ -496,7 +498,7 @@ class _AdminPaymentFormScreenState extends State<AdminPaymentFormScreen> {
 
                     if (receiptPath != null && receiptPath.isNotEmpty) ...[
                       const Text(
-                        'Private payment receipt',
+                        'Bukti pembayaran privat',
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
@@ -525,8 +527,8 @@ class _AdminPaymentFormScreenState extends State<AdminPaymentFormScreen> {
                         Expanded(
                           child: KosMateButton.primary(
                             label: widget.isEditing
-                                ? 'Save Changes'
-                                : 'Create Payment',
+                                ? 'Simpan Perubahan'
+                                : 'Buat Tagihan',
                             icon: Icons.save_outlined,
                             onPressed: _handleSave,
                             isLoading: _isSaving,
@@ -546,7 +548,7 @@ class _AdminPaymentFormScreenState extends State<AdminPaymentFormScreen> {
                             color: AppTheme.destructiveColor,
                           ),
                           label: const Text(
-                            'Delete Payment',
+                            'Hapus Pembayaran',
                             style: TextStyle(
                               color: AppTheme.destructiveColor,
                               fontWeight: FontWeight.w600,

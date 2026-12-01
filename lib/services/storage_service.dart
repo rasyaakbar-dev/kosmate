@@ -54,7 +54,7 @@ class StorageService {
           .from(bucketName)
           .createSignedUrl(objectPath, expiresIn.inSeconds);
     } catch (e) {
-      throw ServiceException('Failed to create a private file link.', cause: e);
+      throw ServiceException('Gagal membuat tautan file privat.', cause: e);
     }
   }
 
@@ -73,18 +73,18 @@ class StorageService {
             fileOptions: FileOptions(upsert: false, contentType: mimeType),
           );
     } catch (e) {
-      throw ServiceException('Failed to upload file to storage.', cause: e);
+      throw ServiceException('Gagal mengunggah file ke penyimpanan.', cause: e);
     }
   }
 
   String _objectPath(String bucketName, String path) {
     final uri = Uri.tryParse(path);
     if (uri == null) {
-      throw const ServiceException('Invalid private file path.');
+      throw const ServiceException('Lokasi file privat tidak valid.');
     }
     if (!uri.hasScheme) {
       if (path.startsWith('/') || path.split('/').contains('..')) {
-        throw const ServiceException('Invalid private file path.');
+        throw const ServiceException('Lokasi file privat tidak valid.');
       }
       return path;
     }
@@ -97,7 +97,7 @@ class StorageService {
         segments[bucketIndex - 1] != 'public' ||
         bucketIndex == segments.length - 1) {
       throw const ServiceException(
-        'The file URL does not belong to this private storage bucket.',
+        'URL file tidak berasal dari penyimpanan privat ini.',
       );
     }
     return segments.skip(bucketIndex + 1).join('/');
@@ -220,7 +220,7 @@ class StorageService {
       try {
         await _client.storage.from(storedImage.$1).remove([storedImage.$2]);
       } catch (e) {
-        throw ServiceException('Failed to remove profile image.', cause: e);
+        throw ServiceException('Gagal menghapus foto profil.', cause: e);
       }
       return;
     }
@@ -234,7 +234,7 @@ class StorageService {
         'avatars/user_$userId.$extension',
       ]);
     } catch (e) {
-      throw ServiceException('Failed to remove profile image.', cause: e);
+      throw ServiceException('Gagal menghapus foto profil.', cause: e);
     }
   }
 

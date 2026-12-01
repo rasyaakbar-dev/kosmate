@@ -33,59 +33,59 @@ class KosMateStatusChip extends StatelessWidget {
     switch (lower) {
       case 'paid':
         return const KosMateStatusChip(
-          label: 'Paid',
+          label: 'Lunas',
           type: KosMateChipType.paid,
         );
       case 'pending':
         return const KosMateStatusChip(
-          label: 'Pending',
+          label: 'Menunggu',
           type: KosMateChipType.pending,
         );
       case 'open':
         return const KosMateStatusChip(
-          label: 'Open',
+          label: 'Terbuka',
           type: KosMateChipType.open,
         );
       case 'inprogress':
         return const KosMateStatusChip(
-          label: 'In Progress',
+          label: 'Sedang Diproses',
           type: KosMateChipType.inProgress,
         );
       case 'resolved':
         return const KosMateStatusChip(
-          label: 'Resolved',
+          label: 'Selesai',
           type: KosMateChipType.resolved,
         );
       case 'rejected':
         return const KosMateStatusChip(
-          label: 'Rejected',
+          label: 'Ditolak',
           type: KosMateChipType.rejected,
         );
       case 'overdue':
         return const KosMateStatusChip(
-          label: 'Overdue',
+          label: 'Terlambat',
           type: KosMateChipType.overdue,
         );
       case 'cancelled':
         return const KosMateStatusChip(
-          label: 'Cancelled',
+          label: 'Dibatalkan',
           type: KosMateChipType.cancelled,
         );
       case 'available':
         return const KosMateStatusChip(
-          label: 'Available',
+          label: 'Tersedia',
           type: KosMateChipType.available,
         );
       case 'repair':
       case 'maintenance':
       case 'unavailable':
         return const KosMateStatusChip(
-          label: 'Repair',
+          label: 'Dalam Perbaikan',
           type: KosMateChipType.repair,
         );
       case 'occupied':
         return const KosMateStatusChip(
-          label: 'Occupied',
+          label: 'Terisi',
           type: KosMateChipType.occupied,
         );
       default:
@@ -98,18 +98,18 @@ class KosMateStatusChip extends StatelessWidget {
     switch (status) {
       case RoomStatus.available:
         return const KosMateStatusChip(
-          label: 'Available',
+          label: 'Tersedia',
           type: KosMateChipType.available,
         );
       case RoomStatus.occupied:
         return const KosMateStatusChip(
-          label: 'Occupied',
+          label: 'Terisi',
           type: KosMateChipType.occupied,
         );
       case RoomStatus.maintenance:
       case RoomStatus.unavailable:
         return const KosMateStatusChip(
-          label: 'Repair',
+          label: 'Dalam Perbaikan',
           type: KosMateChipType.repair,
         );
     }
@@ -119,22 +119,22 @@ class KosMateStatusChip extends StatelessWidget {
     switch (status) {
       case PaymentStatus.paid:
         return const KosMateStatusChip(
-          label: 'Paid',
+          label: 'Lunas',
           type: KosMateChipType.paid,
         );
       case PaymentStatus.pending:
         return const KosMateStatusChip(
-          label: 'Pending',
+          label: 'Menunggu',
           type: KosMateChipType.pending,
         );
       case PaymentStatus.overdue:
         return const KosMateStatusChip(
-          label: 'Overdue',
+          label: 'Terlambat',
           type: KosMateChipType.overdue,
         );
       case PaymentStatus.cancelled:
         return const KosMateStatusChip(
-          label: 'Cancelled',
+          label: 'Dibatalkan',
           type: KosMateChipType.cancelled,
         );
     }
@@ -144,22 +144,22 @@ class KosMateStatusChip extends StatelessWidget {
     switch (status) {
       case ComplaintStatus.pending:
         return const KosMateStatusChip(
-          label: 'Open',
+          label: 'Terbuka',
           type: KosMateChipType.open,
         );
       case ComplaintStatus.inProgress:
         return const KosMateStatusChip(
-          label: 'In Progress',
+          label: 'Sedang Diproses',
           type: KosMateChipType.inProgress,
         );
       case ComplaintStatus.resolved:
         return const KosMateStatusChip(
-          label: 'Resolved',
+          label: 'Selesai',
           type: KosMateChipType.resolved,
         );
       case ComplaintStatus.rejected:
         return const KosMateStatusChip(
-          label: 'Rejected',
+          label: 'Ditolak',
           type: KosMateChipType.rejected,
         );
     }
@@ -524,7 +524,7 @@ class KosMateCancelButton extends StatelessWidget {
   const KosMateCancelButton({
     super.key,
     required this.onPressed,
-    this.label = 'Cancel',
+    this.label = 'Batal',
     this.isOutlined = true,
     this.icon = Icons.close,
   });

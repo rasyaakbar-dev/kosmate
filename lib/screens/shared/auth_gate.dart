@@ -117,23 +117,23 @@ class _AuthGateState extends State<AuthGate> {
                 ),
                 const SizedBox(height: 16),
                 const Text(
-                  'Profile not found or initializing.',
+                  'Profil tidak ditemukan atau sedang disiapkan.',
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 8),
                 const Text(
-                  'If you just registered, your profile is being generated.',
+                  'Jika Anda baru mendaftar, profil sedang dibuat.',
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 24),
                 ElevatedButton(
                   onPressed: _loadUserProfile,
-                  child: const Text('Retry'),
+                  child: const Text('Coba Lagi'),
                 ),
                 const SizedBox(height: 12),
                 TextButton(
                   onPressed: () => _authService.signOut(),
-                  child: const Text('Back to Login'),
+                  child: const Text('Kembali ke Halaman Masuk'),
                 ),
               ],
             ),

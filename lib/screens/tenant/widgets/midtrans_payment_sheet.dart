@@ -8,6 +8,8 @@ import '../../../core/widgets/kosmate_components.dart';
 import '../../../core/widgets/zoomable_image.dart';
 import '../../../models/payment_model.dart';
 
+import 'package:kosmate/core/errors/user_facing_error.dart';
+
 class MidtransPaymentSheet extends StatefulWidget {
   final PaymentModel payment;
   final VoidCallback onPaymentSuccess;
@@ -55,7 +57,7 @@ class _MidtransPaymentSheetState extends State<MidtransPaymentSheet> {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               backgroundColor: AppTheme.successColor,
-              content: Text('Payment confirmed! Invoice is now PAID.'),
+              content: Text('Pembayaran dikonfirmasi. Tagihan kini LUNAS.'),
             ),
           );
         }
@@ -63,7 +65,7 @@ class _MidtransPaymentSheetState extends State<MidtransPaymentSheet> {
         messenger.showSnackBar(
           const SnackBar(
             content: Text(
-              'Payment is still pending. Please scan or complete payment in GoPay/QRIS.',
+              'Pembayaran masih menunggu. Silakan pindai kode atau selesaikan pembayaran melalui GoPay/QRIS.',
             ),
           ),
         );
@@ -72,7 +74,9 @@ class _MidtransPaymentSheetState extends State<MidtransPaymentSheet> {
       if (mounted) {
         setState(() => _isCheckingStatus = false);
         messenger.showSnackBar(
-          SnackBar(content: Text('Error checking status: $e')),
+          SnackBar(
+            content: Text('Gagal memeriksa status. ${userFacingError(e)}'),
+          ),
         );
       }
     }
@@ -82,14 +86,14 @@ class _MidtransPaymentSheetState extends State<MidtransPaymentSheet> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Cancel Payment Session?'),
+        title: const Text('Batalkan Sesi Pembayaran?'),
         content: const Text(
-          'This will cancel this Midtrans transaction. You can restart anytime.',
+          'Tindakan ini akan membatalkan transaksi Midtrans. Anda dapat memulai kembali kapan saja.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('No'),
+            child: const Text('Tidak'),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -97,7 +101,7 @@ class _MidtransPaymentSheetState extends State<MidtransPaymentSheet> {
             ),
             onPressed: () => Navigator.pop(ctx, true),
             child: const Text(
-              'Yes, Cancel',
+              'Ya, Batalkan',
               style: TextStyle(color: Colors.white),
             ),
           ),
@@ -113,14 +117,15 @@ class _MidtransPaymentSheetState extends State<MidtransPaymentSheet> {
       if (mounted) {
         Navigator.of(context).pop();
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Payment transaction cancelled.')),
+          const SnackBar(content: Text('Transaksi pembayaran dibatalkan.')),
         );
       }
     } catch (e) {
       if (mounted) {
         setState(() => _isCancelling = false);
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('Error: $e')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Terjadi kesalahan: ${userFacingError(e)}')),
+        );
       }
     }
   }
@@ -129,9 +134,7 @@ class _MidtransPaymentSheetState extends State<MidtransPaymentSheet> {
     if (_currentPayment.deeplinkUrl != null) {
       Clipboard.setData(ClipboardData(text: _currentPayment.deeplinkUrl!));
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('GoPay payment link copied to clipboard!'),
-        ),
+        const SnackBar(content: Text('Tautan pembayaran GoPay disalin.')),
       );
     }
   }
@@ -172,7 +175,7 @@ class _MidtransPaymentSheetState extends State<MidtransPaymentSheet> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 const Text(
-                  'GoPay / QRIS Payment',
+                  'Pembayaran GoPay / QRIS',
                   style: TextStyle(
                     fontFamily: 'Roboto',
                     fontSize: 20,
@@ -203,7 +206,7 @@ class _MidtransPaymentSheetState extends State<MidtransPaymentSheet> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       const Text(
-                        'Total Payment',
+                        'Total Pembayaran',
                         style: TextStyle(
                           color: AppTheme.textMuted,
                           fontSize: 14,
@@ -224,7 +227,7 @@ class _MidtransPaymentSheetState extends State<MidtransPaymentSheet> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       const Text(
-                        'Order ID',
+                        'ID Pesanan',
                         style: TextStyle(
                           color: AppTheme.textMuted,
                           fontSize: 13,
@@ -290,7 +293,7 @@ class _MidtransPaymentSheetState extends State<MidtransPaymentSheet> {
                               height: 210,
                               child: Center(
                                 child: Text(
-                                  'Failed to load QR code image.\nPlease check network.',
+                                  'Gagal memuat gambar kode QR.\nPeriksa koneksi internet Anda.',
                                   textAlign: TextAlign.center,
                                   style: TextStyle(
                                     color: AppTheme.destructiveColor,
@@ -312,7 +315,7 @@ class _MidtransPaymentSheetState extends State<MidtransPaymentSheet> {
                           ),
                           SizedBox(width: 6),
                           Text(
-                            'Scan with Gojek / Any QRIS App',
+                            'Pindai dengan Gojek atau aplikasi QRIS',
                             style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
@@ -328,7 +331,7 @@ class _MidtransPaymentSheetState extends State<MidtransPaymentSheet> {
               const SizedBox(height: 8),
               const Center(
                 child: Text(
-                  'Supports Gojek, GoPay, OVO, DANA, ShopeePay, BCA, Livin, etc.',
+                  'Mendukung Gojek, GoPay, OVO, DANA, ShopeePay, BCA, Livin, dan lainnya.',
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 12, color: AppTheme.textMuted),
                 ),
@@ -354,7 +357,7 @@ class _MidtransPaymentSheetState extends State<MidtransPaymentSheet> {
                   color: AppTheme.accentColor,
                 ),
                 label: const Text(
-                  'Copy GoPay Deeplink / Simulator URL',
+                  'Salin Tautan GoPay / URL Simulator',
                   style: TextStyle(
                     color: AppTheme.accentColor,
                     fontWeight: FontWeight.bold,
@@ -366,7 +369,7 @@ class _MidtransPaymentSheetState extends State<MidtransPaymentSheet> {
             ],
 
             KosMateButton.primary(
-              label: 'I Have Paid (Check Status)',
+              label: 'Saya Sudah Membayar (Periksa Status)',
               icon: Icons.refresh_rounded,
               isLoading: _isCheckingStatus,
               onPressed: _checkStatus,
@@ -380,7 +383,7 @@ class _MidtransPaymentSheetState extends State<MidtransPaymentSheet> {
                 color: AppTheme.textMuted,
               ),
               label: Text(
-                _isCancelling ? 'Cancelling...' : 'Cancel payment session',
+                _isCancelling ? 'Cancelling...' : 'Batalkan sesi pembayaran',
                 style: const TextStyle(color: AppTheme.textMuted),
               ),
               onPressed: _isCancelling ? null : _cancelPayment,

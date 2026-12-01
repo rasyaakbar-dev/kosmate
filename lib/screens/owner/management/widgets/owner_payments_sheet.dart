@@ -9,6 +9,8 @@ import '../../../../core/widgets/payment_detail_sheet.dart';
 import '../../../../core/widgets/private_storage_image.dart';
 import '../../../../models/payment_model.dart';
 
+import 'package:kosmate/core/errors/user_facing_error.dart';
+
 class OwnerPaymentsSheet extends StatefulWidget {
   final List<PaymentModel> payments;
   final VoidCallback onPaymentUpdated;
@@ -47,7 +49,7 @@ class OwnerPaymentsSheetState extends State<OwnerPaymentsSheet> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Confirm Payment'),
+        title: const Text('Konfirmasi Pembayaran'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -60,16 +62,16 @@ class OwnerPaymentsSheetState extends State<OwnerPaymentsSheet> {
               ),
               const SizedBox(height: 12),
             ] else
-              const Text('No receipt has been uploaded.'),
+              const Text('Belum ada bukti pembayaran yang diunggah.'),
             Text(
-              'Mark invoice of ${Formatters.formatCurrency(payment.amount)} as paid?',
+              'Tandai tagihan sebesar ${Formatters.formatCurrency(payment.amount)} sebagai lunas?',
             ),
           ],
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
+            child: const Text('Batal'),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -77,7 +79,7 @@ class OwnerPaymentsSheetState extends State<OwnerPaymentsSheet> {
               foregroundColor: Colors.white,
             ),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Confirm as Paid'),
+            child: const Text('Konfirmasi sebagai Lunas'),
           ),
         ],
       ),
@@ -99,14 +101,14 @@ class OwnerPaymentsSheetState extends State<OwnerPaymentsSheet> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Delete Invoice?'),
+        title: const Text('Hapus Tagihan?'),
         content: Text(
-          'Permanently delete the ${Formatters.formatCurrency(payment.amount)} invoice for ${payment.user?.name ?? 'this tenant'}? This cannot be undone.',
+          'Hapus tagihan sebesar ${Formatters.formatCurrency(payment.amount)} untuk ${payment.user?.name ?? 'penyewa ini'} secara permanen? Tindakan ini tidak dapat dibatalkan.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Keep Invoice'),
+            child: const Text('Pertahankan Tagihan'),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -114,7 +116,7 @@ class OwnerPaymentsSheetState extends State<OwnerPaymentsSheet> {
               foregroundColor: Colors.white,
             ),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Delete Invoice'),
+            child: const Text('Hapus Tagihan'),
           ),
         ],
       ),
@@ -130,7 +132,7 @@ class OwnerPaymentsSheetState extends State<OwnerPaymentsSheet> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Failed to delete invoice: $e'),
+          content: Text('Gagal menghapus tagihan. ${userFacingError(e)}'),
           backgroundColor: AppTheme.destructiveColor,
         ),
       );
@@ -150,27 +152,27 @@ class OwnerPaymentsSheetState extends State<OwnerPaymentsSheet> {
     final sortOptions = [
       KosMateSortOption<PaymentModel>(
         id: 'due_desc',
-        label: 'Due Date (Newest)',
+        label: 'Jatuh Tempo (Terbaru)',
         comparator: (a, b) => b.dueDate.compareTo(a.dueDate),
       ),
       KosMateSortOption<PaymentModel>(
         id: 'due_asc',
-        label: 'Due Date (Oldest)',
+        label: 'Jatuh Tempo (Terlama)',
         comparator: (a, b) => a.dueDate.compareTo(b.dueDate),
       ),
       KosMateSortOption<PaymentModel>(
         id: 'amount_desc',
-        label: 'Amount: High to Low',
+        label: 'Jumlah: Terbesar ke Terkecil',
         comparator: (a, b) => b.amount.compareTo(a.amount),
       ),
       KosMateSortOption<PaymentModel>(
         id: 'amount_asc',
-        label: 'Amount: Low to High',
+        label: 'Jumlah: Terkecil ke Terbesar',
         comparator: (a, b) => a.amount.compareTo(b.amount),
       ),
       KosMateSortOption<PaymentModel>(
         id: 'tenant_asc',
-        label: 'Tenant (A–Z)',
+        label: 'Penyewa (A–Z)',
         comparator: (a, b) => (a.user?.name ?? '').toLowerCase().compareTo(
           (b.user?.name ?? '').toLowerCase(),
         ),
@@ -178,13 +180,13 @@ class OwnerPaymentsSheetState extends State<OwnerPaymentsSheet> {
     ];
 
     final filtered = widget.payments.where((p) {
-      if (_selectedFilter == 'Pending' && p.status != PaymentStatus.pending) {
+      if (_selectedFilter == 'Menunggu' && p.status != PaymentStatus.pending) {
         return false;
       }
-      if (_selectedFilter == 'Paid' && p.status != PaymentStatus.paid) {
+      if (_selectedFilter == 'Lunas' && p.status != PaymentStatus.paid) {
         return false;
       }
-      if (_selectedFilter == 'Overdue' && p.status != PaymentStatus.overdue) {
+      if (_selectedFilter == 'Terlambat' && p.status != PaymentStatus.overdue) {
         return false;
       }
       if (_selectedYear != 'all' &&
@@ -270,7 +272,7 @@ class OwnerPaymentsSheetState extends State<OwnerPaymentsSheet> {
                   children: [
                     const Expanded(
                       child: Text(
-                        'All Invoices & Payments',
+                        'Semua Tagihan & Pembayaran',
                         style: TextStyle(
                           fontFamily: 'Roboto',
                           fontSize: 18,
@@ -288,7 +290,7 @@ class OwnerPaymentsSheetState extends State<OwnerPaymentsSheet> {
                         if (widget.onIssueInvoice != null) ...[
                           KosMateHeaderActionButton(
                             icon: Icons.add,
-                            label: 'Issue Invoice',
+                            label: 'Terbitkan Tagihan',
                             onPressed: widget.onIssueInvoice!,
                             collapseBreakpoint: 450,
                           ),
@@ -312,7 +314,7 @@ class OwnerPaymentsSheetState extends State<OwnerPaymentsSheet> {
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: KosMateSearchField(
                   controller: _searchController,
-                  hintText: 'Search tenant or room...',
+                  hintText: 'Cari penyewa atau kamar...',
                   fillColor: AppTheme.surfaceLight,
                   onChanged: (val) => setState(() {
                     _search = val.trim();
@@ -328,11 +330,11 @@ class OwnerPaymentsSheetState extends State<OwnerPaymentsSheet> {
                     Expanded(
                       child: _buildDateFilter(
                         value: _selectedYear,
-                        hint: 'All years',
+                        hint: 'Semua tahun',
                         options: [
                           const DropdownMenuItem(
                             value: 'all',
-                            child: Text('All years'),
+                            child: Text('Semua tahun'),
                           ),
                           ...years.map(
                             (year) => DropdownMenuItem(
@@ -351,11 +353,11 @@ class OwnerPaymentsSheetState extends State<OwnerPaymentsSheet> {
                     Expanded(
                       child: _buildDateFilter(
                         value: _selectedMonth,
-                        hint: 'All months',
+                        hint: 'Semua bulan',
                         options: [
                           const DropdownMenuItem(
                             value: 'all',
-                            child: Text('All months'),
+                            child: Text('Semua bulan'),
                           ),
                           ...List.generate(
                             12,
@@ -382,7 +384,12 @@ class OwnerPaymentsSheetState extends State<OwnerPaymentsSheet> {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: KosMateFilterSortBar<PaymentModel>(
-                  filterOptions: const ['All', 'Pending', 'Paid', 'Overdue'],
+                  filterOptions: const [
+                    'All',
+                    'Menunggu',
+                    'Lunas',
+                    'Terlambat',
+                  ],
                   selectedFilter: _selectedFilter,
                   onFilterChanged: (f) => setState(() {
                     _selectedFilter = f;
@@ -395,7 +402,7 @@ class OwnerPaymentsSheetState extends State<OwnerPaymentsSheet> {
                     _page = 1;
                   }),
                   totalCount: filtered.length,
-                  itemLabel: filtered.length == 1 ? 'invoice' : 'invoices',
+                  itemLabel: 'tagihan',
                 ),
               ),
               const SizedBox(height: 8),
@@ -403,7 +410,7 @@ class OwnerPaymentsSheetState extends State<OwnerPaymentsSheet> {
                 child: filtered.isEmpty
                     ? const Center(
                         child: Text(
-                          'No payment records found.',
+                          'Data pembayaran tidak ditemukan.',
                           style: TextStyle(color: AppTheme.textMuted),
                         ),
                       )
@@ -507,7 +514,7 @@ class OwnerPaymentsSheetState extends State<OwnerPaymentsSheet> {
                                                       CrossAxisAlignment.start,
                                                   children: [
                                                     Text(
-                                                      p.user?.name ?? 'Tenant',
+                                                      p.user?.name ?? 'Penyewa',
                                                       style: const TextStyle(
                                                         fontWeight:
                                                             FontWeight.w700,
@@ -515,7 +522,7 @@ class OwnerPaymentsSheetState extends State<OwnerPaymentsSheet> {
                                                       ),
                                                     ),
                                                     Text(
-                                                      'Room ${p.room?.roomNumber ?? p.roomId} • Due ${Formatters.formatDate(p.dueDate)}',
+                                                      'Kamar ${p.room?.roomNumber ?? p.roomId} • Jatuh tempo ${Formatters.formatDate(p.dueDate)}',
                                                       style: const TextStyle(
                                                         fontSize: 12,
                                                         color:
@@ -558,7 +565,7 @@ class OwnerPaymentsSheetState extends State<OwnerPaymentsSheet> {
                                                               ),
                                                         ),
                                                         child: const Text(
-                                                          'Mark Paid',
+                                                          'Tandai Lunas',
                                                           style: TextStyle(
                                                             fontSize: 10,
                                                             color: Colors.white,
@@ -584,7 +591,7 @@ class OwnerPaymentsSheetState extends State<OwnerPaymentsSheet> {
                                               Icons.delete_outline,
                                               size: 18,
                                             ),
-                                            label: const Text('Delete Invoice'),
+                                            label: const Text('Hapus Tagihan'),
                                             style: TextButton.styleFrom(
                                               foregroundColor:
                                                   AppTheme.destructiveColor,

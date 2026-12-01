@@ -10,6 +10,8 @@ import '../../models/user_model.dart';
 import '../auth/login_screen.dart';
 import 'widgets/profile_security_dialogs.dart';
 
+import 'package:kosmate/core/errors/user_facing_error.dart';
+
 class EditProfileScreen extends StatefulWidget {
   final UserModel user;
 
@@ -68,7 +70,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to pick image: $e'),
+            content: Text('Gagal memilih gambar. ${userFacingError(e)}'),
             backgroundColor: AppTheme.destructiveColor,
           ),
         );
@@ -94,7 +96,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             const Padding(
               padding: EdgeInsets.fromLTRB(20, 16, 20, 8),
               child: Text(
-                'Profile Picture',
+                'Foto Profil',
                 style: TextStyle(
                   fontFamily: 'Roboto',
                   fontSize: 18,
@@ -108,7 +110,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 Icons.camera_alt_outlined,
                 color: AppTheme.accentColor,
               ),
-              title: const Text('Take Photo'),
+              title: const Text('Ambil Foto'),
               onTap: () {
                 Navigator.pop(ctx);
                 _pickImage(ImageSource.camera);
@@ -119,7 +121,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 Icons.photo_library_outlined,
                 color: AppTheme.accentColor,
               ),
-              title: const Text('Choose from Gallery'),
+              title: const Text('Pilih dari Galeri'),
               onTap: () {
                 Navigator.pop(ctx);
                 _pickImage(ImageSource.gallery);
@@ -132,7 +134,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   color: AppTheme.destructiveColor,
                 ),
                 title: const Text(
-                  'Reset to Default',
+                  'Atur Ulang ke Bawaan',
                   style: TextStyle(color: AppTheme.destructiveColor),
                 ),
                 onTap: () {
@@ -185,14 +187,13 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             avatarUrl: _currentAvatarUrl,
           );
         } catch (e) {
-          cleanupWarning =
-              'Profile saved, but the previous image could not be removed: $e';
+          cleanupWarning = 'Profil berhasil disimpan, tetapi foto sebelumnya tidak dapat dihapus.';
         }
       }
 
       messenger.showSnackBar(
         SnackBar(
-          content: Text(cleanupWarning ?? 'Profile updated successfully!'),
+          content: Text(cleanupWarning ?? 'Profil berhasil diperbarui.'),
           backgroundColor: cleanupWarning == null
               ? AppTheme.successColor
               : AppTheme.warningColor,
@@ -206,7 +207,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       String errorMessage = e.toString();
       if (errorMessage.toLowerCase().contains('bucket not found') ||
           errorMessage.toLowerCase().contains('nosuchbucket')) {
-        errorMessage = 'Storage bucket "avatars" is missing in Supabase. Please run the SQL schema or create the "avatars" bucket (Public) in Supabase Storage.';
+        errorMessage = 'Penyimpanan foto profil belum tersedia. Silakan hubungi administrator.';
       }
       messenger.showSnackBar(
         SnackBar(
@@ -243,7 +244,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             setState(() => _isLoading = false);
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text('Failed to delete account: $e'),
+                content: Text('Gagal menghapus akun. ${userFacingError(e)}'),
                 backgroundColor: AppTheme.destructiveColor,
               ),
             );
@@ -268,7 +269,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       backgroundColor: AppTheme.scaffoldBackground,
       appBar: AppBar(
         title: const Text(
-          'Edit Profile',
+          'Ubah Profil',
           style: TextStyle(
             fontFamily: 'Roboto',
             fontSize: 20,
@@ -340,7 +341,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       onPressed: _showAvatarOptionsModal,
                       icon: const Icon(Icons.photo_camera_outlined, size: 16),
                       label: const Text(
-                        'Change Photo',
+                        'Ubah Foto',
                         style: TextStyle(
                           fontFamily: 'Roboto',
                           fontSize: 13,
@@ -355,7 +356,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               const SizedBox(height: 20),
 
               const Text(
-                'Personal Information',
+                'Informasi Pribadi',
                 style: TextStyle(
                   fontFamily: 'Roboto',
                   fontSize: 16,
@@ -367,15 +368,15 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
               _buildInputField(
                 controller: _nameController,
-                label: 'Full Name',
+                label: 'Nama Lengkap',
                 icon: Icons.person_outline,
-                hint: 'Enter your full name',
+                hint: 'Masukkan nama lengkap Anda',
                 validator: (val) {
                   if (val == null || val.trim().isEmpty) {
-                    return 'Name cannot be empty';
+                    return 'Nama wajib diisi';
                   }
                   if (val.trim().length < 2) {
-                    return 'Name must be at least 2 characters';
+                    return 'Nama harus terdiri dari minimal 2 karakter';
                   }
                   return null;
                 },
@@ -384,16 +385,16 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
               _buildInputField(
                 controller: _phoneController,
-                label: 'Phone Number',
+                label: 'Nomor Telepon',
                 icon: Icons.phone_outlined,
-                hint: 'e.g. 081234567890',
+                hint: 'Contoh: 081234567890',
                 keyboardType: TextInputType.phone,
                 validator: (val) {
                   if (val == null || val.trim().isEmpty) {
-                    return 'Phone number cannot be empty';
+                    return 'Nomor telepon wajib diisi';
                   }
                   if (val.trim().length < 8) {
-                    return 'Enter a valid phone number';
+                    return 'Masukkan nomor telepon yang valid';
                   }
                   return null;
                 },
@@ -401,21 +402,21 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               const SizedBox(height: 16),
 
               _buildReadOnlyField(
-                label: 'Email Address',
+                label: 'Alamat Email',
                 value: widget.user.email,
                 icon: Icons.email_outlined,
               ),
               const SizedBox(height: 16),
 
               _buildReadOnlyField(
-                label: 'Account Role',
+                label: 'Peran Akun',
                 value: widget.user.role.displayName,
                 icon: Icons.admin_panel_settings_outlined,
               ),
               const SizedBox(height: 28),
 
               const Text(
-                'Account Security',
+                'Keamanan Akun',
                 style: TextStyle(
                   fontFamily: 'Roboto',
                   fontSize: 16,
@@ -425,7 +426,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               ),
               const SizedBox(height: 6),
               const Text(
-                'Manage your authentication and security settings.',
+                'Kelola autentikasi dan pengaturan keamanan akun Anda.',
                 style: TextStyle(
                   fontFamily: 'Roboto',
                   fontSize: 12,
@@ -465,7 +466,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Change Password',
+                                'Ubah Kata Sandi',
                                 style: TextStyle(
                                   fontFamily: 'Roboto',
                                   fontSize: 14,
@@ -475,7 +476,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                               ),
                               SizedBox(height: 2),
                               Text(
-                                'Update your account login password',
+                                'Perbarui kata sandi untuk masuk ke akun Anda',
                                 style: TextStyle(
                                   fontSize: 12,
                                   color: AppTheme.textMuted,
@@ -526,7 +527,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Delete Account',
+                                'Hapus Akun',
                                 style: TextStyle(
                                   fontFamily: 'Roboto',
                                   fontSize: 14,
@@ -536,7 +537,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                               ),
                               SizedBox(height: 2),
                               Text(
-                                'Permanently delete your profile and account',
+                                'Hapus profil dan akun Anda secara permanen',
                                 style: TextStyle(
                                   fontSize: 12,
                                   color: AppTheme.destructiveColor,
@@ -589,7 +590,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                             )
                           : const Icon(Icons.save_outlined, size: 18),
                       label: const Text(
-                        'Save Changes',
+                        'Simpan Perubahan',
                         style: TextStyle(
                           fontFamily: 'Roboto',
                           fontSize: 15,

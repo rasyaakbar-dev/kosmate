@@ -7,7 +7,16 @@ enum UserRole {
   owner,
   tenant;
 
-  String get displayName => '${name[0].toUpperCase()}${name.substring(1)}';
+  String get displayName {
+    switch (this) {
+      case UserRole.admin:
+        return 'Administrator';
+      case UserRole.owner:
+        return 'Pemilik';
+      case UserRole.tenant:
+        return 'Penyewa';
+    }
+  }
 
   static UserRole fromString(String value) {
     return UserRole.values.firstWhere(

@@ -72,27 +72,27 @@ class _AdminPaymentsScreenState extends State<AdminPaymentsScreen> {
     final sortOptions = [
       KosMateSortOption<PaymentModel>(
         id: 'due_desc',
-        label: 'Due Date (Newest)',
+        label: 'Jatuh Tempo (Terbaru)',
         comparator: (a, b) => b.dueDate.compareTo(a.dueDate),
       ),
       KosMateSortOption<PaymentModel>(
         id: 'due_asc',
-        label: 'Due Date (Oldest)',
+        label: 'Jatuh Tempo (Terlama)',
         comparator: (a, b) => a.dueDate.compareTo(b.dueDate),
       ),
       KosMateSortOption<PaymentModel>(
         id: 'amount_desc',
-        label: 'Amount: High to Low',
+        label: 'Jumlah: Terbesar ke Terkecil',
         comparator: (a, b) => b.amount.compareTo(a.amount),
       ),
       KosMateSortOption<PaymentModel>(
         id: 'amount_asc',
-        label: 'Amount: Low to High',
+        label: 'Jumlah: Terkecil ke Terbesar',
         comparator: (a, b) => a.amount.compareTo(b.amount),
       ),
       KosMateSortOption<PaymentModel>(
         id: 'tenant_asc',
-        label: 'Tenant (A–Z)',
+        label: 'Penyewa (A–Z)',
         comparator: (a, b) => (a.user?.name ?? '').toLowerCase().compareTo(
           (b.user?.name ?? '').toLowerCase(),
         ),
@@ -101,18 +101,19 @@ class _AdminPaymentsScreenState extends State<AdminPaymentsScreen> {
 
     final filtered = _allPayments.where((p) {
       if (_selectedStatusFilter != 'All') {
-        if (_selectedStatusFilter == 'Pending' &&
+        if (_selectedStatusFilter == 'Menunggu' &&
             p.status != PaymentStatus.pending) {
           return false;
         }
-        if (_selectedStatusFilter == 'Paid' && p.status != PaymentStatus.paid) {
+        if (_selectedStatusFilter == 'Lunas' &&
+            p.status != PaymentStatus.paid) {
           return false;
         }
-        if (_selectedStatusFilter == 'Overdue' &&
+        if (_selectedStatusFilter == 'Terlambat' &&
             p.status != PaymentStatus.overdue) {
           return false;
         }
-        if (_selectedStatusFilter == 'Cancelled' &&
+        if (_selectedStatusFilter == 'Dibatalkan' &&
             p.status != PaymentStatus.cancelled) {
           return false;
         }
@@ -149,7 +150,7 @@ class _AdminPaymentsScreenState extends State<AdminPaymentsScreen> {
 
     return Scaffold(
       appBar: const KosMateAppBar(
-        title: 'Platform Payments',
+        title: 'Pembayaran Platform',
         showBackButton: true,
       ),
       floatingActionButton: FloatingActionButton.extended(
@@ -157,7 +158,7 @@ class _AdminPaymentsScreenState extends State<AdminPaymentsScreen> {
         backgroundColor: AppTheme.accentColor,
         foregroundColor: Colors.white,
         icon: const Icon(Icons.add),
-        label: const Text('New Invoice'),
+        label: const Text('Tagihan Baru'),
       ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
@@ -176,7 +177,7 @@ class _AdminPaymentsScreenState extends State<AdminPaymentsScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const Text(
-                            'All Invoices & Payments',
+                            'Semua Tagihan & Pembayaran',
                             style: TextStyle(
                               fontFamily: 'Roboto',
                               fontSize: 22,
@@ -186,7 +187,7 @@ class _AdminPaymentsScreenState extends State<AdminPaymentsScreen> {
                           ),
                           const SizedBox(height: 4),
                           const Text(
-                            'Admin overview of all tenant transactions across boarding houses',
+                            'Ringkasan seluruh transaksi penyewa di semua rumah kos',
                             style: TextStyle(
                               fontFamily: 'Roboto',
                               fontSize: 13,
@@ -219,7 +220,7 @@ class _AdminPaymentsScreenState extends State<AdminPaymentsScreen> {
                                   color: AppTheme.borderMedium,
                                 ),
                                 _buildStatColumn(
-                                  'Paid',
+                                  'Lunas',
                                   '$paidCount',
                                   AppTheme.successColor,
                                 ),
@@ -229,7 +230,7 @@ class _AdminPaymentsScreenState extends State<AdminPaymentsScreen> {
                                   color: AppTheme.borderMedium,
                                 ),
                                 _buildStatColumn(
-                                  'Pending',
+                                  'Menunggu',
                                   '$pendingCount',
                                   AppTheme.warningColor,
                                 ),
@@ -239,7 +240,7 @@ class _AdminPaymentsScreenState extends State<AdminPaymentsScreen> {
                                   color: AppTheme.borderMedium,
                                 ),
                                 _buildStatColumn(
-                                  'Overdue',
+                                  'Terlambat',
                                   '$overdueCount',
                                   AppTheme.destructiveColor,
                                 ),
@@ -250,7 +251,7 @@ class _AdminPaymentsScreenState extends State<AdminPaymentsScreen> {
 
                           KosMateSearchField(
                             controller: _searchController,
-                            hintText: 'Search tenant, room, or house...',
+                            hintText: 'Cari penyewa, kamar, atau rumah kos...',
                             onChanged: (val) => setState(() {
                               _searchQuery = val.trim();
                               _page = 1;
@@ -261,10 +262,10 @@ class _AdminPaymentsScreenState extends State<AdminPaymentsScreen> {
                           KosMateFilterSortBar<PaymentModel>(
                             filterOptions: const [
                               'All',
-                              'Pending',
-                              'Paid',
-                              'Overdue',
-                              'Cancelled',
+                              'Menunggu',
+                              'Lunas',
+                              'Terlambat',
+                              'Dibatalkan',
                             ],
                             selectedFilter: _selectedStatusFilter,
                             onFilterChanged: (f) => setState(() {
@@ -278,9 +279,7 @@ class _AdminPaymentsScreenState extends State<AdminPaymentsScreen> {
                               _page = 1;
                             }),
                             totalCount: filtered.length,
-                            itemLabel: filtered.length == 1
-                                ? 'invoice'
-                                : 'invoices',
+                            itemLabel: 'tagihan',
                           ),
                           const SizedBox(height: 14),
 
@@ -289,7 +288,7 @@ class _AdminPaymentsScreenState extends State<AdminPaymentsScreen> {
                               padding: EdgeInsets.symmetric(vertical: 40),
                               child: Center(
                                 child: Text(
-                                  'No payment records found.',
+                                  'Data pembayaran tidak ditemukan.',
                                   style: TextStyle(
                                     color: AppTheme.textMuted,
                                     fontSize: 14,
@@ -383,9 +382,9 @@ class _AdminPaymentsScreenState extends State<AdminPaymentsScreen> {
         break;
     }
 
-    final tenantName = p.user?.name ?? 'User #${p.userId}';
-    final roomNumber = p.room?.roomNumber ?? 'Room #${p.roomId}';
-    final houseName = p.room?.house?.houseName ?? 'House';
+    final tenantName = p.user?.name ?? 'Pengguna #${p.userId}';
+    final roomNumber = p.room?.roomNumber ?? 'Kamar #${p.roomId}';
+    final houseName = p.room?.house?.houseName ?? 'Rumah Kos';
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
@@ -471,7 +470,7 @@ class _AdminPaymentsScreenState extends State<AdminPaymentsScreen> {
                       ),
                       const SizedBox(height: 3),
                       Text(
-                        'Room $roomNumber • $houseName',
+                        'Kamar $roomNumber • $houseName',
                         style: const TextStyle(
                           fontSize: 12,
                           color: AppTheme.textMuted,
@@ -491,7 +490,7 @@ class _AdminPaymentsScreenState extends State<AdminPaymentsScreen> {
                             ),
                           ),
                           Text(
-                            'Due: ${Formatters.formatDate(p.dueDate)}',
+                            'Jatuh tempo: ${Formatters.formatDate(p.dueDate)}',
                             style: const TextStyle(
                               fontSize: 11,
                               color: AppTheme.textMuted,

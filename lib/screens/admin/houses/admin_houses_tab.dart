@@ -19,16 +19,14 @@ class AdminHousesTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return HouseRoomsManagerView(
+    return HouseRoomManagerView(
       filterOwnerId: filterOwnerId,
-      title: isOwnerMode
-          ? 'Boarding Houses & Rooms'
-          : 'Registered Boarding Houses',
-      subtitle: 'Select a house to view and manage its rooms',
-      searchHint: 'Search houses by name, address, or owner...',
+      title: isOwnerMode ? 'Rumah Kos & Kamar' : 'Rumah Kos Terdaftar',
+      subtitle: 'Pilih rumah kos untuk melihat dan mengelola kamarnya',
+      searchHint: 'Cari rumah kos berdasarkan nama, alamat, atau pemilik...',
       emptyHousesSubtitle:
-          'Add the first boarding house to start managing rooms.',
-      emptyRoomsSubtitle: 'Add rooms to make them available for tenants.',
+          'Tambahkan rumah kos pertama untuk mulai mengelola kamar.',
+      emptyRoomSubtitle: 'Tambahkan kamar agar dapat disewa.',
       showOwnerInfo: true,
       onAddHouse: (ctx) async {
         final created = await Navigator.push<bool>(

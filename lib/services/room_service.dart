@@ -14,7 +14,7 @@ class RoomService {
   RoomService([SupabaseClient? client])
     : _client = client ?? Supabase.instance.client;
 
-  Future<List<RoomModel>> getRooms({int? houseId, RoomStatus? status}) async {
+  Future<List<RoomModel>> getRoom({int? houseId, RoomStatus? status}) async {
     try {
       var query = _client
           .from(SupabaseConstants.roomTable)
@@ -30,9 +30,9 @@ class RoomService {
       final response = await query.order('room_number', ascending: true);
       return (response as List).mapToModel(RoomModel.fromJson);
     } on PostgrestException catch (e) {
-      throw ServiceException('Failed to load rooms.', code: e.code, cause: e);
+      throw ServiceException('Gagal memuat kamar.', code: e.code, cause: e);
     } catch (e) {
-      throw ServiceException('Failed to load rooms.', cause: e);
+      throw ServiceException('Gagal memuat kamar.', cause: e);
     }
   }
 
@@ -48,12 +48,12 @@ class RoomService {
       return RoomModel.fromJson(response);
     } on PostgrestException catch (e) {
       throw ServiceException(
-        'Failed to load room details.',
+        'Gagal memuat detail kamar.',
         code: e.code,
         cause: e,
       );
     } catch (e) {
-      throw ServiceException('Failed to load room details.', cause: e);
+      throw ServiceException('Gagal memuat detail kamar.', cause: e);
     }
   }
 
@@ -69,14 +69,14 @@ class RoomService {
     } on PostgrestException catch (e) {
       if (e.code == '23505') {
         throw ValidationException(
-          'A room with this number already exists in this house.',
+          'Nomor kamar tersebut sudah digunakan di rumah kos ini.',
           code: 'duplicate_room_number',
           cause: e,
         );
       }
-      throw ServiceException('Failed to create room.', code: e.code, cause: e);
+      throw ServiceException('Gagal membuat kamar.', code: e.code, cause: e);
     } catch (e) {
-      throw ServiceException('Failed to create room.', cause: e);
+      throw ServiceException('Gagal membuat kamar.', cause: e);
     }
   }
 
@@ -93,14 +93,18 @@ class RoomService {
     } on PostgrestException catch (e) {
       if (e.code == '23505') {
         throw ValidationException(
-          'A room with this number already exists in this house.',
+          'Nomor kamar tersebut sudah digunakan di rumah kos ini.',
           code: 'duplicate_room_number',
           cause: e,
         );
       }
-      throw ServiceException('Failed to update room.', code: e.code, cause: e);
+      throw ServiceException(
+        'Gagal memperbarui kamar.',
+        code: e.code,
+        cause: e,
+      );
     } catch (e) {
-      throw ServiceException('Failed to update room.', cause: e);
+      throw ServiceException('Gagal memperbarui kamar.', cause: e);
     }
   }
 
@@ -112,12 +116,12 @@ class RoomService {
           .eq('room_id', roomId);
     } on PostgrestException catch (e) {
       throw ServiceException(
-        'Failed to update room status.',
+        'Gagal memperbarui status kamar.',
         code: e.code,
         cause: e,
       );
     } catch (e) {
-      throw ServiceException('Failed to update room status.', cause: e);
+      throw ServiceException('Gagal memperbarui status kamar.', cause: e);
     }
   }
 
@@ -128,9 +132,9 @@ class RoomService {
           .delete()
           .eq('room_id', roomId);
     } on PostgrestException catch (e) {
-      throw ServiceException('Failed to delete room.', code: e.code, cause: e);
+      throw ServiceException('Gagal menghapus kamar.', code: e.code, cause: e);
     } catch (e) {
-      throw ServiceException('Failed to delete room.', cause: e);
+      throw ServiceException('Gagal menghapus kamar.', cause: e);
     }
   }
 }

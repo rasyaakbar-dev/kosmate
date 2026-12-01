@@ -59,7 +59,7 @@ class TenantComplaintDetailSheet extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             const Text(
-              'Complaint Detail',
+              'Detail Keluhan',
               style: TextStyle(
                 fontFamily: 'Roboto',
                 fontSize: 20,
@@ -136,7 +136,7 @@ class TenantComplaintDetailSheet extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    'Complaint information',
+                    'Informasi keluhan',
                     style: TextStyle(
                       fontFamily: 'Roboto',
                       fontSize: 15,
@@ -145,17 +145,17 @@ class TenantComplaintDetailSheet extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  _buildRow('Submitted', Formatters.formatDate(complaint.date)),
+                  _buildRow('Dikirim', Formatters.formatDate(complaint.date)),
                   const SizedBox(height: 8),
-                  _buildRow('Category', complaint.category.displayName),
+                  _buildRow('Kategori', complaint.category.displayName),
                   const SizedBox(height: 8),
-                  _buildRow('Priority', complaint.priority.displayName),
+                  _buildRow('Prioritas', complaint.priority.displayName),
                   const SizedBox(height: 8),
                   _buildRow(
-                    'Room',
+                    'Kamar',
                     complaint.room != null
-                        ? 'Room ${complaint.room!.roomNumber}'
-                        : 'Room #${complaint.roomId}',
+                        ? 'Kamar ${complaint.room!.roomNumber}'
+                        : 'Kamar #${complaint.roomId}',
                   ),
                 ],
               ),
@@ -174,7 +174,7 @@ class TenantComplaintDetailSheet extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    'Description',
+                    'Deskripsi',
                     style: TextStyle(
                       fontFamily: 'Roboto',
                       fontSize: 15,
@@ -198,7 +198,7 @@ class TenantComplaintDetailSheet extends StatelessWidget {
 
             if (attachmentPath != null && attachmentPath.isNotEmpty) ...[
               const Text(
-                'Attachment',
+                'Lampiran',
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w700,
@@ -229,7 +229,7 @@ class TenantComplaintDetailSheet extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       const Text(
-                        'Owner response',
+                        'Tanggapan pemilik',
                         style: TextStyle(
                           fontFamily: 'Roboto',
                           fontSize: 14,
@@ -240,8 +240,8 @@ class TenantComplaintDetailSheet extends StatelessWidget {
                       Text(
                         complaint.response != null &&
                                 complaint.response!.trim().isNotEmpty
-                            ? 'Responded'
-                            : 'Pending',
+                            ? 'Sudah ditanggapi'
+                            : 'Menunggu',
                         style: const TextStyle(
                           fontSize: 12,
                           color: AppTheme.textMuted,
@@ -255,7 +255,7 @@ class TenantComplaintDetailSheet extends StatelessWidget {
                     complaint.response != null &&
                             complaint.response!.trim().isNotEmpty
                         ? complaint.response!
-                        : 'No response yet. Your complaint is being reviewed by the property owner.',
+                        : 'Belum ada tanggapan. Keluhan Anda sedang ditinjau oleh pemilik rumah kos.',
                     style: TextStyle(
                       fontSize: 13,
                       color:
@@ -280,7 +280,7 @@ class TenantComplaintDetailSheet extends StatelessWidget {
               SizedBox(
                 width: double.infinity,
                 child: KosMateButton.destructive(
-                  label: 'Delete complaint',
+                  label: 'Hapus keluhan',
                   icon: Icons.delete_outline,
                   onPressed: () async {
                     final deleted = await onDelete(complaint);
@@ -300,7 +300,7 @@ class TenantComplaintDetailSheet extends StatelessWidget {
                   size: 18,
                   color: AppTheme.accentColor,
                 ),
-                label: const Text('Back to complaints'),
+                label: const Text('Kembali ke daftar keluhan'),
                 onPressed: () => Navigator.pop(context),
                 style: OutlinedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 14),

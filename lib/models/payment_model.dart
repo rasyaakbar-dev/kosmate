@@ -21,13 +21,13 @@ enum PaymentStatus {
   String get displayName {
     switch (this) {
       case PaymentStatus.pending:
-        return 'Pending';
+        return 'Menunggu';
       case PaymentStatus.paid:
-        return 'Paid';
+        return 'Lunas';
       case PaymentStatus.overdue:
-        return 'Overdue';
+        return 'Terlambat';
       case PaymentStatus.cancelled:
-        return 'Cancelled';
+        return 'Dibatalkan';
     }
   }
 }

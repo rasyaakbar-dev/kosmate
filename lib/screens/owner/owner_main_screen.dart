@@ -28,7 +28,7 @@ class _OwnerMainScreenState extends State<OwnerMainScreen> {
   Widget build(BuildContext context) {
     final screens = [
       OwnerHomeTab(user: widget.user, onNavigateToTab: _navigateToTab),
-      OwnerRoomsTab(currentUser: widget.user),
+      OwnerRoomTab(currentUser: widget.user),
       OwnerManagementHubTab(user: widget.user),
       ProfileScreen(user: widget.user),
     ];
@@ -36,13 +36,13 @@ class _OwnerMainScreenState extends State<OwnerMainScreen> {
     String appBarTitle;
     switch (_currentIndex) {
       case 1:
-        appBarTitle = 'Rooms';
+        appBarTitle = 'Kamar';
         break;
       case 2:
-        appBarTitle = 'Management';
+        appBarTitle = 'Manajemen';
         break;
       case 3:
-        appBarTitle = 'Profile';
+        appBarTitle = 'Profil';
         break;
       default:
         appBarTitle = 'KosMate';
@@ -58,22 +58,22 @@ class _OwnerMainScreenState extends State<OwnerMainScreen> {
           AppNavigationItem(
             icon: Icons.home_outlined,
             activeIcon: Icons.home,
-            label: 'Home',
+            label: 'Beranda',
           ),
           AppNavigationItem(
             icon: Icons.sensor_door_outlined,
             activeIcon: Icons.sensor_door,
-            label: 'Rooms',
+            label: 'Kamar',
           ),
           AppNavigationItem(
             icon: Icons.assignment_outlined,
             activeIcon: Icons.assignment,
-            label: 'Management',
+            label: 'Manajemen',
           ),
           AppNavigationItem(
             icon: Icons.person_outline,
             activeIcon: Icons.person,
-            label: 'Profile',
+            label: 'Profil',
           ),
         ],
       ),

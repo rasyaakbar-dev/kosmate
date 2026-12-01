@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:kosmate/core/errors/user_facing_error.dart';
 
 import '../../core/di/service_locator.dart';
 import '../../core/theme/app_theme.dart';
@@ -44,7 +45,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
     if (!_agreeTerms) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Please agree to terms and services to proceed.'),
+          content: Text(
+            'Harap setujui syarat dan ketentuan untuk melanjutkan.',
+          ),
           backgroundColor: AppTheme.warningColor,
         ),
       );
@@ -64,7 +67,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
       messenger.showSnackBar(
         const SnackBar(
-          content: Text('Registration successful! Please sign in.'),
+          content: Text('Pendaftaran berhasil. Silakan masuk.'),
           backgroundColor: AppTheme.successColor,
         ),
       );
@@ -72,7 +75,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     } catch (e) {
       messenger.showSnackBar(
         SnackBar(
-          content: Text('Registration failed: ${e.toString()}'),
+          content: Text('Pendaftaran gagal. ${userFacingError(e)}'),
           backgroundColor: AppTheme.destructiveColor,
         ),
       );
@@ -156,7 +159,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text(
-          'Select Your Role',
+          'Pilih Peran Anda',
           style: TextStyle(
             fontFamily: 'Roboto',
             fontWeight: FontWeight.bold,
@@ -167,7 +170,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             const Text(
-              'Choose how you want to use KosMate:',
+              'Pilih cara Anda menggunakan KosMate:',
               style: TextStyle(color: AppTheme.textMuted, fontSize: 14),
             ),
             const SizedBox(height: 16),
@@ -215,7 +218,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Tenant',
+                            'Penyewa',
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
@@ -223,7 +226,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           ),
                           SizedBox(height: 2),
                           Text(
-                            'Find, book rooms, pay rent and submit complaints.',
+                            'Cari dan pesan kamar, bayar sewa, serta ajukan keluhan.',
                             style: TextStyle(
                               fontSize: 12,
                               color: AppTheme.textMuted,
@@ -286,7 +289,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Owner',
+                            'Pemilik',
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
@@ -294,7 +297,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           ),
                           SizedBox(height: 2),
                           Text(
-                            'Manage boarding houses, rooms, payments and tenants.',
+                            'Kelola rumah kos, kamar, pembayaran, dan penyewa.',
                             style: TextStyle(
                               fontSize: 12,
                               color: AppTheme.textMuted,
@@ -317,7 +320,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
+            child: const Text('Batal'),
           ),
         ],
       ),
@@ -337,7 +340,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const Text(
-                  'Welcome to KosMate',
+                  'Selamat Datang di KosMate',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontFamily: 'Roboto',
@@ -349,11 +352,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 const SizedBox(height: 28),
                 _buildPrefixedInput(
                   controller: _nameController,
-                  label: 'Username',
+                  label: 'Nama Pengguna',
                   prefixIcon: Icons.account_circle_outlined,
                   validator: (val) {
                     if (val == null || val.trim().isEmpty) {
-                      return 'Please enter username';
+                      return 'Silakan masukkan nama pengguna';
                     }
                     return null;
                   },
@@ -361,29 +364,31 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 const SizedBox(height: 16),
                 _buildPrefixedInput(
                   controller: _emailController,
-                  label: 'E-mail',
+                  label: 'Email',
                   prefixIcon: Icons.alternate_email_rounded,
                   keyboardType: TextInputType.emailAddress,
                   validator: (val) {
                     if (val == null || val.trim().isEmpty) {
-                      return 'Please enter email';
+                      return 'Silakan masukkan email';
                     }
-                    if (!val.contains('@')) return 'Enter a valid email';
+                    if (!val.contains('@')) {
+                      return 'Masukkan alamat email yang valid';
+                    }
                     return null;
                   },
                 ),
                 const SizedBox(height: 16),
                 _buildPrefixedInput(
                   controller: _phoneController,
-                  label: 'Phone number',
+                  label: 'Nomor telepon',
                   prefixIcon: Icons.phone_outlined,
                   keyboardType: TextInputType.phone,
                   validator: (val) {
                     if (val == null || val.trim().isEmpty) {
-                      return 'Please enter phone number';
+                      return 'Silakan masukkan nomor telepon';
                     }
                     if (val.trim().length < 8) {
-                      return 'Please enter a valid phone number';
+                      return 'Masukkan nomor telepon yang valid';
                     }
                     return null;
                   },
@@ -393,7 +398,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Text(
-                      'Role',
+                      'Peran',
                       style: TextStyle(
                         fontFamily: 'Roboto',
                         fontSize: 15,
@@ -441,8 +446,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                 children: [
                                   Text(
                                     _selectedRole == UserRole.owner
-                                        ? 'Owner'
-                                        : 'Tenant',
+                                        ? 'Pemilik'
+                                        : 'Penyewa',
                                     style: const TextStyle(
                                       fontSize: 15,
                                       fontWeight: FontWeight.w600,
@@ -451,8 +456,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                   ),
                                   Text(
                                     _selectedRole == UserRole.owner
-                                        ? 'Manage rooms and receive rent'
-                                        : 'Find room and pay monthly rent',
+                                        ? 'Kelola kamar dan terima pembayaran sewa'
+                                        : 'Cari kamar dan bayar sewa bulanan',
                                     style: const TextStyle(
                                       fontSize: 12,
                                       color: AppTheme.textMuted,
@@ -474,7 +479,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 const SizedBox(height: 16),
                 _buildPrefixedInput(
                   controller: _passwordController,
-                  label: 'Password',
+                  label: 'Kata Sandi',
                   prefixIcon: Icons.vpn_key_outlined,
                   obscureText: _obscurePassword,
                   suffixIcon: IconButton(
@@ -489,7 +494,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   ),
                   validator: (val) {
                     if (val == null || val.length < 6) {
-                      return 'Password must be at least 6 characters';
+                      return 'Kata sandi harus terdiri dari minimal 6 karakter';
                     }
                     return null;
                   },
@@ -497,7 +502,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 const SizedBox(height: 16),
                 _buildPrefixedInput(
                   controller: _confirmPasswordController,
-                  label: 'Password Confirmation',
+                  label: 'Konfirmasi Kata Sandi',
                   prefixIcon: Icons.check_circle_outline_rounded,
                   obscureText: _obscureConfirmPassword,
                   suffixIcon: IconButton(
@@ -513,7 +518,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   ),
                   validator: (val) {
                     if (val != _passwordController.text) {
-                      return 'Passwords do not match';
+                      return 'Kata sandi tidak cocok';
                     }
                     return null;
                   },
@@ -540,7 +545,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     ),
                     const SizedBox(width: 8),
                     const Text(
-                      'I agree to ',
+                      'Saya menyetujui ',
                       style: TextStyle(
                         fontFamily: 'Roboto',
                         fontSize: 14,
@@ -555,7 +560,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         }
                       },
                       child: const Text(
-                        'terms and services.',
+                        'syarat dan ketentuan.',
                         style: TextStyle(
                           fontFamily: 'Roboto',
                           fontSize: 14,
@@ -579,7 +584,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       ),
                       onPressed: () => Navigator.pop(context),
                       child: const Text(
-                        'Already have an account?',
+                        'Sudah memiliki akun?',
                         style: TextStyle(
                           fontFamily: 'Roboto',
                           fontSize: 14,
@@ -613,7 +618,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Text(
-                                  'Register',
+                                  'Daftar',
                                   style: TextStyle(
                                     fontSize: 15,
                                     fontWeight: FontWeight.w600,

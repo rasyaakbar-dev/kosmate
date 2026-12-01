@@ -51,19 +51,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final shouldLogout = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Confirm Logout'),
-        content: const Text('Are you sure you want to sign out of KosMate?'),
+        title: const Text('Konfirmasi Keluar'),
+        content: const Text('Apakah Anda yakin ingin keluar dari KosMate?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
+            child: const Text('Batal'),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
               backgroundColor: AppTheme.destructiveColor,
             ),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Logout', style: TextStyle(color: Colors.white)),
+            child: const Text('Keluar', style: TextStyle(color: Colors.white)),
           ),
         ],
       ),
@@ -88,20 +88,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
     } else {
       switch (_currentUser.role) {
         case UserRole.tenant:
-          subtitle = 'Tenant';
+          subtitle = 'Penyewa';
           break;
         case UserRole.owner:
-          subtitle = 'Owner';
+          subtitle = 'Pemilik';
           break;
         case UserRole.admin:
-          subtitle = 'System Administrator';
+          subtitle = 'Administrator Sistem';
           break;
       }
     }
 
     final username = _currentUser.name.isNotEmpty
         ? _currentUser.name.toLowerCase().replaceAll(' ', '')
-        : 'user';
+        : 'pengguna';
     final phone = _currentUser.phone.isNotEmpty ? _currentUser.phone : '-';
 
     return RefreshIndicator(
@@ -172,7 +172,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    'User information',
+                    'Informasi pengguna',
                     style: TextStyle(
                       fontFamily: 'Roboto',
                       fontSize: 16,
@@ -183,25 +183,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   const SizedBox(height: 16),
                   _buildInfoRow(
                     icon: Icons.person_outline_rounded,
-                    label: 'Username',
+                    label: 'Nama Pengguna',
                     value: username,
                   ),
                   const Divider(height: 22, color: AppTheme.surfaceLight),
                   _buildInfoRow(
                     icon: Icons.email_outlined,
-                    label: 'E-mail',
+                    label: 'Email',
                     value: _currentUser.email,
                   ),
                   const Divider(height: 22, color: AppTheme.surfaceLight),
                   _buildInfoRow(
                     icon: Icons.phone_outlined,
-                    label: 'Phone',
+                    label: 'Nomor telepon',
                     value: phone,
                   ),
                   const Divider(height: 22, color: AppTheme.surfaceLight),
                   _buildInfoRow(
                     icon: Icons.admin_panel_settings_outlined,
-                    label: 'Role',
+                    label: 'Peran',
                     value: _currentUser.role.displayName,
                     isBadge: true,
                   ),
@@ -211,13 +211,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
             const SizedBox(height: 24),
 
             KosMateButton.outlined(
-              label: 'Edit profile',
+              label: 'Ubah profil',
               icon: Icons.edit_outlined,
               onPressed: _openEditProfileScreen,
             ),
             const SizedBox(height: 12),
             KosMateButton.destructive(
-              label: 'Logout',
+              label: 'Keluar',
               icon: Icons.exit_to_app_rounded,
               onPressed: _handleLogout,
             ),

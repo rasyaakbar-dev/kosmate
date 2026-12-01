@@ -66,22 +66,22 @@ class _OwnerComplaintsScreenState extends State<OwnerComplaintsScreen> {
   List<KosMateSortOption<ComplaintModel>> get _sortOptions => [
     KosMateSortOption<ComplaintModel>(
       id: 'newest',
-      label: 'Newest',
+      label: 'Terbaru',
       comparator: (a, b) => b.date.compareTo(a.date),
     ),
     KosMateSortOption<ComplaintModel>(
       id: 'oldest',
-      label: 'Oldest',
+      label: 'Terlama',
       comparator: (a, b) => a.date.compareTo(b.date),
     ),
     KosMateSortOption<ComplaintModel>(
       id: 'priority',
-      label: 'Priority (High–Low)',
+      label: 'Prioritas (Tinggi–Rendah)',
       comparator: (a, b) => b.priority.index.compareTo(a.priority.index),
     ),
     KosMateSortOption<ComplaintModel>(
       id: 'room',
-      label: 'Room # (A–Z)',
+      label: 'Kamar # (A–Z)',
       comparator: (a, b) => (a.room?.roomNumber ?? '${a.roomId}')
           .toLowerCase()
           .compareTo((b.room?.roomNumber ?? '${b.roomId}').toLowerCase()),
@@ -91,9 +91,9 @@ class _OwnerComplaintsScreenState extends State<OwnerComplaintsScreen> {
   void _applyFilter() {
     var list = List<ComplaintModel>.from(_allComplaints);
 
-    if (_selectedFilter == 'Open') {
+    if (_selectedFilter == 'Terbuka') {
       list = list.where((c) => c.status == ComplaintStatus.pending).toList();
-    } else if (_selectedFilter == 'In Progress') {
+    } else if (_selectedFilter == 'Sedang Diproses') {
       list = list.where((c) => c.status == ComplaintStatus.inProgress).toList();
     } else if (_selectedFilter == 'Resolved') {
       list = list.where((c) => c.status == ComplaintStatus.resolved).toList();
@@ -142,7 +142,7 @@ class _OwnerComplaintsScreenState extends State<OwnerComplaintsScreen> {
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: const KosMateAppBar(
-        title: 'Complaints',
+        title: 'Keluhan',
         showBackButton: true,
         showLogo: false,
       ),
@@ -158,7 +158,8 @@ class _OwnerComplaintsScreenState extends State<OwnerComplaintsScreen> {
                     padding: const EdgeInsets.symmetric(horizontal: 16.0),
                     child: KosMateSearchField(
                       controller: _searchController,
-                      hintText: 'Search by title, tenant, or room...',
+                      hintText:
+                          'Cari berdasarkan judul, penyewa, atau kamar...',
                       onChanged: (val) {
                         setState(() {
                           _searchQuery = val.trim();
@@ -175,8 +176,8 @@ class _OwnerComplaintsScreenState extends State<OwnerComplaintsScreen> {
                     child: KosMateFilterSortBar<ComplaintModel>(
                       filterOptions: const [
                         'All',
-                        'Open',
-                        'In Progress',
+                        'Terbuka',
+                        'Sedang Diproses',
                         'Resolved',
                         'Rejected',
                       ],
@@ -199,7 +200,7 @@ class _OwnerComplaintsScreenState extends State<OwnerComplaintsScreen> {
                       },
                       totalCount: _filteredComplaints.length,
                       itemLabel:
-                          '${_filteredComplaints.length == 1 ? 'complaint' : 'complaints'} ($openCount Open)',
+                          '${_filteredComplaints.length} keluhan • $openCount terbuka',
                     ),
                   ),
                   const SizedBox(height: 6),
@@ -208,10 +209,10 @@ class _OwnerComplaintsScreenState extends State<OwnerComplaintsScreen> {
                     child: _filteredComplaints.isEmpty
                         ? KosMateEmptyState(
                             icon: Icons.build_circle_outlined,
-                            title: 'No complaints found',
+                            title: 'Keluhan tidak ditemukan',
                             subtitle: _selectedFilter != 'All'
-                                ? 'No complaints match the "$_selectedFilter" filter.'
-                                : 'Tenant maintenance tickets will appear here.',
+                                ? 'Tidak ada keluhan yang sesuai dengan filter "$_selectedFilter".'
+                                : 'Laporan perbaikan penyewa akan ditampilkan di sini.',
                             plain: true,
                           )
                         : ListView.builder(
@@ -222,9 +223,9 @@ class _OwnerComplaintsScreenState extends State<OwnerComplaintsScreen> {
                             itemCount: paged.pageItems.length,
                             itemBuilder: (context, index) {
                               final c = paged.pageItems[index];
-                              final tenant = c.user?.name ?? 'Tenant';
+                              final tenant = c.user?.name ?? 'Penyewa';
                               final room =
-                                  c.room?.roomNumber ?? 'Room ${c.roomId}';
+                                  c.room?.roomNumber ?? 'Kamar ${c.roomId}';
                               final subtitle = '$tenant • $room';
 
                               return Card(

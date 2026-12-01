@@ -19,13 +19,10 @@ class Formatters {
     return isNegative ? '-Rp $formatted' : 'Rp $formatted';
   }
 
-  /// Formats DateTime to readable string: YYYY-MM-DD
+  /// Formats a date for Indonesian users, e.g. 6 Sep 2026.
   static String formatDate(DateTime? date) {
     if (date == null) return '-';
-    final year = date.year.toString().padLeft(4, '0');
-    final month = date.month.toString().padLeft(2, '0');
-    final day = date.day.toString().padLeft(2, '0');
-    return '$year-$month-$day';
+    return formatShortDate(date);
   }
 
   /// Formats DateTime to short readable date: e.g. "6 Sep 2026"
@@ -36,40 +33,45 @@ class Formatters {
       'Feb',
       'Mar',
       'Apr',
-      'May',
+      'Mei',
       'Jun',
       'Jul',
-      'Aug',
+      'Agu',
       'Sep',
-      'Oct',
+      'Okt',
       'Nov',
-      'Dec',
+      'Des',
     ];
     return '${date.day} ${months[date.month - 1]} ${date.year}';
   }
 
-  /// Formats DateTime to month and year only: e.g. "October 2026"
+  /// Formats DateTime to month and year only: e.g. "Oktober 2026".
   static String formatMonthYear(DateTime? date) {
     if (date == null) return '-';
     const months = [
-      'January',
-      'February',
-      'March',
+      'Januari',
+      'Februari',
+      'Maret',
       'April',
-      'May',
-      'June',
-      'July',
-      'August',
+      'Mei',
+      'Juni',
+      'Juli',
+      'Agustus',
       'September',
-      'October',
+      'Oktober',
       'November',
-      'December',
+      'Desember',
     ];
     return '${months[date.month - 1]} ${date.year}';
   }
 
   /// Formats DateTime to YYYY-MM-DD for database storage
-  static String toDateString(DateTime date) => formatDate(date);
+  static String toDateString(DateTime date) {
+    final year = date.year.toString().padLeft(4, '0');
+    final month = date.month.toString().padLeft(2, '0');
+    final day = date.day.toString().padLeft(2, '0');
+    return '$year-$month-$day';
+  }
 
   /// Formats DateTime with time: YYYY-MM-DD HH:mm
   static String formatDateTime(DateTime? dateTime) {

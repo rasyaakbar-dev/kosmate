@@ -9,6 +9,8 @@ import '../../../core/widgets/kosmate_components.dart';
 import '../../../core/widgets/zoomable_image.dart';
 import '../../../models/complaint_model.dart';
 
+import 'package:kosmate/core/errors/user_facing_error.dart';
+
 class TenantAddComplaintSheet extends StatefulWidget {
   final int userId;
   final int roomId;
@@ -97,13 +99,15 @@ class _TenantAddComplaintSheetState extends State<TenantAddComplaintSheet> {
       nav.pop(true);
       messenger.showSnackBar(
         const SnackBar(
-          content: Text('Complaint submitted successfully!'),
+          content: Text('Keluhan berhasil dikirim.'),
           backgroundColor: AppTheme.successColor,
         ),
       );
     } catch (e) {
       setState(() => _isSubmitting = false);
-      messenger.showSnackBar(SnackBar(content: Text('Error: $e')));
+      messenger.showSnackBar(
+        SnackBar(content: Text('Terjadi kesalahan. ${userFacingError(e)}')),
+      );
     }
   }
 
@@ -125,8 +129,9 @@ class _TenantAddComplaintSheetState extends State<TenantAddComplaintSheet> {
       });
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('Failed to select image: $e')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Gagal memilih gambar. ${userFacingError(e)}')),
+      );
     }
   }
 
@@ -158,7 +163,7 @@ class _TenantAddComplaintSheetState extends State<TenantAddComplaintSheet> {
               ),
               const SizedBox(height: 16),
               const Text(
-                'Add Complaint',
+                'Ajukan Keluhan',
                 style: TextStyle(
                   fontFamily: 'Roboto',
                   fontSize: 20,
@@ -168,13 +173,13 @@ class _TenantAddComplaintSheetState extends State<TenantAddComplaintSheet> {
               ),
               const SizedBox(height: 20),
 
-              _buildFieldLabel('Category'),
+              _buildFieldLabel('Kategori'),
               const SizedBox(height: 6),
               DropdownButtonFormField<ComplaintCategory>(
                 isExpanded: true,
                 value: _selectedCategory,
                 decoration: _inputDecoration(
-                  hintText: 'Select category',
+                  hintText: 'Pilih kategori',
                   prefixIcon: Icons.category_outlined,
                 ),
                 items: ComplaintCategory.values.map((c) {
@@ -193,36 +198,36 @@ class _TenantAddComplaintSheetState extends State<TenantAddComplaintSheet> {
               ),
               const SizedBox(height: 16),
 
-              _buildFieldLabel('Title'),
+              _buildFieldLabel('Judul'),
               const SizedBox(height: 6),
               TextFormField(
                 controller: _titleController,
                 validator: (val) => val == null || val.trim().isEmpty
-                    ? 'Please enter complaint title'
+                    ? 'Silakan masukkan judul keluhan'
                     : null,
                 decoration: _inputDecoration(
-                  hintText: 'Enter complaint title',
+                  hintText: 'Masukkan judul keluhan',
                   prefixIcon: Icons.build_outlined,
                 ),
               ),
               const SizedBox(height: 16),
 
-              _buildFieldLabel('Description'),
+              _buildFieldLabel('Deskripsi'),
               const SizedBox(height: 6),
               TextFormField(
                 controller: _descController,
                 maxLines: 4,
                 validator: (val) => val == null || val.trim().isEmpty
-                    ? 'Please describe your complaint in detail'
+                    ? 'Silakan jelaskan keluhan Anda secara terperinci'
                     : null,
                 decoration: _inputDecoration(
-                  hintText: 'Describe your complaint in detail...',
+                  hintText: 'Jelaskan keluhan Anda secara terperinci...',
                   prefixIcon: Icons.notes_outlined,
                 ),
               ),
               const SizedBox(height: 16),
 
-              _buildFieldLabel('Attachment (optional)'),
+              _buildFieldLabel('Lampiran (opsional)'),
               const SizedBox(height: 6),
               if (_attachmentBytes case final bytes?) ...[
                 Stack(
@@ -251,7 +256,7 @@ class _TenantAddComplaintSheetState extends State<TenantAddComplaintSheet> {
                         style: IconButton.styleFrom(
                           backgroundColor: AppTheme.destructiveColor,
                         ),
-                        tooltip: 'Remove attachment',
+                        tooltip: 'Hapus lampiran',
                       ),
                     ),
                   ],
@@ -263,7 +268,7 @@ class _TenantAddComplaintSheetState extends State<TenantAddComplaintSheet> {
                       child: OutlinedButton.icon(
                         onPressed: () => _pickAttachment(ImageSource.camera),
                         icon: const Icon(Icons.camera_alt_outlined, size: 18),
-                        label: const Text('Camera'),
+                        label: const Text('Kamera'),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -274,7 +279,7 @@ class _TenantAddComplaintSheetState extends State<TenantAddComplaintSheet> {
                           Icons.photo_library_outlined,
                           size: 18,
                         ),
-                        label: const Text('Gallery'),
+                        label: const Text('Galeri'),
                       ),
                     ),
                   ],
@@ -282,13 +287,13 @@ class _TenantAddComplaintSheetState extends State<TenantAddComplaintSheet> {
               ],
               const SizedBox(height: 16),
 
-              _buildFieldLabel('Priority'),
+              _buildFieldLabel('Prioritas'),
               const SizedBox(height: 6),
               DropdownButtonFormField<ComplaintPriority>(
                 isExpanded: true,
                 value: _selectedPriority,
                 decoration: _inputDecoration(
-                  hintText: 'Select priority',
+                  hintText: 'Pilih prioritas',
                   prefixIcon: Icons.flag_outlined,
                 ),
                 items: ComplaintPriority.values.map((p) {
@@ -314,7 +319,7 @@ class _TenantAddComplaintSheetState extends State<TenantAddComplaintSheet> {
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: const Text(
-                  'Your complaint will be reviewed by the property owner and you will be notified once it is addressed.',
+                  'Pemilik rumah kos akan meninjau keluhan Anda. Kami akan memberi tahu Anda setelah keluhan ditangani.',
                   style: TextStyle(
                     fontSize: 12,
                     color: AppTheme.accentColor,
@@ -336,7 +341,7 @@ class _TenantAddComplaintSheetState extends State<TenantAddComplaintSheet> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: KosMateButton.primary(
-                      label: _isSubmitting ? 'Submitting...' : 'Submit',
+                      label: _isSubmitting ? 'Mengirim...' : 'Kirim',
                       icon: Icons.send_rounded,
                       onPressed: _handleSubmit,
                       isLoading: _isSubmitting,

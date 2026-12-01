@@ -22,12 +22,12 @@ void main() {
     await tester.tap(find.text('Preview'));
     await tester.pumpAndSettle();
 
-    expect(find.byTooltip('Close image'), findsOneWidget);
+    expect(find.byTooltip('Tutup gambar'), findsOneWidget);
     expect(find.byType(InteractiveViewer), findsOneWidget);
 
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
 
-    expect(find.byTooltip('Close image'), findsNothing);
+    expect(find.byTooltip('Tutup gambar'), findsNothing);
   });
 }

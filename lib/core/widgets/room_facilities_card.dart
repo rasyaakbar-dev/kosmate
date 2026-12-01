@@ -13,7 +13,7 @@ class RoomFacilitiesCard extends StatelessWidget {
     final items = RoomFacilities.parse(facilities);
     if (items.isEmpty) {
       return const Text(
-        'No facilities listed',
+        'Belum ada fasilitas yang dicantumkan.',
         style: TextStyle(fontSize: 13, color: AppTheme.textMuted),
       );
     }
@@ -39,7 +39,7 @@ class RoomFacilitiesCard extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Text(
-                facility,
+                RoomFacilities.displayName(facility),
                 style: const TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w500,

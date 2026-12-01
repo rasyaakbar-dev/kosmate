@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../di/service_locator.dart';
 import 'zoomable_image.dart';
 
+import 'package:kosmate/core/errors/user_facing_error.dart';
+
 class PrivateStorageImage extends StatefulWidget {
   final String bucketName;
   final String path;
@@ -50,7 +52,7 @@ class _PrivateStorageImageState extends State<PrivateStorageImage> {
       future: _signedUrl,
       builder: (context, snapshot) {
         if (snapshot.hasError) {
-          return Text('Unable to create private image link: ${snapshot.error}');
+          return const Text('Gagal membuat tautan gambar pribadi.');
         }
         if (!snapshot.hasData) {
           return SizedBox(
@@ -66,7 +68,7 @@ class _PrivateStorageImageState extends State<PrivateStorageImage> {
             width: double.infinity,
             fit: BoxFit.contain,
             errorBuilder: (context, error, stackTrace) =>
-                Text('Unable to load private image: $error'),
+                Text('Gagal memuat gambar pribadi. ${userFacingError(error)}'),
           ),
         );
       },

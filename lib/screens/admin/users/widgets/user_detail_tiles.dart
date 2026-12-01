@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/constants/room_types.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/kosmate_components.dart';
@@ -141,7 +142,7 @@ class UserDetailBookingTile extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Room ${room?.roomNumber ?? booking.roomId} - ${house?.houseName ?? "Boarding House"}',
+                        'Kamar ${room?.roomNumber ?? booking.roomId} - ${house?.houseName ?? "Rumah Kos"}',
                         style: const TextStyle(
                           fontFamily: 'Roboto',
                           fontSize: 14,
@@ -150,7 +151,7 @@ class UserDetailBookingTile extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        'Status: ${booking.status.displayName} • Request: ${Formatters.formatDate(booking.requestDate)}',
+                        'Status: ${booking.status.displayName} • Permintaan: ${Formatters.formatDate(booking.requestDate)}',
                         style: const TextStyle(
                           fontSize: 12,
                           color: AppTheme.textMuted,
@@ -167,7 +168,7 @@ class UserDetailBookingTile extends StatelessWidget {
                   ),
                 if (onForceCancel != null)
                   IconButton(
-                    tooltip: 'Force cancel booking',
+                    tooltip: 'Batalkan pemesanan secara paksa',
                     onPressed: isCancelling ? null : onForceCancel,
                     icon: isCancelling
                         ? const SizedBox(
@@ -262,7 +263,7 @@ class UserDetailHouseTile extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        '${rooms.length} rooms • $availableCount available',
+                        '${rooms.length} kamar • $availableCount tersedia',
                         style: const TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
@@ -336,7 +337,7 @@ class UserDetailOwnerRoomTile extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Room ${room.roomNumber} • ${house.houseName}',
+                        'Kamar ${room.roomNumber} • ${house.houseName}',
                         style: const TextStyle(
                           fontFamily: 'Roboto',
                           fontSize: 14,
@@ -348,7 +349,7 @@ class UserDetailOwnerRoomTile extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        '${room.roomType} • ${Formatters.formatCurrency(room.price)}/mo',
+                        '${RoomTypes.displayName(room.roomType)} • ${Formatters.formatCurrency(room.price)}/bulan',
                         style: const TextStyle(
                           fontSize: 12,
                           color: AppTheme.textMuted,
@@ -466,7 +467,7 @@ class UserDetailPaymentTile extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        'Due: ${Formatters.formatDate(payment.dueDate)} • Room ${payment.room?.roomNumber ?? payment.roomId}',
+                        'Jatuh tempo: ${Formatters.formatDate(payment.dueDate)} • Kamar ${payment.room?.roomNumber ?? payment.roomId}',
                         style: const TextStyle(
                           fontSize: 12,
                           color: AppTheme.textMuted,
@@ -627,13 +628,13 @@ class UserRoleBadge extends StatelessWidget {
       UserRole.admin => (
         AppTheme.destructiveLight,
         AppTheme.destructiveColor,
-        'ADMIN',
+        'ADMINISTRATOR',
       ),
-      UserRole.owner => (AppTheme.warningLight, AppTheme.warningColor, 'OWNER'),
+      UserRole.owner => (AppTheme.warningLight, AppTheme.warningColor, 'PEMILIK'),
       UserRole.tenant => (
         AppTheme.primaryLight,
         AppTheme.primaryColor,
-        'TENANT',
+        'PENYEWA',
       ),
     };
 

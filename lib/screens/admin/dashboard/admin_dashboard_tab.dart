@@ -89,7 +89,7 @@ class _AdminDashboardTabState extends State<AdminDashboardTab> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Hello, ${widget.user.name.isNotEmpty ? widget.user.name : "User"}',
+              'Halo, ${widget.user.name.isNotEmpty ? widget.user.name : "Pengguna"}',
               style: const TextStyle(
                 fontFamily: 'Roboto',
                 fontSize: 26,
@@ -99,7 +99,7 @@ class _AdminDashboardTabState extends State<AdminDashboardTab> {
             ),
             const SizedBox(height: 4),
             const Text(
-              'System administrator',
+              'Administrator sistem',
               style: TextStyle(
                 fontFamily: 'Roboto',
                 fontSize: 14,
@@ -133,7 +133,7 @@ class _AdminDashboardTabState extends State<AdminDashboardTab> {
                                     MainAxisAlignment.spaceBetween,
                                 children: [
                                   Text(
-                                    'Users',
+                                    'Pengguna',
                                     style: TextStyle(
                                       fontFamily: 'Roboto',
                                       fontSize: 14,
@@ -185,7 +185,7 @@ class _AdminDashboardTabState extends State<AdminDashboardTab> {
                                     MainAxisAlignment.spaceBetween,
                                 children: [
                                   Text(
-                                    'Houses',
+                                    'Rumah Kos',
                                     style: TextStyle(
                                       fontFamily: 'Roboto',
                                       fontSize: 14,
@@ -221,7 +221,7 @@ class _AdminDashboardTabState extends State<AdminDashboardTab> {
             const SizedBox(height: 24),
 
             const Text(
-              'Quick actions',
+              'Aksi Cepat',
               style: TextStyle(
                 fontFamily: 'Roboto',
                 fontSize: 18,
@@ -235,25 +235,25 @@ class _AdminDashboardTabState extends State<AdminDashboardTab> {
               children: [
                 _buildQuickActionTile(
                   icon: Icons.group_outlined,
-                  label: 'Users',
+                  label: 'Pengguna',
                   onTap: () => widget.onNavigateToTab(1),
                 ),
                 const SizedBox(width: 8),
                 _buildQuickActionTile(
                   icon: Icons.apartment_outlined,
-                  label: 'Houses',
+                  label: 'Rumah Kos',
                   onTap: () => widget.onNavigateToTab(2),
                 ),
                 const SizedBox(width: 8),
                 _buildQuickActionTile(
                   icon: Icons.receipt_long_outlined,
-                  label: 'Payments',
+                  label: 'Pembayaran',
                   onTap: _openPaymentsScreen,
                 ),
                 const SizedBox(width: 8),
                 _buildQuickActionTile(
                   icon: Icons.build_circle_outlined,
-                  label: 'Tickets',
+                  label: 'Laporan',
                   onTap: _openComplaintsScreen,
                 ),
               ],
@@ -261,7 +261,7 @@ class _AdminDashboardTabState extends State<AdminDashboardTab> {
             const SizedBox(height: 26),
 
             const Text(
-              'Recent activity',
+              'Aktivitas Terbaru',
               style: TextStyle(
                 fontFamily: 'Roboto',
                 fontSize: 18,
@@ -274,7 +274,7 @@ class _AdminDashboardTabState extends State<AdminDashboardTab> {
             if (_recentUsers.isNotEmpty) ...[
               _buildActivityCard(
                 icon: Icons.person_outline,
-                title: 'User registered',
+                title: 'Pengguna terdaftar',
                 subtitle:
                     '${_recentUsers.first.name} • ${_recentUsers.first.role.displayName}',
                 trailingText: Formatters.formatDate(
@@ -299,7 +299,7 @@ class _AdminDashboardTabState extends State<AdminDashboardTab> {
             if (_recentHouses.isNotEmpty) ...[
               _buildActivityCard(
                 icon: Icons.apartment_outlined,
-                title: 'Boarding house added',
+                title: 'Rumah kos ditambahkan',
                 subtitle:
                     '${_recentHouses.first.houseName} • ${_recentHouses.first.houseAddress}',
                 trailingText: Formatters.formatDate(
@@ -321,7 +321,7 @@ class _AdminDashboardTabState extends State<AdminDashboardTab> {
                 padding: EdgeInsets.symmetric(vertical: 20),
                 child: Center(
                   child: Text(
-                    'No recent activities yet.',
+                    'Belum ada aktivitas terbaru.',
                     style: TextStyle(color: AppTheme.textMuted),
                   ),
                 ),

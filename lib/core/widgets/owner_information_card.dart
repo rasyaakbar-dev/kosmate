@@ -42,7 +42,7 @@ class OwnerInformationCard extends StatelessWidget {
                 ),
                 SizedBox(width: 8),
                 Text(
-                  'Owner Information',
+                  'Informasi Pemilik',
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
@@ -55,7 +55,9 @@ class OwnerInformationCard extends StatelessWidget {
           ],
           _buildDetail(
             Icons.person_outline_rounded,
-            name?.isNotEmpty == true ? name! : 'Owner information unavailable',
+            name?.isNotEmpty == true
+                ? name!
+                : 'Informasi pemilik tidak tersedia',
             emphasize: true,
           ),
           if (phone?.isNotEmpty == true)

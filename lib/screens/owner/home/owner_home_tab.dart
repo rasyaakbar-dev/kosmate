@@ -31,8 +31,8 @@ class _OwnerHomeTabState extends State<OwnerHomeTab> {
   final _paymentService = sl.payment;
   final _complaintService = sl.complaint;
 
-  int _totalRooms = 0;
-  int _availableRooms = 0;
+  int _totalRoom = 0;
+  int _availableRoom = 0;
   int _unpaidOverduePaymentsCount = 0;
 
   List<BookingModel> _recentBookings = [];
@@ -63,7 +63,7 @@ class _OwnerHomeTabState extends State<OwnerHomeTab> {
       int available = 0;
 
       for (final h in houses) {
-        final rooms = await _roomService.getRooms(houseId: h.houseId);
+        final rooms = await _roomService.getRoom(houseId: h.houseId);
         total += rooms.length;
         available += rooms
             .where((r) => r.status == RoomStatus.available)
@@ -80,8 +80,8 @@ class _OwnerHomeTabState extends State<OwnerHomeTab> {
 
       if (mounted) {
         setState(() {
-          _totalRooms = total;
-          _availableRooms = available;
+          _totalRoom = total;
+          _availableRoom = available;
           _unpaidOverduePaymentsCount = unpaidOverdue;
           _recentBookings = bookings;
           _recentPayments = payments;
@@ -120,7 +120,7 @@ class _OwnerHomeTabState extends State<OwnerHomeTab> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Text(
-                'Booking Requests / Assign Renter',
+                'Permintaan Pemesanan / Tetapkan Penyewa',
                 style: TextStyle(
                   fontFamily: 'Roboto',
                   fontSize: 20,
@@ -130,7 +130,11 @@ class _OwnerHomeTabState extends State<OwnerHomeTab> {
               const SizedBox(height: 12),
               Expanded(
                 child: _recentBookings.isEmpty
-                    ? const Center(child: Text('No pending booking requests.'))
+                    ? const Center(
+                        child: Text(
+                          'Tidak ada permintaan pemesanan yang menunggu.',
+                        ),
+                      )
                     : ListView.builder(
                         controller: scrollCtrl,
                         itemCount: _recentBookings.length,
@@ -140,10 +144,10 @@ class _OwnerHomeTabState extends State<OwnerHomeTab> {
                             margin: const EdgeInsets.only(bottom: 10),
                             child: ListTile(
                               title: Text(
-                                'Room ${b.room?.roomNumber ?? b.roomId}',
+                                'Kamar ${b.room?.roomNumber ?? b.roomId}',
                               ),
                               subtitle: Text(
-                                'Tenant: ${b.user?.name ?? "User"}\nMove-in: ${Formatters.formatDate(b.requestDate)}${b.room?.price != null ? " • ${Formatters.formatCurrency(b.room!.price)}/mo" : ""}',
+                                'Penyewa: ${b.user?.name ?? "Pengguna"}\nMulai sewa: ${Formatters.formatDate(b.requestDate)}${b.room?.price != null ? " • ${Formatters.formatCurrency(b.room!.price)}/bulan" : ""}',
                               ),
                               trailing: b.status == BookingStatus.pending
                                   ? Row(
@@ -171,7 +175,7 @@ class _OwnerHomeTabState extends State<OwnerHomeTab> {
                                             if (ctx.mounted) Navigator.pop(ctx);
                                             _loadDashboardData();
                                           },
-                                          child: const Text('Reject'),
+                                          child: const Text('Tolak'),
                                         ),
                                         const SizedBox(width: 8),
                                         ElevatedButton(
@@ -195,7 +199,7 @@ class _OwnerHomeTabState extends State<OwnerHomeTab> {
                                             if (ctx.mounted) Navigator.pop(ctx);
                                             _loadDashboardData();
                                           },
-                                          child: const Text('Approve'),
+                                          child: const Text('Setujui'),
                                         ),
                                       ],
                                     )
@@ -220,19 +224,19 @@ class _OwnerHomeTabState extends State<OwnerHomeTab> {
 
     final now = DateTime.now();
     const weekdays = [
-      'Monday',
-      'Tuesday',
-      'Wednesday',
-      'Thursday',
-      'Friday',
-      'Saturday',
-      'Sunday',
+      'Senin',
+      'Selasa',
+      'Rabu',
+      'Kamis',
+      'Jumat',
+      'Sabtu',
+      'Minggu',
     ];
     final weekdayName = weekdays[now.weekday - 1];
     final dateStr = '$weekdayName, ${Formatters.formatDate(now)}';
     final ownerName = widget.user.name.trim().isNotEmpty
         ? widget.user.name.trim()
-        : 'Owner';
+        : 'Pemilik';
 
     return RefreshIndicator(
       onRefresh: _loadDashboardData,
@@ -243,7 +247,7 @@ class _OwnerHomeTabState extends State<OwnerHomeTab> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Good morning, $ownerName',
+              'Selamat pagi, $ownerName',
               style: const TextStyle(
                 fontFamily: 'Roboto',
                 fontSize: 26,
@@ -267,9 +271,9 @@ class _OwnerHomeTabState extends State<OwnerHomeTab> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   _buildStatCard(
-                    label: 'Rooms',
-                    count: '$_availableRooms',
-                    subtext: 'available of $_totalRooms',
+                    label: 'Kamar',
+                    count: '$_availableRoom',
+                    subtext: 'tersedia dari $_totalRoom kamar',
                     icon: Icons.meeting_room_outlined,
                     bgColor: AppTheme.primaryLight,
                     borderColor: AppTheme.borderLight,
@@ -278,9 +282,9 @@ class _OwnerHomeTabState extends State<OwnerHomeTab> {
                   ),
                   const SizedBox(width: 14),
                   _buildStatCard(
-                    label: 'Payments',
+                    label: 'Pembayaran',
                     count: '$_unpaidOverduePaymentsCount',
-                    subtext: 'bills need attention',
+                    subtext: 'tagihan perlu ditindaklanjuti',
                     icon: Icons.receipt_long_outlined,
                     bgColor: AppTheme.warningLight,
                     borderColor: AppTheme.warningLight,
@@ -293,7 +297,7 @@ class _OwnerHomeTabState extends State<OwnerHomeTab> {
             const SizedBox(height: 24),
 
             const Text(
-              'Quick actions',
+              'Aksi Cepat',
               style: TextStyle(
                 fontFamily: 'Roboto',
                 fontSize: 18,
@@ -307,25 +311,25 @@ class _OwnerHomeTabState extends State<OwnerHomeTab> {
               children: [
                 _buildQuickActionTile(
                   icon: Icons.meeting_room_outlined,
-                  label: 'Rooms',
+                  label: 'Kamar',
                   onTap: () => widget.onNavigateToTab(1),
                 ),
                 const SizedBox(width: 10),
                 _buildQuickActionTile(
                   icon: Icons.assignment_ind_outlined,
-                  label: 'Bookings',
+                  label: 'Pemesanan',
                   onTap: _showBookingRequestsModal,
                 ),
                 const SizedBox(width: 10),
                 _buildQuickActionTile(
                   icon: Icons.build_circle_outlined,
-                  label: 'Complaints',
+                  label: 'Keluhan',
                   onTap: _openComplaintsScreen,
                 ),
                 const SizedBox(width: 10),
                 _buildQuickActionTile(
                   icon: Icons.receipt_long_outlined,
-                  label: 'Payments',
+                  label: 'Pembayaran',
                   onTap: () => widget.onNavigateToTab(2),
                 ),
               ],
@@ -333,7 +337,7 @@ class _OwnerHomeTabState extends State<OwnerHomeTab> {
             const SizedBox(height: 26),
 
             const Text(
-              'Recent information',
+              'Informasi Terbaru',
               style: TextStyle(
                 fontFamily: 'Roboto',
                 fontSize: 18,
@@ -365,8 +369,9 @@ class _OwnerHomeTabState extends State<OwnerHomeTab> {
       items.add(
         _buildRecentCard(
           icon: Icons.build_circle_outlined,
-          title: 'Complaint: ${c.title}',
-          subtitle: '${c.description} • Room ${c.room?.roomNumber ?? c.roomId}',
+          title: 'Keluhan: ${c.title}',
+          subtitle:
+              '${c.description} • Kamar ${c.room?.roomNumber ?? c.roomId}',
           trailingBadge: c.status.displayName,
           badgeColor: c.status == ComplaintStatus.pending
               ? AppTheme.destructiveLight
@@ -393,9 +398,9 @@ class _OwnerHomeTabState extends State<OwnerHomeTab> {
         _buildRecentCard(
           icon: Icons.receipt_long_outlined,
           title:
-              'Payment ${p.status == PaymentStatus.overdue ? "Overdue" : "Pending"}: ${Formatters.formatCurrency(p.amount)}',
+              'Pembayaran ${p.status == PaymentStatus.overdue ? "terlambat" : "menunggu"}: ${Formatters.formatCurrency(p.amount)}',
           subtitle:
-              '${p.user?.name ?? "Tenant"} • Room ${p.room?.roomNumber ?? p.roomId}',
+              '${p.user?.name ?? "Penyewa"} • Kamar ${p.room?.roomNumber ?? p.roomId}',
           trailingBadge: p.status.displayName,
           badgeColor: p.status == PaymentStatus.overdue
               ? AppTheme.destructiveLight
@@ -409,7 +414,7 @@ class _OwnerHomeTabState extends State<OwnerHomeTab> {
       );
     }
 
-    // Booking requests follow unpaid invoices.
+    // Permintaan pemesanans follow unpaid invoices.
     final pendingBookings = _recentBookings
         .where((b) => b.status == BookingStatus.pending)
         .toList();
@@ -417,9 +422,9 @@ class _OwnerHomeTabState extends State<OwnerHomeTab> {
       items.add(
         _buildRecentCard(
           icon: Icons.assignment_ind_outlined,
-          title: 'Booking request',
+          title: 'Permintaan pemesanan',
           subtitle:
-              '${b.user?.name ?? "User"} • Room ${b.room?.roomNumber ?? b.roomId}',
+              '${b.user?.name ?? "Pengguna"} • Kamar ${b.room?.roomNumber ?? b.roomId}',
           trailingBadge: b.status.displayName,
           badgeColor: AppTheme.primaryLight,
           badgeTextColor: AppTheme.accentColor,
@@ -437,9 +442,9 @@ class _OwnerHomeTabState extends State<OwnerHomeTab> {
       items.add(
         _buildRecentCard(
           icon: Icons.check_circle_outline,
-          title: 'Payment received: ${Formatters.formatCurrency(p.amount)}',
+          title: 'Pembayaran diterima: ${Formatters.formatCurrency(p.amount)}',
           subtitle:
-              '${p.user?.name ?? "Tenant"} • Room ${p.room?.roomNumber ?? p.roomId}',
+              '${p.user?.name ?? "Penyewa"} • Kamar ${p.room?.roomNumber ?? p.roomId}',
           trailingBadge: p.status.displayName,
           badgeColor: AppTheme.successLight,
           badgeTextColor: AppTheme.successColor,
@@ -453,8 +458,9 @@ class _OwnerHomeTabState extends State<OwnerHomeTab> {
       items.add(
         _buildRecentCard(
           icon: Icons.task_alt_outlined,
-          title: 'Complaint resolved: ${c.title}',
-          subtitle: '${c.description} • Room ${c.room?.roomNumber ?? c.roomId}',
+          title: 'Keluhan selesai: ${c.title}',
+          subtitle:
+              '${c.description} • Kamar ${c.room?.roomNumber ?? c.roomId}',
           trailingBadge: c.status.displayName,
           badgeColor: AppTheme.successLight,
           badgeTextColor: AppTheme.successColor,
@@ -470,7 +476,7 @@ class _OwnerHomeTabState extends State<OwnerHomeTab> {
           padding: EdgeInsets.symmetric(vertical: 20),
           child: Center(
             child: Text(
-              'No recent activities yet.',
+              'Belum ada aktivitas terbaru.',
               style: TextStyle(color: AppTheme.textMuted),
             ),
           ),

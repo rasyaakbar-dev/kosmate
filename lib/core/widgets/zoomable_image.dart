@@ -62,7 +62,7 @@ class _ZoomedImagePage extends StatelessWidget {
               top: 8,
               right: 8,
               child: IconButton.filled(
-                tooltip: 'Close image',
+                tooltip: 'Tutup gambar',
                 onPressed: () => Navigator.pop(context),
                 style: IconButton.styleFrom(
                   backgroundColor: Colors.black54,

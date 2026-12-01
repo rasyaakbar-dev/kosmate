@@ -36,13 +36,13 @@ class _AdminMainScreenState extends State<AdminMainScreen> {
     String appBarTitle;
     switch (_currentIndex) {
       case 1:
-        appBarTitle = 'Users';
+        appBarTitle = 'Pengguna';
         break;
       case 2:
-        appBarTitle = 'Boarding houses';
+        appBarTitle = 'Rumah kos';
         break;
       case 3:
-        appBarTitle = 'Profile';
+        appBarTitle = 'Profil';
         break;
       default:
         appBarTitle = 'KosMate';
@@ -58,22 +58,22 @@ class _AdminMainScreenState extends State<AdminMainScreen> {
           AppNavigationItem(
             icon: Icons.home_outlined,
             activeIcon: Icons.home,
-            label: 'Home',
+            label: 'Beranda',
           ),
           AppNavigationItem(
             icon: Icons.group_outlined,
             activeIcon: Icons.group,
-            label: 'Users',
+            label: 'Pengguna',
           ),
           AppNavigationItem(
             icon: Icons.apartment_outlined,
             activeIcon: Icons.apartment,
-            label: 'Houses',
+            label: 'Rumah Kos',
           ),
           AppNavigationItem(
             icon: Icons.person_outline,
             activeIcon: Icons.person,
-            label: 'Profile',
+            label: 'Profil',
           ),
         ],
       ),

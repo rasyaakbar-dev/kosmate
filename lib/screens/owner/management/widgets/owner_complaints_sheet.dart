@@ -62,22 +62,22 @@ class OwnerComplaintsSheetState extends State<OwnerComplaintsSheet> {
   List<KosMateSortOption<ComplaintModel>> get _sortOptions => [
     KosMateSortOption<ComplaintModel>(
       id: 'newest',
-      label: 'Newest',
+      label: 'Terbaru',
       comparator: (a, b) => b.date.compareTo(a.date),
     ),
     KosMateSortOption<ComplaintModel>(
       id: 'oldest',
-      label: 'Oldest',
+      label: 'Terlama',
       comparator: (a, b) => a.date.compareTo(b.date),
     ),
     KosMateSortOption<ComplaintModel>(
       id: 'priority',
-      label: 'Priority (High–Low)',
+      label: 'Prioritas (Tinggi–Rendah)',
       comparator: (a, b) => b.priority.index.compareTo(a.priority.index),
     ),
     KosMateSortOption<ComplaintModel>(
       id: 'room',
-      label: 'Room # (A–Z)',
+      label: 'Kamar # (A–Z)',
       comparator: (a, b) => (a.room?.roomNumber ?? '${a.roomId}')
           .toLowerCase()
           .compareTo((b.room?.roomNumber ?? '${b.roomId}').toLowerCase()),
@@ -87,9 +87,9 @@ class OwnerComplaintsSheetState extends State<OwnerComplaintsSheet> {
   void _applyFilter() {
     var list = List<ComplaintModel>.from(_allComplaints);
 
-    if (_selectedFilter == 'Open') {
+    if (_selectedFilter == 'Terbuka') {
       list = list.where((c) => c.status == ComplaintStatus.pending).toList();
-    } else if (_selectedFilter == 'In Progress') {
+    } else if (_selectedFilter == 'Sedang Diproses') {
       list = list.where((c) => c.status == ComplaintStatus.inProgress).toList();
     } else if (_selectedFilter == 'Resolved') {
       list = list.where((c) => c.status == ComplaintStatus.resolved).toList();
@@ -127,8 +127,8 @@ class OwnerComplaintsSheetState extends State<OwnerComplaintsSheet> {
   String _roomGroupLabel(ComplaintModel complaint) {
     final roomNumber = complaint.room?.roomNumber;
     final roomLabel = roomNumber == null || roomNumber.isEmpty
-        ? 'Room ${complaint.roomId}'
-        : 'Room $roomNumber';
+        ? 'Kamar ${complaint.roomId}'
+        : 'Kamar $roomNumber';
     final houseName = complaint.room?.house?.houseName;
     return houseName == null || houseName.isEmpty
         ? roomLabel
@@ -203,7 +203,7 @@ class OwnerComplaintsSheetState extends State<OwnerComplaintsSheet> {
                   children: [
                     const Expanded(
                       child: Text(
-                        'Complaints',
+                        'Keluhan',
                         style: TextStyle(
                           fontFamily: 'Roboto',
                           fontSize: 18,
@@ -228,7 +228,7 @@ class OwnerComplaintsSheetState extends State<OwnerComplaintsSheet> {
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: KosMateSearchField(
                   controller: _searchController,
-                  hintText: 'Search by title, tenant, or room...',
+                  hintText: 'Cari berdasarkan judul, penyewa, atau kamar...',
                   fillColor: AppTheme.surfaceLight,
                   onChanged: (val) => setState(() {
                     _searchQuery = val.trim();
@@ -243,8 +243,8 @@ class OwnerComplaintsSheetState extends State<OwnerComplaintsSheet> {
                 child: KosMateFilterSortBar<ComplaintModel>(
                   filterOptions: const [
                     'All',
-                    'Open',
-                    'In Progress',
+                    'Terbuka',
+                    'Sedang Diproses',
                     'Resolved',
                     'Rejected',
                   ],
@@ -263,7 +263,7 @@ class OwnerComplaintsSheetState extends State<OwnerComplaintsSheet> {
                   }),
                   totalCount: _filteredComplaints.length,
                   itemLabel:
-                      '${_filteredComplaints.length == 1 ? 'complaint' : 'complaints'} ($openCount Open)',
+                      '${_filteredComplaints.length} keluhan • $openCount terbuka',
                 ),
               ),
               const SizedBox(height: 6),
@@ -273,10 +273,10 @@ class OwnerComplaintsSheetState extends State<OwnerComplaintsSheet> {
                     : _filteredComplaints.isEmpty
                     ? KosMateEmptyState(
                         icon: Icons.build_circle_outlined,
-                        title: 'No complaints found',
+                        title: 'Keluhan tidak ditemukan',
                         subtitle: _selectedFilter != 'All'
-                            ? 'No complaints match the "$_selectedFilter" filter.'
-                            : 'Tenant maintenance tickets will appear here.',
+                            ? 'Tidak ada keluhan yang sesuai dengan filter "$_selectedFilter".'
+                            : 'Laporan perbaikan penyewa akan ditampilkan di sini.',
                         plain: true,
                       )
                     : ListView.builder(
@@ -317,7 +317,7 @@ class OwnerComplaintsSheetState extends State<OwnerComplaintsSheet> {
                           }
 
                           final c = entry.complaint!;
-                          final tenant = c.user?.name ?? 'Tenant';
+                          final tenant = c.user?.name ?? 'Penyewa';
 
                           return Card(
                             margin: const EdgeInsets.only(bottom: 10),

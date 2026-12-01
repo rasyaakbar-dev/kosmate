@@ -22,15 +22,15 @@ enum ComplaintCategory {
   String get displayName {
     switch (this) {
       case ComplaintCategory.maintenance:
-        return 'Maintenance';
+        return 'Perbaikan';
       case ComplaintCategory.cleanliness:
-        return 'Cleanliness';
+        return 'Kebersihan';
       case ComplaintCategory.noise:
-        return 'Noise';
+        return 'Kebisingan';
       case ComplaintCategory.security:
-        return 'Security';
+        return 'Keamanan';
       case ComplaintCategory.other:
-        return 'Other';
+        return 'Lainnya';
     }
   }
 }
@@ -51,13 +51,13 @@ enum ComplaintPriority {
   String get displayName {
     switch (this) {
       case ComplaintPriority.low:
-        return 'Low';
+        return 'Rendah';
       case ComplaintPriority.medium:
-        return 'Medium';
+        return 'Sedang';
       case ComplaintPriority.high:
-        return 'High';
+        return 'Tinggi';
       case ComplaintPriority.urgent:
-        return 'Urgent';
+        return 'Darurat';
     }
   }
 }
@@ -88,13 +88,13 @@ enum ComplaintStatus {
   String get displayName {
     switch (this) {
       case ComplaintStatus.pending:
-        return 'Pending';
+        return 'Menunggu';
       case ComplaintStatus.inProgress:
-        return 'In Progress';
+        return 'Sedang Diproses';
       case ComplaintStatus.resolved:
-        return 'Resolved';
+        return 'Selesai';
       case ComplaintStatus.rejected:
-        return 'Rejected';
+        return 'Ditolak';
     }
   }
 }

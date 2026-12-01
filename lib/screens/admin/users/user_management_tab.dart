@@ -9,6 +9,8 @@ import '../../../models/user_model.dart';
 import 'admin_user_detail_screen.dart';
 import 'admin_user_form_screen.dart';
 
+import 'package:kosmate/core/errors/user_facing_error.dart';
+
 class UserManagementTab extends StatefulWidget {
   final UserModel currentUser;
 
@@ -24,7 +26,7 @@ class _UserManagementTabState extends State<UserManagementTab> {
 
   late Future<List<UserModel>> _usersFuture;
   UserRole? _selectedRoleFilter;
-  String _selectedRoleLabel = 'All Users';
+  String _selectedRoleLabel = 'Semua Pengguna';
   String _sortId = 'newest';
   int _page = 1;
   int _pageSize = 10;
@@ -74,7 +76,9 @@ class _UserManagementTabState extends State<UserManagementTab> {
     if (user.userId == widget.currentUser.userId) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('You cannot delete your own account while logged in.'),
+          content: Text(
+            'Anda tidak dapat menghapus akun sendiri saat masih masuk.',
+          ),
           backgroundColor: AppTheme.warningColor,
         ),
       );
@@ -84,22 +88,22 @@ class _UserManagementTabState extends State<UserManagementTab> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Delete User Account'),
+        title: const Text('Hapus Akun Pengguna'),
         content: Text(
-          'Are you sure you want to delete user "${user.name}" (${user.email})?\n\n'
-          'All associated records and data for this user will be permanently removed.',
+          'Apakah Anda yakin ingin menghapus pengguna "${user.name}" (${user.email})?\n\n'
+          'Seluruh catatan dan data pengguna ini akan dihapus secara permanen.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
+            child: const Text('Batal'),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
               backgroundColor: AppTheme.destructiveColor,
             ),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Delete', style: TextStyle(color: Colors.white)),
+            child: const Text('Hapus', style: TextStyle(color: Colors.white)),
           ),
         ],
       ),
@@ -111,7 +115,7 @@ class _UserManagementTabState extends State<UserManagementTab> {
         await _userService.deleteUser(user.userId);
         messenger.showSnackBar(
           const SnackBar(
-            content: Text('User deleted successfully.'),
+            content: Text('Pengguna berhasil dihapus.'),
             backgroundColor: AppTheme.successColor,
           ),
         );
@@ -119,7 +123,7 @@ class _UserManagementTabState extends State<UserManagementTab> {
       } catch (e) {
         messenger.showSnackBar(
           SnackBar(
-            content: Text('Error: $e'),
+            content: Text('Terjadi kesalahan: ${userFacingError(e)}'),
             backgroundColor: AppTheme.destructiveColor,
           ),
         );
@@ -132,24 +136,24 @@ class _UserManagementTabState extends State<UserManagementTab> {
     final sortOptions = [
       KosMateSortOption<UserModel>(
         id: 'newest',
-        label: 'Newest',
+        label: 'Terbaru',
         comparator: (a, b) => b.userId.compareTo(a.userId),
       ),
       KosMateSortOption<UserModel>(
         id: 'name_asc',
-        label: 'Name (A–Z)',
+        label: 'Nama (A–Z)',
         comparator: (a, b) =>
             a.name.toLowerCase().compareTo(b.name.toLowerCase()),
       ),
       KosMateSortOption<UserModel>(
         id: 'name_desc',
-        label: 'Name (Z–A)',
+        label: 'Nama (Z–A)',
         comparator: (a, b) =>
             b.name.toLowerCase().compareTo(a.name.toLowerCase()),
       ),
       KosMateSortOption<UserModel>(
         id: 'role',
-        label: 'Role',
+        label: 'Peran',
         comparator: (a, b) => a.role.name.compareTo(b.role.name),
       ),
     ];
@@ -163,7 +167,7 @@ class _UserManagementTabState extends State<UserManagementTab> {
             children: [
               const Expanded(
                 child: Text(
-                  'Users Directory',
+                  'Daftar Pengguna',
                   style: TextStyle(
                     fontFamily: 'Roboto',
                     fontSize: 18,
@@ -177,7 +181,7 @@ class _UserManagementTabState extends State<UserManagementTab> {
               const SizedBox(width: 12),
               KosMateHeaderActionButton(
                 icon: Icons.person_add_outlined,
-                label: 'Add User',
+                label: 'Tambah Pengguna',
                 onPressed: _openAddUser,
               ),
             ],
@@ -188,7 +192,7 @@ class _UserManagementTabState extends State<UserManagementTab> {
           padding: const EdgeInsets.symmetric(horizontal: 16.0),
           child: KosMateSearchField(
             controller: _searchController,
-            hintText: 'Search by name, email, or phone...',
+            hintText: 'Cari berdasarkan nama, email, atau telepon...',
             onChanged: (_) {
               _page = 1;
               _loadUsers();
@@ -220,21 +224,21 @@ class _UserManagementTabState extends State<UserManagementTab> {
                       padding: const EdgeInsets.symmetric(horizontal: 16.0),
                       child: KosMateFilterSortBar<UserModel>(
                         filterOptions: const [
-                          'All Users',
-                          'Tenants',
-                          'Owners',
-                          'Admins',
+                          'Semua Pengguna',
+                          'Penyewa',
+                          'Pemilik',
+                          'Administrator',
                         ],
                         selectedFilter: _selectedRoleLabel,
                         onFilterChanged: (val) {
                           setState(() {
                             _selectedRoleLabel = val;
                             _page = 1;
-                            if (val == 'Tenants') {
+                            if (val == 'Penyewa') {
                               _selectedRoleFilter = UserRole.tenant;
-                            } else if (val == 'Owners') {
+                            } else if (val == 'Pemilik') {
                               _selectedRoleFilter = UserRole.owner;
-                            } else if (val == 'Admins') {
+                            } else if (val == 'Administrator') {
                               _selectedRoleFilter = UserRole.admin;
                             } else {
                               _selectedRoleFilter = null;
@@ -249,7 +253,7 @@ class _UserManagementTabState extends State<UserManagementTab> {
                           _page = 1;
                         }),
                         totalCount: rawUsers.length,
-                        itemLabel: rawUsers.length == 1 ? 'user' : 'users',
+                        itemLabel: 'pengguna',
                       ),
                     ),
                     const SizedBox(height: 6),
@@ -257,9 +261,8 @@ class _UserManagementTabState extends State<UserManagementTab> {
                       child: rawUsers.isEmpty
                           ? const KosMateEmptyState(
                               icon: Icons.people_outline,
-                              title: 'No users found',
-                              subtitle:
-                                  'Try adjusting your search terms or filter.',
+                              title: 'Pengguna tidak ditemukan',
+                              subtitle: 'Coba sesuaikan kata pencarian atau filter Anda.',
                             )
                           : ListView.builder(
                               padding: const EdgeInsets.symmetric(
@@ -411,7 +414,9 @@ class _UserManagementTabState extends State<UserManagementTab> {
                                                       color: AppTheme.textDark,
                                                     ),
                                                     SizedBox(width: 8),
-                                                    Text('Edit User / Role'),
+                                                    Text(
+                                                      'Ubah Pengguna / Peran',
+                                                    ),
                                                   ],
                                                 ),
                                               ),
@@ -427,7 +432,7 @@ class _UserManagementTabState extends State<UserManagementTab> {
                                                     ),
                                                     SizedBox(width: 8),
                                                     Text(
-                                                      'Delete User',
+                                                      'Hapus Pengguna',
                                                       style: TextStyle(
                                                         color: AppTheme
                                                             .destructiveColor,
@@ -482,17 +487,17 @@ class _UserManagementTabState extends State<UserManagementTab> {
       case UserRole.admin:
         bg = AppTheme.destructiveLight;
         fg = AppTheme.destructiveColor;
-        label = 'ADMIN';
+        label = 'ADMINISTRATOR';
         break;
       case UserRole.owner:
         bg = AppTheme.warningLight;
         fg = AppTheme.warningColor;
-        label = 'OWNER';
+        label = 'PEMILIK';
         break;
       case UserRole.tenant:
         bg = AppTheme.primaryLight;
         fg = AppTheme.primaryColor;
-        label = 'TENANT';
+        label = 'PENYEWA';
         break;
     }
 

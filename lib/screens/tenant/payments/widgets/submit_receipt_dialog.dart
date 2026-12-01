@@ -10,6 +10,8 @@ import '../../../../core/widgets/kosmate_components.dart';
 import '../../../../core/widgets/zoomable_image.dart';
 import '../../../../models/payment_model.dart';
 
+import 'package:kosmate/core/errors/user_facing_error.dart';
+
 void showSubmitReceiptDialog(
   BuildContext context, {
   required PaymentModel payment,
@@ -45,7 +47,9 @@ void showSubmitReceiptDialog(
           } catch (e) {
             if (ctx.mounted) {
               ScaffoldMessenger.of(ctx).showSnackBar(
-                SnackBar(content: Text('Failed to pick image: $e')),
+                SnackBar(
+                  content: Text('Gagal memilih gambar. ${userFacingError(e)}'),
+                ),
               );
             }
           }
@@ -56,7 +60,7 @@ void showSubmitReceiptDialog(
             borderRadius: BorderRadius.circular(16),
           ),
           title: const Text(
-            'Submit Payment Receipt',
+            'Kirim Bukti Pembayaran',
             style: TextStyle(fontWeight: FontWeight.bold),
           ),
           content: SingleChildScrollView(
@@ -65,7 +69,7 @@ void showSubmitReceiptDialog(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Invoice: ${Formatters.formatCurrency(payment.amount)}',
+                  'Tagihan: ${Formatters.formatCurrency(payment.amount)}',
                   style: const TextStyle(
                     fontWeight: FontWeight.w600,
                     color: AppTheme.primaryColor,
@@ -121,7 +125,7 @@ void showSubmitReceiptDialog(
                         child: OutlinedButton.icon(
                           onPressed: () => pickImage(ImageSource.camera),
                           icon: const Icon(Icons.camera_alt_outlined, size: 18),
-                          label: const Text('Camera'),
+                          label: const Text('Kamera'),
                           style: OutlinedButton.styleFrom(
                             foregroundColor: AppTheme.accentColor,
                             side: const BorderSide(color: AppTheme.accentColor),
@@ -139,7 +143,7 @@ void showSubmitReceiptDialog(
                             Icons.photo_library_outlined,
                             size: 18,
                           ),
-                          label: const Text('Gallery'),
+                          label: const Text('Galeri'),
                           style: OutlinedButton.styleFrom(
                             foregroundColor: AppTheme.accentColor,
                             side: const BorderSide(color: AppTheme.accentColor),
@@ -172,7 +176,9 @@ void showSubmitReceiptDialog(
                       if (selectedImageBytes == null) {
                         ScaffoldMessenger.of(ctx).showSnackBar(
                           const SnackBar(
-                            content: Text('Please attach a receipt image.'),
+                            content: Text(
+                              'Silakan lampirkan gambar bukti pembayaran.',
+                            ),
                             backgroundColor: AppTheme.warningColor,
                           ),
                         );
@@ -197,16 +203,20 @@ void showSubmitReceiptDialog(
                         onSubmitted();
                         messenger.showSnackBar(
                           const SnackBar(
-                            content: Text('Receipt submitted successfully!'),
+                            content: Text('Bukti pembayaran berhasil dikirim.'),
                             backgroundColor: AppTheme.successColor,
                           ),
                         );
                       } catch (e) {
                         setDialogState(() => isSubmitting = false);
                         if (ctx.mounted) {
-                          ScaffoldMessenger.of(
-                            ctx,
-                          ).showSnackBar(SnackBar(content: Text('Error: $e')));
+                          ScaffoldMessenger.of(ctx).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                'Terjadi kesalahan: ${userFacingError(e)}',
+                              ),
+                            ),
+                          );
                         }
                       }
                     },
@@ -220,7 +230,7 @@ void showSubmitReceiptDialog(
                       ),
                     )
                   : const Icon(Icons.upload_file, size: 18),
-              label: const Text('Submit'),
+              label: const Text('Kirim'),
             ),
           ],
         );

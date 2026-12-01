@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/constants/room_facilities.dart';
+import '../../../core/constants/room_types.dart';
 import '../../../core/di/service_locator.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
@@ -16,15 +17,17 @@ import '../../../models/user_model.dart';
 import 'house_rooms_picker_screen.dart';
 import 'widgets/tenant_my_room_view.dart';
 
-class TenantRoomsTab extends StatefulWidget {
+import 'package:kosmate/core/errors/user_facing_error.dart';
+
+class TenantRoomTab extends StatefulWidget {
   final UserModel user;
-  const TenantRoomsTab({super.key, required this.user});
+  const TenantRoomTab({super.key, required this.user});
 
   @override
-  State<TenantRoomsTab> createState() => _TenantRoomsTabState();
+  State<TenantRoomTab> createState() => _TenantRoomTabState();
 }
 
-class _TenantRoomsTabState extends State<TenantRoomsTab> {
+class _TenantRoomTabState extends State<TenantRoomTab> {
   final _bookingService = sl.booking;
   final _houseService = sl.house;
   final _roomService = sl.room;
@@ -38,13 +41,13 @@ class _TenantRoomsTabState extends State<TenantRoomsTab> {
   final _houseMaxRentController = TextEditingController();
 
   bool _isLoading = true;
-  bool _searchRoomsDirectly = true;
+  bool _searchRoomDirectly = true;
   BookingModel? _activeBooking;
   BookingModel? _pendingBooking;
   List<ComplaintModel> _complaints = [];
 
   List<HouseModel> _houses = [];
-  List<RoomModel> _availableRooms = [];
+  List<RoomModel> _availableRoom = [];
   List<String> _selectedFacilities = [];
   List<String> _selectedHouseFacilities = [];
   String _houseSearchQuery = '';
@@ -90,11 +93,11 @@ class _TenantRoomsTabState extends State<TenantRoomsTab> {
       }
 
       List<HouseModel> houses = [];
-      List<RoomModel> availableRooms = [];
+      List<RoomModel> availableRoom = [];
       if (active == null) {
         houses = await _houseService.getAllHouses();
         if (houses.isNotEmpty) {
-          availableRooms = await _roomService.getRooms(
+          availableRoom = await _roomService.getRoom(
             status: RoomStatus.available,
           );
         }
@@ -106,7 +109,7 @@ class _TenantRoomsTabState extends State<TenantRoomsTab> {
           _pendingBooking = pending;
           _complaints = complaints;
           _houses = houses;
-          _availableRooms = availableRooms;
+          _availableRoom = availableRoom;
           _isLoading = false;
         });
       }
@@ -116,7 +119,7 @@ class _TenantRoomsTabState extends State<TenantRoomsTab> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text(
-              'Could not load room data. Pull to refresh and retry.',
+              'Data kamar tidak dapat dimuat. Tarik ke bawah untuk memuat ulang.',
             ),
             backgroundColor: AppTheme.destructiveColor,
           ),
@@ -133,7 +136,9 @@ class _TenantRoomsTabState extends State<TenantRoomsTab> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Could not verify cancellation eligibility: $error'),
+          content: Text(
+            'Gagal memeriksa kelayakan pembatalan. ${userFacingError(error)}',
+          ),
           backgroundColor: AppTheme.destructiveColor,
         ),
       );
@@ -149,11 +154,11 @@ class _TenantRoomsTabState extends State<TenantRoomsTab> {
             children: [
               Icon(Icons.info_outline, color: AppTheme.warningColor),
               SizedBox(width: 8),
-              Text('Cancellation Policy'),
+              Text('Kebijakan Pembatalan'),
             ],
           ),
           content: Text(
-            eligibility.reason ?? 'You cannot cancel your booking at this time according to house policy.',
+            eligibility.reason ?? 'Anda tidak dapat membatalkan pemesanan saat ini berdasarkan kebijakan rumah kos.',
             style: const TextStyle(height: 1.4),
           ),
           actions: [
@@ -163,7 +168,7 @@ class _TenantRoomsTabState extends State<TenantRoomsTab> {
                 backgroundColor: AppTheme.accentColor,
                 foregroundColor: Colors.white,
               ),
-              child: const Text('Understood'),
+              child: const Text('Mengerti'),
             ),
           ],
         ),
@@ -174,16 +179,16 @@ class _TenantRoomsTabState extends State<TenantRoomsTab> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Cancel Room Booking?'),
+        title: const Text('Batalkan Pemesanan Kamar?'),
         content: Text(
-          'Are you sure you want to cancel your stay in Room ${booking.room?.roomNumber ?? ''}?\n\n'
-          'Your room will be vacated and made available for other prospective tenants.',
+          'Apakah Anda yakin ingin membatalkan sewa kamar ${booking.room?.roomNumber ?? ''}?\n\n'
+          'Kamar Anda akan dikosongkan dan tersedia bagi calon penyewa lain.',
           style: const TextStyle(height: 1.4),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Keep Booking'),
+            child: const Text('Pertahankan Pemesanan'),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
@@ -191,7 +196,7 @@ class _TenantRoomsTabState extends State<TenantRoomsTab> {
               backgroundColor: AppTheme.destructiveColor,
               foregroundColor: Colors.white,
             ),
-            child: const Text('Cancel Booking'),
+            child: const Text('Batalkan Pemesanan'),
           ),
         ],
       ),
@@ -203,13 +208,17 @@ class _TenantRoomsTabState extends State<TenantRoomsTab> {
         await _bookingService.cancelTenantBooking(booking: booking);
         messenger.showSnackBar(
           const SnackBar(
-            content: Text('Your booking has been cancelled and room vacated.'),
+            content: Text(
+              'Pemesanan Anda telah dibatalkan dan kamar dikosongkan.',
+            ),
             backgroundColor: AppTheme.successColor,
           ),
         );
         _loadData();
       } catch (e) {
-        messenger.showSnackBar(SnackBar(content: Text('Failed to cancel: $e')));
+        messenger.showSnackBar(
+          SnackBar(content: Text('Gagal membatalkan. ${userFacingError(e)}')),
+        );
       }
     }
   }
@@ -218,14 +227,14 @@ class _TenantRoomsTabState extends State<TenantRoomsTab> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Withdraw Request?'),
+        title: const Text('Tarik Permintaan?'),
         content: const Text(
-          'Do you want to cancel your pending room booking request?',
+          'Apakah Anda ingin membatalkan permintaan pemesanan kamar yang masih menunggu?',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Keep Request'),
+            child: const Text('Pertahankan Permintaan'),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
@@ -233,7 +242,7 @@ class _TenantRoomsTabState extends State<TenantRoomsTab> {
               backgroundColor: AppTheme.destructiveColor,
               foregroundColor: Colors.white,
             ),
-            child: const Text('Withdraw'),
+            child: const Text('Tarik Permintaan'),
           ),
         ],
       ),
@@ -247,11 +256,13 @@ class _TenantRoomsTabState extends State<TenantRoomsTab> {
           status: BookingStatus.cancelled,
         );
         messenger.showSnackBar(
-          const SnackBar(content: Text('Booking request withdrawn.')),
+          const SnackBar(content: Text('Permintaan pemesanan ditarik.')),
         );
         _loadData();
       } catch (e) {
-        messenger.showSnackBar(SnackBar(content: Text('Error: $e')));
+        messenger.showSnackBar(
+          SnackBar(content: Text('Terjadi kesalahan: ${userFacingError(e)}')),
+        );
       }
     }
   }
@@ -261,7 +272,7 @@ class _TenantRoomsTabState extends State<TenantRoomsTab> {
     if (house == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('House details are unavailable for this room.'),
+          content: Text('Informasi rumah kos untuk kamar ini tidak tersedia.'),
           backgroundColor: AppTheme.destructiveColor,
         ),
       );
@@ -271,7 +282,7 @@ class _TenantRoomsTabState extends State<TenantRoomsTab> {
     final booked = await Navigator.push<bool>(
       context,
       MaterialPageRoute(
-        builder: (_) => HouseRoomsPickerScreen(
+        builder: (_) => HouseRoomPickerScreen(
           house: house,
           user: widget.user,
           initialRoomId: room.roomId,
@@ -294,7 +305,7 @@ class _TenantRoomsTabState extends State<TenantRoomsTab> {
     return minInvalid || maxInvalid || rangeInvalid;
   }
 
-  List<RoomModel> _getFilteredRooms() {
+  List<RoomModel> _getFilteredRoom() {
     final minRent = double.tryParse(_minRentController.text.trim());
     final maxRent = double.tryParse(_maxRentController.text.trim());
     final selectedFacilities = _selectedFacilities
@@ -303,7 +314,7 @@ class _TenantRoomsTabState extends State<TenantRoomsTab> {
 
     if (_hasInvalidRent) return [];
 
-    final filteredRooms = _availableRooms.where((room) {
+    final filteredRoom = _availableRoom.where((room) {
       if (minRent != null && room.price < minRent) return false;
       if (maxRent != null && room.price > maxRent) return false;
 
@@ -312,6 +323,7 @@ class _TenantRoomsTabState extends State<TenantRoomsTab> {
         final query = _roomSearchQuery.toLowerCase();
         final roomMatches =
             room.roomNumber.toLowerCase().contains(query) ||
+            RoomTypes.displayName(room.roomType).toLowerCase().contains(query) ||
             room.roomType.toLowerCase().contains(query);
         final houseMatches =
             house?.houseName.toLowerCase().contains(query) == true ||
@@ -325,16 +337,16 @@ class _TenantRoomsTabState extends State<TenantRoomsTab> {
       return selectedFacilities.every(roomFacilities.contains);
     }).toList();
 
-    filteredRooms.sort((a, b) {
+    filteredRoom.sort((a, b) {
       final byPrice = a.price.compareTo(b.price);
       if (byPrice != 0) return byPrice;
       return a.roomNumber.toLowerCase().compareTo(b.roomNumber.toLowerCase());
     });
 
-    return filteredRooms;
+    return filteredRoom;
   }
 
-  Widget _buildDirectRoomSearchSection(List<RoomModel> filteredRooms) {
+  Widget _buildDirectRoomSearchSection(List<RoomModel> filteredRoom) {
     final minText = _minRentController.text.trim();
     final maxText = _maxRentController.text.trim();
     final minRent = double.tryParse(minText);
@@ -343,19 +355,19 @@ class _TenantRoomsTabState extends State<TenantRoomsTab> {
     final maxInvalid = maxText.isNotEmpty && maxRent == null;
     final rangeInvalid =
         minRent != null && maxRent != null && minRent > maxRent;
-    final pagedRooms = paginateList(filteredRooms, _roomPage, _roomPageSize);
+    final pagedRoom = paginateList(filteredRoom, _roomPage, _roomPageSize);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Text(
-          'Find an available room across all houses.',
+          'Temukan kamar tersedia di berbagai rumah kos.',
           style: TextStyle(fontSize: 13, color: AppTheme.textMuted),
         ),
         const SizedBox(height: 12),
         KosMateSearchField(
           controller: _roomSearchController,
-          hintText: 'Search room, house, or address...',
+          hintText: 'Cari kamar, rumah kos, atau alamat...',
           onChanged: (value) => setState(() {
             _roomSearchQuery = value.trim();
             _roomPage = 1;
@@ -371,13 +383,13 @@ class _TenantRoomsTabState extends State<TenantRoomsTab> {
                   decimal: true,
                 ),
                 decoration: InputDecoration(
-                  hintText: 'Min monthly rent',
+                  hintText: 'Sewa bulanan minimum',
                   prefixIcon: const Icon(Icons.south_rounded, size: 20),
                   prefixText: 'Rp ',
                   errorText: minInvalid
-                      ? 'Enter a valid amount'
+                      ? 'Masukkan jumlah yang valid'
                       : rangeInvalid
-                      ? 'Must be below max'
+                      ? 'Harus lebih kecil dari nilai maksimum'
                       : null,
                 ),
                 onChanged: (_) => setState(() => _roomPage = 1),
@@ -391,13 +403,13 @@ class _TenantRoomsTabState extends State<TenantRoomsTab> {
                   decimal: true,
                 ),
                 decoration: InputDecoration(
-                  hintText: 'Max monthly rent',
+                  hintText: 'Sewa bulanan maksimum',
                   prefixIcon: const Icon(Icons.north_rounded, size: 20),
                   prefixText: 'Rp ',
                   errorText: maxInvalid
-                      ? 'Enter a valid amount'
+                      ? 'Masukkan jumlah yang valid'
                       : rangeInvalid
-                      ? 'Must be above min'
+                      ? 'Harus lebih besar dari nilai minimum'
                       : null,
                 ),
                 onChanged: (_) => setState(() => _roomPage = 1),
@@ -410,8 +422,8 @@ class _TenantRoomsTabState extends State<TenantRoomsTab> {
           tilePadding: EdgeInsets.zero,
           title: Text(
             _selectedFacilities.isEmpty
-                ? 'Filter by facilities'
-                : 'Facilities (${_selectedFacilities.length} selected)',
+                ? 'Filter berdasarkan fasilitas'
+                : 'Fasilitas (${_selectedFacilities.length} dipilih)',
             style: const TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w600,
@@ -430,7 +442,7 @@ class _TenantRoomsTabState extends State<TenantRoomsTab> {
         ),
         const SizedBox(height: 8),
         Text(
-          '${filteredRooms.length} available ${filteredRooms.length == 1 ? 'room' : 'rooms'}',
+          '${filteredRoom.length} kamar tersedia',
           style: const TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w600,
@@ -443,18 +455,18 @@ class _TenantRoomsTabState extends State<TenantRoomsTab> {
             padding: EdgeInsets.all(20),
             child: Center(
               child: Text(
-                'Fix the rent range to see matching rooms.',
+                'Perbaiki rentang harga sewa untuk melihat kamar yang sesuai.',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: AppTheme.textMuted),
               ),
             ),
           )
-        else if (filteredRooms.isEmpty)
+        else if (filteredRoom.isEmpty)
           const Padding(
             padding: EdgeInsets.all(24),
             child: Center(
               child: Text(
-                'No available rooms match your search.',
+                'Tidak ada kamar tersedia yang sesuai dengan pencarian Anda.',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: AppTheme.textMuted),
               ),
@@ -464,10 +476,10 @@ class _TenantRoomsTabState extends State<TenantRoomsTab> {
           ListView.separated(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            itemCount: pagedRooms.pageItems.length,
+            itemCount: pagedRoom.pageItems.length,
             separatorBuilder: (_, _) => const SizedBox(height: 10),
             itemBuilder: (context, index) =>
-                _buildSearchedRoomCard(pagedRooms.pageItems[index]),
+                _buildSearchedRoomCard(pagedRoom.pageItems[index]),
           ),
         ],
       ],
@@ -541,7 +553,7 @@ class _TenantRoomsTabState extends State<TenantRoomsTab> {
                             const SizedBox(width: 6),
                             Expanded(
                               child: Text(
-                                '${room.roomNumber} • ${room.roomType}',
+                                '${room.roomNumber} • ${RoomTypes.displayName(room.roomType)}',
                                 style: const TextStyle(
                                   fontSize: 15,
                                   fontWeight: FontWeight.w700,
@@ -564,7 +576,7 @@ class _TenantRoomsTabState extends State<TenantRoomsTab> {
                             const SizedBox(width: 6),
                             Expanded(
                               child: Text(
-                                house?.houseName ?? 'Boarding house',
+                                house?.houseName ?? 'Rumah kos',
                                 style: const TextStyle(
                                   fontSize: 13,
                                   color: AppTheme.textDark,
@@ -608,7 +620,7 @@ class _TenantRoomsTabState extends State<TenantRoomsTab> {
                             const SizedBox(width: 6),
                             Expanded(
                               child: Text(
-                                '${Formatters.formatCurrency(room.price)} / month',
+                                '${Formatters.formatCurrency(room.price)} / bulan',
                                 style: const TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w700,
@@ -649,7 +661,7 @@ class _TenantRoomsTabState extends State<TenantRoomsTab> {
                 child: TextButton.icon(
                   onPressed: () => _openSearchedRoom(room),
                   icon: const Icon(Icons.arrow_forward_rounded, size: 16),
-                  label: const Text('View room'),
+                  label: const Text('Lihat kamar'),
                 ),
               ),
             ],
@@ -682,19 +694,19 @@ class _TenantRoomsTabState extends State<TenantRoomsTab> {
     final houseSortOptions = [
       KosMateSortOption<HouseModel>(
         id: 'name_asc',
-        label: 'Name (A–Z)',
+        label: 'Nama (A–Z)',
         comparator: (a, b) =>
             a.houseName.toLowerCase().compareTo(b.houseName.toLowerCase()),
       ),
       KosMateSortOption<HouseModel>(
         id: 'name_desc',
-        label: 'Name (Z–A)',
+        label: 'Nama (Z–A)',
         comparator: (a, b) =>
             b.houseName.toLowerCase().compareTo(a.houseName.toLowerCase()),
       ),
       KosMateSortOption<HouseModel>(
         id: 'newest',
-        label: 'Newest',
+        label: 'Terbaru',
         comparator: (a, b) => b.houseId.compareTo(a.houseId),
       ),
     ];
@@ -723,7 +735,7 @@ class _TenantRoomsTabState extends State<TenantRoomsTab> {
         final selectedFacilities = _selectedHouseFacilities
             .map((facility) => facility.toLowerCase())
             .toSet();
-        final hasMatchingRoom = _availableRooms.any((room) {
+        final hasMatchingRoom = _availableRoom.any((room) {
           if (room.houseId != h.houseId) return false;
           if (houseMinRent != null && room.price < houseMinRent) return false;
           if (houseMaxRent != null && room.price > houseMaxRent) return false;
@@ -751,8 +763,8 @@ class _TenantRoomsTabState extends State<TenantRoomsTab> {
       _housePage,
       _housePageSize,
     );
-    final filteredRooms = _getFilteredRooms();
-    final pagedRooms = paginateList(filteredRooms, _roomPage, _roomPageSize);
+    final filteredRoom = _getFilteredRoom();
+    final pagedRoom = paginateList(filteredRoom, _roomPage, _roomPageSize);
 
     return RefreshIndicator(
       onRefresh: _loadData,
@@ -788,7 +800,7 @@ class _TenantRoomsTabState extends State<TenantRoomsTab> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 const Text(
-                                  'Booking Request Pending',
+                                  'Permintaan Pemesanan Menunggu',
                                   style: TextStyle(
                                     fontWeight: FontWeight.w700,
                                     fontSize: 14,
@@ -797,8 +809,8 @@ class _TenantRoomsTabState extends State<TenantRoomsTab> {
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
-                                  'Room ${_pendingBooking!.room?.roomNumber ?? ""} • ${_pendingBooking!.room?.house?.houseName ?? "Boarding House"}\n'
-                                  'The owner is reviewing your request.',
+                                  'Kamar ${_pendingBooking!.room?.roomNumber ?? ""} • ${_pendingBooking!.room?.house?.houseName ?? "Rumah Kos"}\n'
+                                  'Pemilik sedang meninjau permintaan Anda.',
                                   style: const TextStyle(
                                     fontSize: 12,
                                     color: AppTheme.textDark,
@@ -811,7 +823,7 @@ class _TenantRoomsTabState extends State<TenantRoomsTab> {
                             onPressed: () =>
                                 _handleCancelPendingRequest(_pendingBooking!),
                             child: const Text(
-                              'Withdraw',
+                              'Tarik Permintaan',
                               style: TextStyle(
                                 color: AppTheme.destructiveColor,
                                 fontSize: 12,
@@ -832,28 +844,29 @@ class _TenantRoomsTabState extends State<TenantRoomsTab> {
                         ButtonSegment(
                           value: true,
                           icon: Icon(Icons.search_rounded),
-                          label: Text('Search rooms'),
+                          label: Text('Cari kamar'),
                         ),
                         ButtonSegment(
                           value: false,
                           icon: Icon(Icons.home_work_outlined),
-                          label: Text('Browse houses'),
+                          label: Text('Jelajahi rumah kos'),
                         ),
                       ],
-                      selected: {_searchRoomsDirectly},
+                      selected: {_searchRoomDirectly},
                       onSelectionChanged: (selection) => setState(() {
-                        _searchRoomsDirectly = selection.first;
+                        _searchRoomDirectly = selection.first;
                       }),
                     ),
                   ),
                   const SizedBox(height: 16),
 
-                  if (_searchRoomsDirectly)
-                    _buildDirectRoomSearchSection(filteredRooms)
+                  if (_searchRoomDirectly)
+                    _buildDirectRoomSearchSection(filteredRoom)
                   else ...[
                     KosMateSearchField(
                       controller: _houseSearchController,
-                      hintText: 'Search boarding houses by name or address...',
+                      hintText:
+                          'Cari rumah kos berdasarkan nama atau alamat...',
                       onChanged: (val) => setState(() {
                         _houseSearchQuery = val.trim();
                         _housePage = 1;
@@ -869,16 +882,14 @@ class _TenantRoomsTabState extends State<TenantRoomsTab> {
                         _housePage = 1;
                       }),
                       totalCount: filteredHouses.length,
-                      itemLabel: filteredHouses.length == 1
-                          ? 'house'
-                          : 'houses',
+                      itemLabel: 'rumah kos',
                     ),
                     ExpansionTile(
                       tilePadding: EdgeInsets.zero,
                       title: Text(
                         hasHouseRoomFilters
-                            ? 'Room filters ($activeHouseFilterCount applied)'
-                            : 'Filter houses by room rent or facilities',
+                            ? 'Filter kamar ($activeHouseFilterCount diterapkan)'
+                            : 'Filter rumah kos berdasarkan harga sewa atau fasilitas kamar',
                         style: const TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
@@ -896,7 +907,7 @@ class _TenantRoomsTabState extends State<TenantRoomsTab> {
                                       decimal: true,
                                     ),
                                 decoration: InputDecoration(
-                                  hintText: 'Min monthly rent',
+                                  hintText: 'Sewa bulanan minimum',
                                   prefixIcon: const Icon(
                                     Icons.south_rounded,
                                     size: 20,
@@ -905,9 +916,9 @@ class _TenantRoomsTabState extends State<TenantRoomsTab> {
                                   errorText:
                                       houseMinText.isNotEmpty &&
                                           houseMinRent == null
-                                      ? 'Enter a valid amount'
+                                      ? 'Masukkan jumlah yang valid'
                                       : houseRentInvalid
-                                      ? 'Must be below max'
+                                      ? 'Harus lebih kecil dari nilai maksimum'
                                       : null,
                                 ),
                                 onChanged: (_) => setState(() {
@@ -924,7 +935,7 @@ class _TenantRoomsTabState extends State<TenantRoomsTab> {
                                       decimal: true,
                                     ),
                                 decoration: InputDecoration(
-                                  hintText: 'Max monthly rent',
+                                  hintText: 'Sewa bulanan maksimum',
                                   prefixIcon: const Icon(
                                     Icons.north_rounded,
                                     size: 20,
@@ -933,9 +944,9 @@ class _TenantRoomsTabState extends State<TenantRoomsTab> {
                                   errorText:
                                       houseMaxText.isNotEmpty &&
                                           houseMaxRent == null
-                                      ? 'Enter a valid amount'
+                                      ? 'Masukkan jumlah yang valid'
                                       : houseRentInvalid
-                                      ? 'Must be above min'
+                                      ? 'Harus lebih besar dari nilai minimum'
                                       : null,
                                 ),
                                 onChanged: (_) => setState(() {
@@ -958,7 +969,7 @@ class _TenantRoomsTabState extends State<TenantRoomsTab> {
                     const SizedBox(height: 14),
 
                     const Text(
-                      'Boarding Houses',
+                      'Rumah Kos',
                       style: TextStyle(
                         fontFamily: 'Roboto',
                         fontSize: 18,
@@ -981,7 +992,7 @@ class _TenantRoomsTabState extends State<TenantRoomsTab> {
                             ),
                             SizedBox(height: 8),
                             Text(
-                              'No boarding houses match your search.',
+                              'Tidak ada rumah kos yang sesuai dengan pencarian Anda.',
                               style: TextStyle(color: AppTheme.textMuted),
                             ),
                           ],
@@ -1009,7 +1020,7 @@ class _TenantRoomsTabState extends State<TenantRoomsTab> {
                                 final booked = await Navigator.push<bool>(
                                   context,
                                   MaterialPageRoute(
-                                    builder: (_) => HouseRoomsPickerScreen(
+                                    builder: (_) => HouseRoomPickerScreen(
                                       house: house,
                                       user: widget.user,
                                     ),
@@ -1091,7 +1102,7 @@ class _TenantRoomsTabState extends State<TenantRoomsTab> {
                                           const Row(
                                             children: [
                                               Text(
-                                                'View Available Rooms',
+                                                'Lihat Kamar Tersedia',
                                                 style: TextStyle(
                                                   fontSize: 12,
                                                   fontWeight: FontWeight.w600,
@@ -1122,17 +1133,17 @@ class _TenantRoomsTabState extends State<TenantRoomsTab> {
               ),
             ),
           ),
-          if (_searchRoomsDirectly &&
+          if (_searchRoomDirectly &&
               !_hasInvalidRent &&
-              filteredRooms.isNotEmpty)
+              filteredRoom.isNotEmpty)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
               child: KosMatePaginationBar(
-                currentPage: pagedRooms.safePage,
-                totalPages: pagedRooms.totalPages,
-                totalItems: filteredRooms.length,
-                startIndex: pagedRooms.startIndex,
-                endIndex: pagedRooms.endIndex,
+                currentPage: pagedRoom.safePage,
+                totalPages: pagedRoom.totalPages,
+                totalItems: filteredRoom.length,
+                startIndex: pagedRoom.startIndex,
+                endIndex: pagedRoom.endIndex,
                 pageSize: _roomPageSize,
                 onPageChanged: (page) => setState(() => _roomPage = page),
                 onPageSizeChanged: (size) => setState(() {
@@ -1141,7 +1152,7 @@ class _TenantRoomsTabState extends State<TenantRoomsTab> {
                 }),
               ),
             )
-          else if (!_searchRoomsDirectly && filteredHouses.isNotEmpty)
+          else if (!_searchRoomDirectly && filteredHouses.isNotEmpty)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
               child: KosMatePaginationBar(

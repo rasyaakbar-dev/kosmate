@@ -40,9 +40,9 @@ class UserService {
       final response = await query.order('created_at', ascending: false);
       return (response as List).mapToModel(UserModel.fromJson);
     } on PostgrestException catch (e) {
-      throw ServiceException('Failed to load users.', code: e.code, cause: e);
+      throw ServiceException('Gagal memuat pengguna.', code: e.code, cause: e);
     } catch (e) {
-      throw ServiceException('Failed to load users.', cause: e);
+      throw ServiceException('Gagal memuat pengguna.', cause: e);
     }
   }
 
@@ -57,9 +57,9 @@ class UserService {
       if (response == null) return null;
       return UserModel.fromJson(response);
     } on PostgrestException catch (e) {
-      throw ServiceException('Failed to load user.', code: e.code, cause: e);
+      throw ServiceException('Gagal memuat pengguna.', code: e.code, cause: e);
     } catch (e) {
-      throw ServiceException('Failed to load user.', cause: e);
+      throw ServiceException('Gagal memuat pengguna.', cause: e);
     }
   }
 
@@ -74,9 +74,9 @@ class UserService {
       if (response == null) return null;
       return UserModel.fromJson(response);
     } on PostgrestException catch (e) {
-      throw ServiceException('Failed to load user.', code: e.code, cause: e);
+      throw ServiceException('Gagal memuat pengguna.', code: e.code, cause: e);
     } catch (e) {
-      throw ServiceException('Failed to load user.', cause: e);
+      throw ServiceException('Gagal memuat pengguna.', cause: e);
     }
   }
 
@@ -98,7 +98,7 @@ class UserService {
     } on AppException {
       rethrow;
     } catch (e) {
-      throw ServiceException('Failed to create user.', cause: e);
+      throw ServiceException('Gagal membuat pengguna.', cause: e);
     }
   }
 
@@ -128,9 +128,13 @@ class UserService {
 
       return UserModel.fromJson(response);
     } on PostgrestException catch (e) {
-      throw ServiceException('Failed to update user.', code: e.code, cause: e);
+      throw ServiceException(
+        'Gagal memperbarui pengguna.',
+        code: e.code,
+        cause: e,
+      );
     } catch (e) {
-      throw ServiceException('Failed to update user.', cause: e);
+      throw ServiceException('Gagal memperbarui pengguna.', cause: e);
     }
   }
 
@@ -149,12 +153,12 @@ class UserService {
       return UserModel.fromJson(response);
     } on PostgrestException catch (e) {
       throw ServiceException(
-        'Failed to update user avatar.',
+        'Gagal memperbarui foto pengguna.',
         code: e.code,
         cause: e,
       );
     } catch (e) {
-      throw ServiceException('Failed to update user avatar.', cause: e);
+      throw ServiceException('Gagal memperbarui foto pengguna.', cause: e);
     }
   }
 
@@ -173,12 +177,12 @@ class UserService {
       return UserModel.fromJson(response);
     } on PostgrestException catch (e) {
       throw ServiceException(
-        'Failed to update user role.',
+        'Gagal memperbarui peran pengguna.',
         code: e.code,
         cause: e,
       );
     } catch (e) {
-      throw ServiceException('Failed to update user role.', cause: e);
+      throw ServiceException('Gagal memperbarui peran pengguna.', cause: e);
     }
   }
 
@@ -189,9 +193,13 @@ class UserService {
           .delete()
           .eq('user_id', userId);
     } on PostgrestException catch (e) {
-      throw ServiceException('Failed to delete user.', code: e.code, cause: e);
+      throw ServiceException(
+        'Gagal menghapus pengguna.',
+        code: e.code,
+        cause: e,
+      );
     } catch (e) {
-      throw ServiceException('Failed to delete user.', cause: e);
+      throw ServiceException('Gagal menghapus pengguna.', cause: e);
     }
   }
 }

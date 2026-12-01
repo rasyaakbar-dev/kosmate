@@ -8,6 +8,8 @@ import '../../core/theme/app_theme.dart';
 import '../../core/widgets/kosmate_components.dart';
 import '../../models/house_model.dart';
 
+import 'package:kosmate/core/errors/user_facing_error.dart';
+
 class HouseFormScreen extends StatefulWidget {
   final HouseModel? house;
   final int ownerId;
@@ -76,7 +78,7 @@ class _HouseFormScreenState extends State<HouseFormScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to pick image: $e'),
+            content: Text('Gagal memilih gambar. ${userFacingError(e)}'),
             backgroundColor: AppTheme.destructiveColor,
           ),
         );
@@ -96,7 +98,7 @@ class _HouseFormScreenState extends State<HouseFormScreen> {
             const Padding(
               padding: EdgeInsets.fromLTRB(20, 16, 20, 8),
               child: Text(
-                'Upload House Photo',
+                'Unggah Foto Rumah Kos',
                 style: TextStyle(
                   fontFamily: 'Roboto',
                   fontSize: 18,
@@ -110,7 +112,7 @@ class _HouseFormScreenState extends State<HouseFormScreen> {
                 Icons.photo_camera_outlined,
                 color: AppTheme.primaryColor,
               ),
-              title: const Text('Take a photo'),
+              title: const Text('Ambil foto'),
               onTap: () {
                 Navigator.pop(ctx);
                 _pickImage(ImageSource.camera);
@@ -121,7 +123,7 @@ class _HouseFormScreenState extends State<HouseFormScreen> {
                 Icons.photo_library_outlined,
                 color: AppTheme.primaryColor,
               ),
-              title: const Text('Choose from gallery'),
+              title: const Text('Pilih dari galeri'),
               onTap: () {
                 Navigator.pop(ctx);
                 _pickImage(ImageSource.gallery);
@@ -136,7 +138,7 @@ class _HouseFormScreenState extends State<HouseFormScreen> {
                   color: AppTheme.destructiveColor,
                 ),
                 title: const Text(
-                  'Remove photo',
+                  'Hapus foto',
                   style: TextStyle(color: AppTheme.destructiveColor),
                 ),
                 onTap: () {
@@ -185,7 +187,7 @@ class _HouseFormScreenState extends State<HouseFormScreen> {
         result = await _houseService.updateHouse(updatedHouse);
         messenger.showSnackBar(
           const SnackBar(
-            content: Text('Boarding house updated successfully!'),
+            content: Text('Rumah kos berhasil diperbarui.'),
             backgroundColor: AppTheme.successColor,
           ),
         );
@@ -203,7 +205,7 @@ class _HouseFormScreenState extends State<HouseFormScreen> {
         result = await _houseService.createHouse(newHouse);
         messenger.showSnackBar(
           const SnackBar(
-            content: Text('Boarding house added successfully!'),
+            content: Text('Rumah kos berhasil ditambahkan.'),
             backgroundColor: AppTheme.successColor,
           ),
         );
@@ -215,7 +217,7 @@ class _HouseFormScreenState extends State<HouseFormScreen> {
     } catch (e) {
       messenger.showSnackBar(
         SnackBar(
-          content: Text('Failed to save house: $e'),
+          content: Text('Gagal menyimpan rumah kos. ${userFacingError(e)}'),
           backgroundColor: AppTheme.destructiveColor,
         ),
       );
@@ -226,9 +228,7 @@ class _HouseFormScreenState extends State<HouseFormScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final title = widget.isEditing
-        ? 'Edit Boarding House'
-        : 'Add Boarding House';
+    final title = widget.isEditing ? 'Ubah Rumah Kos' : 'Tambah Rumah Kos';
 
     return Scaffold(
       backgroundColor: AppTheme.scaffoldBackground,
@@ -260,7 +260,7 @@ class _HouseFormScreenState extends State<HouseFormScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildLabel('House Photo (Optional)'),
+              _buildLabel('Foto Rumah Kos (Opsional)'),
               const SizedBox(height: 8),
               GestureDetector(
                 onTap: _showImageSourceModal,
@@ -308,48 +308,48 @@ class _HouseFormScreenState extends State<HouseFormScreen> {
               ),
               const SizedBox(height: 20),
 
-              _buildLabel('House Name *'),
+              _buildLabel('Nama Rumah Kos *'),
               const SizedBox(height: 6),
               TextFormField(
                 controller: _nameController,
                 validator: (val) {
                   if (val == null || val.trim().isEmpty) {
-                    return 'Please enter a house name';
+                    return 'Silakan masukkan nama rumah kos';
                   }
                   return null;
                 },
                 decoration: _inputDecoration(
-                  hintText: 'e.g. Kos Melati Indah',
+                  hintText: 'Contoh: Kos Melati Indah',
                   prefixIcon: Icons.home_work_outlined,
                 ),
               ),
               const SizedBox(height: 18),
 
-              _buildLabel('House Address *'),
+              _buildLabel('Alamat Rumah Kos *'),
               const SizedBox(height: 6),
               TextFormField(
                 controller: _addressController,
                 maxLines: 2,
                 validator: (val) {
                   if (val == null || val.trim().isEmpty) {
-                    return 'Please enter the street address';
+                    return 'Silakan masukkan alamat jalan';
                   }
                   return null;
                 },
                 decoration: _inputDecoration(
-                  hintText: 'e.g. Jl. Telekomunikasi No. 1, Bandung',
+                  hintText: 'Contoh: Jl. Telekomunikasi No. 1, Bandung',
                   prefixIcon: Icons.location_on_outlined,
                 ),
               ),
               const SizedBox(height: 18),
 
-              _buildLabel('Description (Optional)'),
+              _buildLabel('Deskripsi (Opsional)'),
               const SizedBox(height: 6),
               TextFormField(
                 controller: _descriptionController,
                 maxLines: 3,
                 decoration: _inputDecoration(
-                  hintText: 'e.g. Close to campus, 24/7 security, quiet residential area...',
+                  hintText: 'Contoh: Dekat kampus, keamanan 24 jam, lingkungan tenang',
                   prefixIcon: Icons.notes_outlined,
                 ),
               ),
@@ -367,7 +367,9 @@ class _HouseFormScreenState extends State<HouseFormScreen> {
                   const SizedBox(width: 14),
                   Expanded(
                     child: KosMateButton.primary(
-                      label: widget.isEditing ? 'Save Changes' : 'Create House',
+                      label: widget.isEditing
+                          ? 'Simpan Perubahan'
+                          : 'Buat Rumah Kos',
                       icon: Icons.save_outlined,
                       onPressed: _handleSave,
                       isLoading: _isLoading,
@@ -399,7 +401,7 @@ class _HouseFormScreenState extends State<HouseFormScreen> {
             Icon(Icons.camera_alt, color: Colors.white, size: 14),
             SizedBox(width: 4),
             Text(
-              'Change',
+              'Ganti',
               style: TextStyle(
                 color: Colors.white,
                 fontSize: 12,
@@ -419,7 +421,7 @@ class _HouseFormScreenState extends State<HouseFormScreen> {
         Icon(Icons.add_a_photo_outlined, size: 40, color: AppTheme.accentColor),
         SizedBox(height: 8),
         Text(
-          'Tap to upload house photo',
+          'Ketuk untuk mengunggah foto rumah kos',
           style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w600,
@@ -428,7 +430,7 @@ class _HouseFormScreenState extends State<HouseFormScreen> {
         ),
         SizedBox(height: 4),
         Text(
-          'JPEG or PNG up to 5MB',
+          'JPEG atau PNG, maksimal 5 MB',
           style: TextStyle(fontSize: 12, color: AppTheme.textMuted),
         ),
       ],

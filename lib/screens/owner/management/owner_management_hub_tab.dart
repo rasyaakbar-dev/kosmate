@@ -14,6 +14,8 @@ import 'widgets/owner_complaints_sheet.dart';
 import 'widgets/owner_payments_sheet.dart';
 import 'widgets/tenant_inspector_sheet.dart';
 
+import 'package:kosmate/core/errors/user_facing_error.dart';
+
 class OwnerManagementHubTab extends StatefulWidget {
   final UserModel user;
 
@@ -61,21 +63,21 @@ class _OwnerManagementHubTabState extends State<OwnerManagementHubTab> {
 
       final houses = await _houseService.getHousesByOwner(ownerId);
 
-      final allRooms = <RoomModel>[];
+      final allRoom = <RoomModel>[];
       for (final h in houses) {
-        final rooms = await _roomService.getRooms(houseId: h.houseId);
-        allRooms.addAll(rooms);
+        final rooms = await _roomService.getRoom(houseId: h.houseId);
+        allRoom.addAll(rooms);
       }
 
       final List<BookingModel> activeBookings = [];
       final List<BookingModel> pendingBookings = [];
-      if (allRooms.isNotEmpty) {
+      if (allRoom.isNotEmpty) {
         try {
-          final roomIds = allRooms.map((r) => r.roomId).toList();
+          final roomIds = allRoom.map((r) => r.roomId).toList();
           final bookings = await _bookingService.getBookingsByRoomIds(roomIds);
 
           for (final b in bookings) {
-            final matchedRoom = allRooms.where((r) => r.roomId == b.roomId);
+            final matchedRoom = allRoom.where((r) => r.roomId == b.roomId);
             BookingModel fullBooking = b;
             if (matchedRoom.isNotEmpty) {
               final r = matchedRoom.first;
@@ -132,7 +134,7 @@ class _OwnerManagementHubTabState extends State<OwnerManagementHubTab> {
 
       messenger.showSnackBar(
         const SnackBar(
-          content: Text('Booking approved.'),
+          content: Text('Pemesanan disetujui.'),
           backgroundColor: AppTheme.successColor,
         ),
       );
@@ -140,7 +142,7 @@ class _OwnerManagementHubTabState extends State<OwnerManagementHubTab> {
     } catch (e) {
       messenger.showSnackBar(
         SnackBar(
-          content: Text('Failed to approve booking: $e'),
+          content: Text('Gagal menyetujui pemesanan. ${userFacingError(e)}'),
           backgroundColor: AppTheme.destructiveColor,
         ),
       );
@@ -151,14 +153,14 @@ class _OwnerManagementHubTabState extends State<OwnerManagementHubTab> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Reject Booking Request'),
+        title: const Text('Tolak Permintaan Pemesanan'),
         content: Text(
-          'Are you sure you want to reject booking request for Room ${booking.room?.roomNumber ?? booking.roomId} by ${booking.user?.name ?? "tenant"}?',
+          'Apakah Anda yakin ingin menolak permintaan pemesanan kamar ${booking.room?.roomNumber ?? booking.roomId} dari ${booking.user?.name ?? "penyewa"}?',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
+            child: const Text('Batal'),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -166,7 +168,7 @@ class _OwnerManagementHubTabState extends State<OwnerManagementHubTab> {
               foregroundColor: Colors.white,
             ),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Reject'),
+            child: const Text('Tolak'),
           ),
         ],
       ),
@@ -181,7 +183,7 @@ class _OwnerManagementHubTabState extends State<OwnerManagementHubTab> {
         );
         messenger.showSnackBar(
           const SnackBar(
-            content: Text('Booking request rejected.'),
+            content: Text('Permintaan pemesanan ditolak.'),
             backgroundColor: AppTheme.warningColor,
           ),
         );
@@ -189,7 +191,7 @@ class _OwnerManagementHubTabState extends State<OwnerManagementHubTab> {
       } catch (e) {
         messenger.showSnackBar(
           SnackBar(
-            content: Text('Failed to reject booking: $e'),
+            content: Text('Gagal menolak pemesanan. ${userFacingError(e)}'),
             backgroundColor: AppTheme.destructiveColor,
           ),
         );
@@ -201,7 +203,7 @@ class _OwnerManagementHubTabState extends State<OwnerManagementHubTab> {
     if (_occupiedBookings.isEmpty && preselectedBooking == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('No active tenants available to issue an invoice to.'),
+          content: Text('Tidak ada penyewa aktif untuk dibuatkan tagihan.'),
           backgroundColor: AppTheme.warningColor,
         ),
       );
@@ -321,11 +323,11 @@ class _OwnerManagementHubTabState extends State<OwnerManagementHubTab> {
               children: [
                 Expanded(
                   child: _buildOverviewCard(
-                    title: 'See every\ncomplaint',
-                    countText: '${_allComplaints.length} Total',
+                    title: 'Lihat semua\nkeluhan',
+                    countText: '${_allComplaints.length} total',
                     badgeText: activeComplaintsCount > 0
-                        ? '$activeComplaintsCount Open'
-                        : 'All Resolved',
+                        ? '$activeComplaintsCount terbuka'
+                        : 'Semua Selesai',
                     badgeColor: activeComplaintsCount > 0
                         ? AppTheme.warningLight
                         : AppTheme.successLight,
@@ -339,11 +341,11 @@ class _OwnerManagementHubTabState extends State<OwnerManagementHubTab> {
                 const SizedBox(width: 12),
                 Expanded(
                   child: _buildOverviewCard(
-                    title: 'See every\npayment',
-                    countText: '${_allPayments.length} Invoices',
+                    title: 'Lihat semua\npembayaran',
+                    countText: '${_allPayments.length} tagihan',
                     badgeText: unpaidPaymentsCount > 0
-                        ? '$unpaidPaymentsCount Unpaid'
-                        : 'Up to Date',
+                        ? '$unpaidPaymentsCount belum lunas'
+                        : 'Terbaru',
                     badgeColor: unpaidPaymentsCount > 0
                         ? AppTheme.destructiveLight
                         : AppTheme.successLight,
@@ -367,7 +369,7 @@ class _OwnerManagementHubTabState extends State<OwnerManagementHubTab> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 const Text(
-                  'Occupied Tenants',
+                  'Penyewa Aktif',
                   style: TextStyle(
                     fontFamily: 'Roboto',
                     fontSize: 18,
@@ -385,7 +387,7 @@ class _OwnerManagementHubTabState extends State<OwnerManagementHubTab> {
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
-                    '${_occupiedBookings.length} Active',
+                    '${_occupiedBookings.length} aktif',
                     style: const TextStyle(
                       fontFamily: 'Roboto',
                       fontSize: 12,
@@ -401,7 +403,7 @@ class _OwnerManagementHubTabState extends State<OwnerManagementHubTab> {
             TextField(
               controller: _searchController,
               decoration: InputDecoration(
-                hintText: 'Search tenant name, room, or house...',
+                hintText: 'Cari nama penyewa, kamar, atau rumah kos...',
                 prefixIcon: const Icon(
                   Icons.search,
                   color: AppTheme.textMuted,
@@ -455,7 +457,7 @@ class _OwnerManagementHubTabState extends State<OwnerManagementHubTab> {
                 padding: EdgeInsets.symmetric(vertical: 40),
                 child: Center(
                   child: Text(
-                    'No occupied tenants match your search.',
+                    'Tidak ada penyewa yang cocok dengan pencarian Anda.',
                     style: TextStyle(color: AppTheme.textMuted, fontSize: 14),
                   ),
                 ),
@@ -499,7 +501,7 @@ class _OwnerManagementHubTabState extends State<OwnerManagementHubTab> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             const Text(
-              'Pending Booking Requests',
+              'Permintaan Pemesanan Menunggu',
               style: TextStyle(
                 fontFamily: 'Roboto',
                 fontSize: 18,
@@ -585,7 +587,7 @@ class _OwnerManagementHubTabState extends State<OwnerManagementHubTab> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      tenant?.name ?? 'Tenant Request',
+                      tenant?.name ?? 'Permintaan Penyewa',
                       style: const TextStyle(
                         fontFamily: 'Roboto',
                         fontSize: 15,
@@ -595,7 +597,7 @@ class _OwnerManagementHubTabState extends State<OwnerManagementHubTab> {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '${room?.house?.houseName ?? "Boarding House"} • ${room?.roomNumber ?? "Room ${b.roomId}"}',
+                      '${room?.house?.houseName ?? "Rumah Kos"} • ${room?.roomNumber ?? "Kamar ${b.roomId}"}',
                       style: const TextStyle(
                         fontSize: 12,
                         color: AppTheme.textMuted,
@@ -606,7 +608,7 @@ class _OwnerManagementHubTabState extends State<OwnerManagementHubTab> {
               ),
               if (room?.price != null)
                 Text(
-                  '${Formatters.formatCurrency(room!.price)}/mo',
+                  '${Formatters.formatCurrency(room!.price)}/bulan',
                   style: const TextStyle(
                     fontFamily: 'Roboto',
                     fontSize: 13,
@@ -632,7 +634,7 @@ class _OwnerManagementHubTabState extends State<OwnerManagementHubTab> {
                 ),
                 const SizedBox(width: 6),
                 Text(
-                  'Desired Move-in: ${Formatters.formatDate(b.requestDate)}',
+                  'Mulai sewa yang diinginkan: ${Formatters.formatDate(b.requestDate)}',
                   style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
@@ -672,13 +674,13 @@ class _OwnerManagementHubTabState extends State<OwnerManagementHubTab> {
                     borderRadius: BorderRadius.circular(8),
                   ),
                 ),
-                child: const Text('Reject'),
+                child: const Text('Tolak'),
               ),
               const SizedBox(width: 10),
               ElevatedButton.icon(
                 onPressed: () => _approveBooking(b),
                 icon: const Icon(Icons.check, size: 16),
-                label: const Text('Approve & Invoice'),
+                label: const Text('Setujui & Terbitkan Tagihan'),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppTheme.accentColor,
                   foregroundColor: Colors.white,
@@ -800,12 +802,12 @@ class _OwnerManagementHubTabState extends State<OwnerManagementHubTab> {
     required bool hasUnpaidPayment,
   }) {
     final tenant = booking.user;
-    final tenantName = tenant?.name ?? 'Tenant';
+    final tenantName = tenant?.name ?? 'Penyewa';
     final avatarUrl = tenant?.avatarUrl?.trim();
     final room = booking.room;
-    final roomNumber = room?.roomNumber ?? 'Room ${booking.roomId}';
-    final houseName = room?.house?.houseName ?? 'House';
-    final phone = tenant?.phone ?? 'No phone provided';
+    final roomNumber = room?.roomNumber ?? 'Kamar ${booking.roomId}';
+    final houseName = room?.house?.houseName ?? 'Rumah Kos';
+    final phone = tenant?.phone ?? 'Nomor telepon belum tersedia';
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
@@ -950,7 +952,7 @@ class _OwnerManagementHubTabState extends State<OwnerManagementHubTab> {
                                       borderRadius: BorderRadius.circular(4),
                                     ),
                                     child: Text(
-                                      '$openComplaintsCount complaint${openComplaintsCount > 1 ? "s" : ""}',
+                                      '$openComplaintsCount keluhan',
                                       style: const TextStyle(
                                         fontSize: 10,
                                         fontWeight: FontWeight.bold,
@@ -969,7 +971,7 @@ class _OwnerManagementHubTabState extends State<OwnerManagementHubTab> {
                                       borderRadius: BorderRadius.circular(4),
                                     ),
                                     child: const Text(
-                                      'Payment Due',
+                                      'Pembayaran Jatuh Tempo',
                                       style: TextStyle(
                                         fontSize: 10,
                                         fontWeight: FontWeight.bold,
@@ -1019,7 +1021,7 @@ class _OwnerManagementHubTabState extends State<OwnerManagementHubTab> {
             ),
             const SizedBox(height: 16),
             const Text(
-              'No Occupied Tenants Yet',
+              'Belum Ada Penyewa Aktif',
               style: TextStyle(
                 fontFamily: 'Roboto',
                 fontSize: 18,
@@ -1029,7 +1031,7 @@ class _OwnerManagementHubTabState extends State<OwnerManagementHubTab> {
             ),
             const SizedBox(height: 6),
             const Text(
-              'When tenants book and occupy your boarding rooms, their details, complaints, and invoices will appear here.',
+              'Saat penyewa memesan dan menempati kamar, informasi, keluhan, dan tagihannya akan ditampilkan di sini.',
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 13, color: AppTheme.textMuted),
             ),
@@ -1097,7 +1099,7 @@ class _IssueInvoiceDialogState extends State<_IssueInvoiceDialog> {
       Navigator.of(context).pop();
       messenger.showSnackBar(
         const SnackBar(
-          content: Text('Invoice issued successfully!'),
+          content: Text('Tagihan berhasil diterbitkan.'),
           backgroundColor: AppTheme.successColor,
         ),
       );
@@ -1106,7 +1108,7 @@ class _IssueInvoiceDialogState extends State<_IssueInvoiceDialog> {
       setState(() => _isSubmitting = false);
       messenger.showSnackBar(
         SnackBar(
-          content: Text('Error: $error'),
+          content: Text('Terjadi kesalahan: ${userFacingError(error)}'),
           backgroundColor: AppTheme.destructiveColor,
         ),
       );
@@ -1130,7 +1132,7 @@ class _IssueInvoiceDialogState extends State<_IssueInvoiceDialog> {
     return AlertDialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       title: const Text(
-        'Issue Invoice to Tenant',
+        'Terbitkan Tagihan untuk Penyewa',
         style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
       ),
       content: Form(
@@ -1141,7 +1143,7 @@ class _IssueInvoiceDialogState extends State<_IssueInvoiceDialog> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Text(
-                'Select Tenant / Room',
+                'Pilih Penyewa / Kamar',
                 style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 6),
@@ -1160,9 +1162,9 @@ class _IssueInvoiceDialogState extends State<_IssueInvoiceDialog> {
                   ),
                 ),
                 items: widget.bookings.map((booking) {
-                  final name = booking.user?.name ?? 'Tenant';
+                  final name = booking.user?.name ?? 'Penyewa';
                   final room =
-                      booking.room?.roomNumber ?? 'Room ${booking.roomId}';
+                      booking.room?.roomNumber ?? 'Kamar ${booking.roomId}';
                   return DropdownMenuItem(
                     value: booking,
                     child: Text(
@@ -1184,7 +1186,7 @@ class _IssueInvoiceDialogState extends State<_IssueInvoiceDialog> {
               ),
               const SizedBox(height: 14),
               const Text(
-                'Invoice Amount (Rp) *',
+                'Jumlah Tagihan (Rp) *',
                 style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 6),
@@ -1206,18 +1208,18 @@ class _IssueInvoiceDialogState extends State<_IssueInvoiceDialog> {
                 ),
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {
-                    return 'Please enter an amount';
+                    return 'Silakan masukkan jumlah';
                   }
                   final amount = double.tryParse(value.trim());
                   if (amount == null || amount <= 0) {
-                    return 'Enter a valid amount';
+                    return 'Masukkan jumlah yang valid';
                   }
                   return null;
                 },
               ),
               const SizedBox(height: 14),
               const Text(
-                'Payment Due Date *',
+                'Tanggal Jatuh Tempo *',
                 style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 6),
@@ -1269,7 +1271,7 @@ class _IssueInvoiceDialogState extends State<_IssueInvoiceDialog> {
                     color: Colors.white,
                   ),
                 )
-              : const Text('Issue Invoice'),
+              : const Text('Terbitkan Tagihan'),
         ),
       ],
     );

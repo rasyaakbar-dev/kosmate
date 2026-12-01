@@ -16,13 +16,13 @@ class AdminRoomFormScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: KosMateAppBar(
-        title: isEditing ? 'Edit Room' : 'Add Room',
+        title: isEditing ? 'Ubah Kamar' : 'Tambah Kamar',
         showBackButton: true,
       ),
       body: RoomFormBody(
         room: room,
         initialHouseId: initialHouseId,
-        roomTypeLabel: 'Room Type',
+        roomTypeLabel: 'Tipe Kamar',
         roomTypeOptions: const ['Standard', 'Deluxe', 'VIP', 'Studio'],
         onSaved: (_) => Navigator.pop(context, true),
       ),

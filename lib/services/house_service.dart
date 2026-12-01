@@ -22,9 +22,9 @@ class HouseService {
 
       return (response as List).mapToModel(HouseModel.fromJson);
     } on PostgrestException catch (e) {
-      throw ServiceException('Failed to load houses.', code: e.code, cause: e);
+      throw ServiceException('Gagal memuat rumah kos.', code: e.code, cause: e);
     } catch (e) {
-      throw ServiceException('Failed to load houses.', cause: e);
+      throw ServiceException('Gagal memuat rumah kos.', cause: e);
     }
   }
 
@@ -39,12 +39,12 @@ class HouseService {
       return (response as List).mapToModel(HouseModel.fromJson);
     } on PostgrestException catch (e) {
       throw ServiceException(
-        'Failed to load your houses.',
+        'Gagal memuat rumah kos Anda.',
         code: e.code,
         cause: e,
       );
     } catch (e) {
-      throw ServiceException('Failed to load your houses.', cause: e);
+      throw ServiceException('Gagal memuat rumah kos Anda.', cause: e);
     }
   }
 
@@ -60,12 +60,12 @@ class HouseService {
       return HouseModel.fromJson(response);
     } on PostgrestException catch (e) {
       throw ServiceException(
-        'Failed to load house details.',
+        'Gagal memuat detail rumah kos.',
         code: e.code,
         cause: e,
       );
     } catch (e) {
-      throw ServiceException('Failed to load house details.', cause: e);
+      throw ServiceException('Gagal memuat detail rumah kos.', cause: e);
     }
   }
 
@@ -79,9 +79,13 @@ class HouseService {
 
       return HouseModel.fromJson(response);
     } on PostgrestException catch (e) {
-      throw ServiceException('Failed to create house.', code: e.code, cause: e);
+      throw ServiceException(
+        'Gagal membuat rumah kos.',
+        code: e.code,
+        cause: e,
+      );
     } catch (e) {
-      throw ServiceException('Failed to create house.', cause: e);
+      throw ServiceException('Gagal membuat rumah kos.', cause: e);
     }
   }
 
@@ -96,9 +100,13 @@ class HouseService {
 
       return HouseModel.fromJson(response);
     } on PostgrestException catch (e) {
-      throw ServiceException('Failed to update house.', code: e.code, cause: e);
+      throw ServiceException(
+        'Gagal memperbarui rumah kos.',
+        code: e.code,
+        cause: e,
+      );
     } catch (e) {
-      throw ServiceException('Failed to update house.', cause: e);
+      throw ServiceException('Gagal memperbarui rumah kos.', cause: e);
     }
   }
 
@@ -109,9 +117,13 @@ class HouseService {
           .delete()
           .eq('house_id', houseId);
     } on PostgrestException catch (e) {
-      throw ServiceException('Failed to delete house.', code: e.code, cause: e);
+      throw ServiceException(
+        'Gagal menghapus rumah kos.',
+        code: e.code,
+        cause: e,
+      );
     } catch (e) {
-      throw ServiceException('Failed to delete house.', cause: e);
+      throw ServiceException('Gagal menghapus rumah kos.', cause: e);
     }
   }
 }

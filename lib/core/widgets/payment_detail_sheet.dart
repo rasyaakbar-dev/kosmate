@@ -103,7 +103,7 @@ class PaymentDetailSheet extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             const Text(
-              'Payment Detail',
+              'Detail Pembayaran',
               style: TextStyle(
                 fontFamily: 'Roboto',
                 fontSize: 20,
@@ -141,7 +141,7 @@ class PaymentDetailSheet extends StatelessWidget {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          '$periodLabel • Invoice #${payment.paymentId}',
+                          '$periodLabel • Tagihan #${payment.paymentId}',
                           style: const TextStyle(
                             fontSize: 12,
                             color: AppTheme.textMuted,
@@ -171,7 +171,7 @@ class PaymentDetailSheet extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    'Payment information',
+                    'Informasi pembayaran',
                     style: TextStyle(
                       fontFamily: 'Roboto',
                       fontSize: 15,
@@ -183,40 +183,43 @@ class PaymentDetailSheet extends StatelessWidget {
                   _buildRow('Status', payment.status.displayName),
                   const SizedBox(height: 8),
                   _buildRow(
-                    'Amount',
+                    'Jumlah',
                     Formatters.formatCurrency(payment.amount),
                   ),
                   const SizedBox(height: 8),
-                  _buildRow('Due date', Formatters.formatDate(payment.dueDate)),
+                  _buildRow(
+                    'Tanggal jatuh tempo',
+                    Formatters.formatDate(payment.dueDate),
+                  ),
                   if (payment.paidDate != null) ...[
                     const SizedBox(height: 8),
                     _buildRow(
-                      'Paid date',
+                      'Tanggal pembayaran',
                       Formatters.formatDate(payment.paidDate),
                     ),
                   ],
                   if (payment.user != null) ...[
                     const SizedBox(height: 8),
-                    _buildRow('Tenant', payment.user!.name),
+                    _buildRow('Penyewa', payment.user!.name),
                   ],
                   const SizedBox(height: 8),
                   _buildRow(
-                    'Room',
+                    'Kamar',
                     roomNumber != null
                         ? (houseName != null
-                              ? 'Room $roomNumber • $houseName'
-                              : 'Room $roomNumber')
-                        : 'Room #${payment.roomId}',
+                              ? 'Kamar $roomNumber • $houseName'
+                              : 'Kamar $roomNumber')
+                        : 'Kamar #${payment.roomId}',
                   ),
                   if (payment.paymentType != null &&
                       payment.paymentType!.trim().isNotEmpty) ...[
                     const SizedBox(height: 8),
-                    _buildRow('Method', payment.paymentType!),
+                    _buildRow('Metode', payment.paymentType!),
                   ],
                   if (payment.orderId != null &&
                       payment.orderId!.trim().isNotEmpty) ...[
                     const SizedBox(height: 8),
-                    _buildRow('Order ID', payment.orderId!),
+                    _buildRow('ID Pesanan', payment.orderId!),
                   ],
                 ],
               ),
@@ -236,7 +239,7 @@ class PaymentDetailSheet extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Text(
-                      'Payment receipt',
+                      'Bukti pembayaran',
                       style: TextStyle(
                         fontFamily: 'Roboto',
                         fontSize: 15,
@@ -267,7 +270,7 @@ class PaymentDetailSheet extends StatelessWidget {
                           onPayNow!();
                         },
                         icon: const Icon(Icons.payment_rounded, size: 18),
-                        label: const Text('Pay Now'),
+                        label: const Text('Bayar Sekarang'),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppTheme.accentColor,
                           foregroundColor: Colors.white,
@@ -287,7 +290,7 @@ class PaymentDetailSheet extends StatelessWidget {
                           onMarkPaid!();
                         },
                         icon: const Icon(Icons.check_circle_outline, size: 18),
-                        label: const Text('Mark as Paid'),
+                        label: const Text('Tandai Lunas'),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppTheme.successColor,
                           foregroundColor: Colors.white,
@@ -311,7 +314,7 @@ class PaymentDetailSheet extends StatelessWidget {
                           onEdit!();
                         },
                         icon: const Icon(Icons.edit_outlined, size: 18),
-                        label: const Text('Edit Invoice'),
+                        label: const Text('Ubah Tagihan'),
                         style: OutlinedButton.styleFrom(
                           foregroundColor: AppTheme.primaryColor,
                           side: const BorderSide(color: AppTheme.primaryColor),

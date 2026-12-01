@@ -43,13 +43,9 @@ class ComplaintService {
 
       return ComplaintModel.fromJson(response);
     } on PostgrestException catch (e) {
-      throw ServiceException(
-        'Failed to submit complaint.',
-        code: e.code,
-        cause: e,
-      );
+      throw ServiceException('Gagal mengirim keluhan.', code: e.code, cause: e);
     } catch (e) {
-      throw ServiceException('Failed to submit complaint.', cause: e);
+      throw ServiceException('Gagal mengirim keluhan.', cause: e);
     }
   }
 
@@ -64,12 +60,12 @@ class ComplaintService {
       return (response as List).mapToModel(ComplaintModel.fromJson);
     } on PostgrestException catch (e) {
       throw ServiceException(
-        'Failed to load user complaints.',
+        'Gagal memuat keluhan pengguna.',
         code: e.code,
         cause: e,
       );
     } catch (e) {
-      throw ServiceException('Failed to load user complaints.', cause: e);
+      throw ServiceException('Gagal memuat keluhan pengguna.', cause: e);
     }
   }
 
@@ -84,12 +80,12 @@ class ComplaintService {
       return (response as List).mapToModel(ComplaintModel.fromJson);
     } on PostgrestException catch (e) {
       throw ServiceException(
-        'Failed to load room complaints.',
+        'Gagal memuat keluhan kamar.',
         code: e.code,
         cause: e,
       );
     } catch (e) {
-      throw ServiceException('Failed to load room complaints.', cause: e);
+      throw ServiceException('Gagal memuat keluhan kamar.', cause: e);
     }
   }
 
@@ -107,12 +103,12 @@ class ComplaintService {
       return ComplaintModel.fromJson(response);
     } on PostgrestException catch (e) {
       throw ServiceException(
-        'Failed to load latest room complaint.',
+        'Gagal memuat keluhan terbaru kamar.',
         code: e.code,
         cause: e,
       );
     } catch (e) {
-      throw ServiceException('Failed to load latest room complaint.', cause: e);
+      throw ServiceException('Gagal memuat keluhan terbaru kamar.', cause: e);
     }
   }
 
@@ -129,12 +125,12 @@ class ComplaintService {
       return (response as List).mapToModel(ComplaintModel.fromJson);
     } on PostgrestException catch (e) {
       throw ServiceException(
-        'Failed to load owner complaints.',
+        'Gagal memuat keluhan pemilik.',
         code: e.code,
         cause: e,
       );
     } catch (e) {
-      throw ServiceException('Failed to load owner complaints.', cause: e);
+      throw ServiceException('Gagal memuat keluhan pemilik.', cause: e);
     }
   }
 
@@ -147,13 +143,9 @@ class ComplaintService {
 
       return (response as List).mapToModel(ComplaintModel.fromJson);
     } on PostgrestException catch (e) {
-      throw ServiceException(
-        'Failed to load complaints.',
-        code: e.code,
-        cause: e,
-      );
+      throw ServiceException('Gagal memuat keluhan.', code: e.code, cause: e);
     } catch (e) {
-      throw ServiceException('Failed to load complaints.', cause: e);
+      throw ServiceException('Gagal memuat keluhan.', cause: e);
     }
   }
 
@@ -167,7 +159,7 @@ class ComplaintService {
       complaintId: complaintId,
       status: status,
       responseText: (trimmed != null && trimmed.isNotEmpty) ? trimmed : null,
-      errorMessage: 'Failed to update complaint status.',
+      errorMessage: 'Gagal memperbarui status keluhan.',
     );
   }
 
@@ -180,7 +172,7 @@ class ComplaintService {
       complaintId: complaintId,
       status: status,
       responseText: responseText.trim(),
-      errorMessage: 'Failed to respond to complaint.',
+      errorMessage: 'Gagal menanggapi keluhan.',
     );
   }
 
@@ -214,7 +206,7 @@ class ComplaintService {
   Future<void> deleteComplaint(ComplaintModel complaint) async {
     if (!complaint.canBeDeletedByTenant) {
       throw const ValidationException(
-        'Only pending or rejected complaints can be deleted.',
+        'Hanya keluhan berstatus menunggu atau ditolak yang dapat dihapus.',
       );
     }
 
@@ -229,7 +221,7 @@ class ComplaintService {
 
       if (deleted.isEmpty) {
         throw const ValidationException(
-          'This complaint can no longer be deleted because its status changed.',
+          'Keluhan ini tidak dapat dihapus karena statusnya telah berubah.',
         );
       }
 
@@ -241,7 +233,7 @@ class ComplaintService {
               .remove([attachmentPath]);
         } catch (e) {
           throw ServiceException(
-            'Complaint was deleted, but its attachment could not be removed.',
+            'Keluhan berhasil dihapus, tetapi lampirannya tidak dapat dihapus.',
             code: 'attachment_cleanup_failed',
             cause: e,
           );
@@ -251,12 +243,12 @@ class ComplaintService {
       rethrow;
     } on PostgrestException catch (e) {
       throw ServiceException(
-        'Failed to delete complaint.',
+        'Gagal menghapus keluhan.',
         code: e.code,
         cause: e,
       );
     } catch (e) {
-      throw ServiceException('Failed to delete complaint.', cause: e);
+      throw ServiceException('Gagal menghapus keluhan.', cause: e);
     }
   }
 

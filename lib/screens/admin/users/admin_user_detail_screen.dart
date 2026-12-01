@@ -18,6 +18,8 @@ import '../payments/admin_payment_form_screen.dart';
 import 'admin_user_form_screen.dart';
 import 'widgets/user_detail_tiles.dart';
 
+import 'package:kosmate/core/errors/user_facing_error.dart';
+
 class AdminUserDetailScreen extends StatefulWidget {
   final UserModel user;
   final UserModel? currentUser;
@@ -45,7 +47,7 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen> {
   List<PaymentModel> _payments = [];
   List<ComplaintModel> _complaints = [];
   List<HouseModel> _houses = [];
-  Map<int, List<RoomModel>> _houseRooms = {};
+  Map<int, List<RoomModel>> _houseRoom = {};
   final Set<int> _cancellingBookingIds = {};
 
   bool _isLoading = true;
@@ -54,7 +56,7 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen> {
       widget.currentUser ??
       UserModel(
         userId: 0,
-        name: 'Admin',
+        name: 'Administrator',
         email: '',
         phone: '',
         role: UserRole.admin,
@@ -78,14 +80,12 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen> {
       List<PaymentModel> payments = [];
       List<ComplaintModel> complaints = [];
       List<HouseModel> houses = [];
-      final Map<int, List<RoomModel>> houseRooms = {};
+      final Map<int, List<RoomModel>> houseRoom = {};
 
       if (_user.role == UserRole.owner) {
         houses = await _houseService.getHousesByOwner(_user.userId);
         for (final h in houses) {
-          houseRooms[h.houseId] = await _roomService.getRooms(
-            houseId: h.houseId,
-          );
+          houseRoom[h.houseId] = await _roomService.getRoom(houseId: h.houseId);
         }
       } else if (_user.role == UserRole.tenant) {
         bookings = await _bookingService.getBookingsByUser(_user.userId);
@@ -99,7 +99,7 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen> {
           _payments = payments;
           _complaints = complaints;
           _houses = houses;
-          _houseRooms = houseRooms;
+          _houseRoom = houseRoom;
           _isLoading = false;
         });
       }
@@ -127,25 +127,25 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen> {
     }
 
     final roomName = booking.room?.roomNumber ?? '${booking.roomId}';
-    final houseName = booking.room?.house?.houseName ?? 'the boarding house';
+    final houseName = booking.room?.house?.houseName ?? 'Rumah Kos';
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Force-cancel booking?'),
+        title: const Text('Batalkan Pemesanan Secara Paksa?'),
         content: Text(
-          "Cancel ${booking.user?.name ?? 'this tenant'}'s booking for Room $roomName at $houseName? "
-          'This bypasses tenant cancellation restrictions and cannot be undone.'
-          '${booking.status == BookingStatus.approved ? '\n\nThe room will be made available again.' : ''}',
+          "Batalkan pemesanan ${booking.user?.name ?? 'penyewa ini'} untuk kamar $roomName di $houseName? "
+          'Tindakan ini melewati batasan pembatalan penyewa dan tidak dapat dibatalkan.'
+          '${booking.status == BookingStatus.approved ? '\n\nKamar akan kembali tersedia.' : ''}',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Keep booking'),
+            child: const Text('Pertahankan Pemesanan'),
           ),
           ElevatedButton.icon(
             onPressed: () => Navigator.pop(dialogContext, true),
             icon: const Icon(Icons.cancel_outlined, size: 18),
-            label: const Text('Force cancel'),
+            label: const Text('Batalkan Paksa'),
             style: ElevatedButton.styleFrom(
               backgroundColor: AppTheme.destructiveColor,
               foregroundColor: Colors.white,
@@ -164,7 +164,7 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen> {
       if (!mounted) return;
       messenger.showSnackBar(
         const SnackBar(
-          content: Text('Booking force-cancelled.'),
+          content: Text('Pemesanan berhasil dibatalkan secara paksa.'),
           backgroundColor: AppTheme.successColor,
         ),
       );
@@ -173,7 +173,9 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen> {
       if (!mounted) return;
       messenger.showSnackBar(
         SnackBar(
-          content: Text('Failed to force-cancel booking: $error'),
+          content: Text(
+            'Gagal membatalkan pemesanan secara paksa. ${userFacingError(error)}',
+          ),
           backgroundColor: AppTheme.destructiveColor,
         ),
       );
@@ -343,7 +345,7 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen> {
                             child: OutlinedButton.icon(
                               onPressed: _openEditUser,
                               icon: const Icon(Icons.edit_outlined, size: 16),
-                              label: const Text('Edit User & Photo'),
+                              label: const Text('Ubah Pengguna & Foto'),
                               style: OutlinedButton.styleFrom(
                                 foregroundColor: AppTheme.primaryColor,
                                 side: const BorderSide(
@@ -365,49 +367,49 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen> {
 
                     if (_user.role == UserRole.owner) ...[
                       UserDetailSectionHeader(
-                        title: 'Owned Boarding Houses',
+                        title: 'Rumah Kos yang Dikelola',
                         count: '${_houses.length}',
                         icon: Icons.apartment_outlined,
                       ),
                       const SizedBox(height: 10),
                       if (_houses.isEmpty)
                         const UserDetailEmptyTile(
-                          text: 'No boarding houses listed for this owner.',
+                          text: 'Pemilik ini belum memiliki rumah kos.',
                         )
                       else
                         ..._houses.map(
                           (h) => UserDetailHouseTile(
                             house: h,
-                            rooms: _houseRooms[h.houseId] ?? [],
+                            rooms: _houseRoom[h.houseId] ?? [],
                             onTap: () => _openHouseDetail(h),
                           ),
                         ),
                       const SizedBox(height: 22),
                       Builder(
                         builder: (context) {
-                          final allRooms =
+                          final allRoom =
                               <({HouseModel house, RoomModel room})>[];
                           for (final h in _houses) {
-                            final rooms = _houseRooms[h.houseId] ?? [];
+                            final rooms = _houseRoom[h.houseId] ?? [];
                             for (final r in rooms) {
-                              allRooms.add((house: h, room: r));
+                              allRoom.add((house: h, room: r));
                             }
                           }
                           return Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               UserDetailSectionHeader(
-                                title: 'Owned Rooms',
-                                count: '${allRooms.length}',
+                                title: 'Kamar yang Dikelola',
+                                count: '${allRoom.length}',
                                 icon: Icons.meeting_room_outlined,
                               ),
                               const SizedBox(height: 10),
-                              if (allRooms.isEmpty)
+                              if (allRoom.isEmpty)
                                 const UserDetailEmptyTile(
-                                  text: 'No rooms added to these houses yet.',
+                                  text: 'Belum ada kamar yang ditambahkan ke rumah kos ini.',
                                 )
                               else
-                                ...allRooms.map(
+                                ...allRoom.map(
                                   (entry) => UserDetailOwnerRoomTile(
                                     room: entry.room,
                                     house: entry.house,
@@ -422,14 +424,14 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen> {
                       ),
                     ] else if (_user.role == UserRole.tenant) ...[
                       UserDetailSectionHeader(
-                        title: 'Active Room & Booking Requests',
+                        title: 'Kamar Aktif & Permintaan Pemesanan',
                         count: '${visibleBookings.length}',
                         icon: Icons.meeting_room_outlined,
                       ),
                       const SizedBox(height: 10),
                       if (visibleBookings.isEmpty)
                         const UserDetailEmptyTile(
-                          text: 'No active room assignment or pending booking requests.',
+                          text: 'Tidak ada kamar yang ditempati atau permintaan pemesanan yang menunggu.',
                         )
                       else
                         ...visibleBookings.map(
@@ -456,7 +458,7 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen> {
                         children: [
                           Expanded(
                             child: UserDetailSectionHeader(
-                              title: 'Payments & Invoices',
+                              title: 'Pembayaran & Tagihan',
                               count: '${_payments.length}',
                               icon: Icons.receipt_long_outlined,
                             ),
@@ -464,7 +466,7 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen> {
                           TextButton.icon(
                             onPressed: () => _openPaymentForm(),
                             icon: const Icon(Icons.add, size: 16),
-                            label: const Text('New Invoice'),
+                            label: const Text('Tagihan Baru'),
                             style: TextButton.styleFrom(
                               foregroundColor: AppTheme.accentColor,
                             ),
@@ -474,7 +476,7 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen> {
                       const SizedBox(height: 10),
                       if (_payments.isEmpty)
                         const UserDetailEmptyTile(
-                          text: 'No payments or invoices on record.',
+                          text: 'Belum ada data pembayaran atau tagihan.',
                         )
                       else
                         ..._payments.map(
@@ -490,14 +492,14 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen> {
                       const SizedBox(height: 22),
 
                       UserDetailSectionHeader(
-                        title: 'Complaints',
+                        title: 'Keluhan',
                         count: '${_complaints.length}',
                         icon: Icons.feedback_outlined,
                       ),
                       const SizedBox(height: 10),
                       if (_complaints.isEmpty)
                         const UserDetailEmptyTile(
-                          text: 'No complaints submitted.',
+                          text: 'Belum ada keluhan yang diajukan.',
                         )
                       else
                         ..._complaints.map(
@@ -529,7 +531,7 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen> {
                             SizedBox(width: 12),
                             Expanded(
                               child: Text(
-                                'System Administrator account with full platform management privileges.',
+                                'Akun administrator sistem dengan akses penuh untuk mengelola platform.',
                                 style: TextStyle(
                                   fontSize: 13,
                                   color: AppTheme.textMuted,

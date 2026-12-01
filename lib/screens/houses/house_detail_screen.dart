@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/constants/room_types.dart';
 import '../../core/di/service_locator.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
@@ -12,6 +13,8 @@ import '../../models/user_model.dart';
 import '../admin/houses/admin_house_form_screen.dart';
 import '../admin/rooms/admin_room_form_screen.dart';
 import 'house_form_screen.dart';
+
+import 'package:kosmate/core/errors/user_facing_error.dart';
 
 class HouseDetailScreen extends StatefulWidget {
   final HouseModel house;
@@ -49,7 +52,7 @@ class _HouseDetailScreenState extends State<HouseDetailScreen> {
   Future<void> _loadHouseData() async {
     setState(() => _isLoading = true);
     try {
-      final rooms = await _roomService.getRooms(houseId: _house.houseId);
+      final rooms = await _roomService.getRoom(houseId: _house.houseId);
       final refreshed = await _houseService.getHouseById(_house.houseId);
       if (mounted) {
         setState(() {
@@ -119,22 +122,22 @@ class _HouseDetailScreenState extends State<HouseDetailScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Delete Boarding House'),
+        title: const Text('Hapus Rumah Kos'),
         content: Text(
-          'Are you sure you want to delete "${_house.houseName}"?\n\n'
-          'All associated rooms and records will also be permanently removed.',
+          'Apakah Anda yakin ingin menghapus "${_house.houseName}"?\n\n'
+          'Seluruh kamar dan catatan terkait juga akan dihapus secara permanen.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
+            child: const Text('Batal'),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
               backgroundColor: AppTheme.destructiveColor,
             ),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Delete', style: TextStyle(color: Colors.white)),
+            child: const Text('Hapus', style: TextStyle(color: Colors.white)),
           ),
         ],
       ),
@@ -146,7 +149,7 @@ class _HouseDetailScreenState extends State<HouseDetailScreen> {
         await _houseService.deleteHouse(_house.houseId);
         messenger.showSnackBar(
           const SnackBar(
-            content: Text('Boarding house deleted successfully.'),
+            content: Text('Rumah kos berhasil dihapus.'),
             backgroundColor: AppTheme.successColor,
           ),
         );
@@ -154,7 +157,7 @@ class _HouseDetailScreenState extends State<HouseDetailScreen> {
       } catch (e) {
         messenger.showSnackBar(
           SnackBar(
-            content: Text('Failed to delete house: $e'),
+            content: Text('Gagal menghapus rumah kos. ${userFacingError(e)}'),
             backgroundColor: AppTheme.destructiveColor,
           ),
         );
@@ -174,7 +177,7 @@ class _HouseDetailScreenState extends State<HouseDetailScreen> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          title: Text('Add Room to ${_house.houseName}'),
+          title: Text('Tambah Kamar di ${_house.houseName}'),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -182,16 +185,16 @@ class _HouseDetailScreenState extends State<HouseDetailScreen> {
                 TextField(
                   controller: numberCtrl,
                   decoration: const InputDecoration(
-                    labelText: 'Room Number *',
-                    hintText: 'e.g. A-01, 102',
+                    labelText: 'Nomor Kamar *',
+                    hintText: 'Contoh: A-01, 102',
                   ),
                 ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: typeCtrl,
                   decoration: const InputDecoration(
-                    labelText: 'Room Type *',
-                    hintText: 'e.g. Deluxe, Standard, Single',
+                    labelText: 'Tipe Kamar *',
+                    hintText: 'Contoh: Deluxe, Standar, Single',
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -199,14 +202,14 @@ class _HouseDetailScreenState extends State<HouseDetailScreen> {
                   controller: priceCtrl,
                   keyboardType: TextInputType.number,
                   decoration: const InputDecoration(
-                    labelText: 'Monthly Price (IDR) *',
-                    hintText: 'e.g. 1500000',
+                    labelText: 'Harga Bulanan (Rp) *',
+                    hintText: 'Contoh: 1500000',
                   ),
                 ),
                 const SizedBox(height: 12),
                 const Align(
                   alignment: Alignment.centerLeft,
-                  child: Text('Facilities (optional)'),
+                  child: Text('Fasilitas (opsional)'),
                 ),
                 const SizedBox(height: 8),
                 RoomFacilitiesSelector(
@@ -219,9 +222,7 @@ class _HouseDetailScreenState extends State<HouseDetailScreen> {
                 DropdownButtonFormField<RoomStatus>(
                   isExpanded: true,
                   initialValue: selectedStatus,
-                  decoration: const InputDecoration(
-                    labelText: 'Initial Status',
-                  ),
+                  decoration: const InputDecoration(labelText: 'Status Awal'),
                   items: RoomStatus.values
                       .map(
                         (s) => DropdownMenuItem(
@@ -282,19 +283,23 @@ class _HouseDetailScreenState extends State<HouseDetailScreen> {
                         _loadHouseData();
                         messenger.showSnackBar(
                           const SnackBar(
-                            content: Text('Room created successfully!'),
+                            content: Text('Kamar berhasil dibuat.'),
                             backgroundColor: AppTheme.successColor,
                           ),
                         );
                       } catch (e) {
                         setDialogState(() => isSaving = false);
                         messenger.showSnackBar(
-                          SnackBar(content: Text('Error: $e')),
+                          SnackBar(
+                            content: Text(
+                              'Terjadi kesalahan: ${userFacingError(e)}',
+                            ),
+                          ),
                         );
                       }
                     },
               child: const Text(
-                'Save Room',
+                'Simpan Kamar',
                 style: TextStyle(color: Colors.white),
               ),
             ),
@@ -310,10 +315,10 @@ class _HouseDetailScreenState extends State<HouseDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final availableRooms = _rooms
+    final availableRoom = _rooms
         .where((r) => r.status == RoomStatus.available)
         .length;
-    final occupiedRooms = _rooms
+    final occupiedRoom = _rooms
         .where((r) => r.status == RoomStatus.occupied)
         .length;
 
@@ -342,7 +347,7 @@ class _HouseDetailScreenState extends State<HouseDetailScreen> {
                 Icons.edit_outlined,
                 color: AppTheme.accentColor,
               ),
-              tooltip: 'Edit House',
+              tooltip: 'Ubah Rumah Kos',
               onPressed: _handleEditHouse,
             ),
             IconButton(
@@ -350,7 +355,7 @@ class _HouseDetailScreenState extends State<HouseDetailScreen> {
                 Icons.delete_outline,
                 color: AppTheme.destructiveColor,
               ),
-              tooltip: 'Delete House',
+              tooltip: 'Hapus Rumah Kos',
               onPressed: _handleDeleteHouse,
             ),
           ],
@@ -459,7 +464,7 @@ class _HouseDetailScreenState extends State<HouseDetailScreen> {
                                 ),
                                 const SizedBox(width: 8),
                                 Text(
-                                  'Managed by: ${_house.owner!.name}',
+                                  'Dikelola oleh: ${_house.owner!.name}',
                                   style: const TextStyle(
                                     fontFamily: 'Roboto',
                                     fontSize: 13,
@@ -477,22 +482,22 @@ class _HouseDetailScreenState extends State<HouseDetailScreen> {
                     Row(
                       children: [
                         _buildStatTile(
-                          label: 'Total Rooms',
+                          label: 'Total Kamar',
                           count: _rooms.length.toString(),
                           color: AppTheme.primaryLight,
                           textColor: AppTheme.primaryColor,
                         ),
                         const SizedBox(width: 10),
                         _buildStatTile(
-                          label: 'Occupied',
-                          count: occupiedRooms.toString(),
+                          label: 'Terisi',
+                          count: occupiedRoom.toString(),
                           color: AppTheme.destructiveLight,
                           textColor: AppTheme.destructiveColor,
                         ),
                         const SizedBox(width: 10),
                         _buildStatTile(
-                          label: 'Available',
-                          count: availableRooms.toString(),
+                          label: 'Tersedia',
+                          count: availableRoom.toString(),
                           color: AppTheme.successLight,
                           textColor: AppTheme.successColor,
                         ),
@@ -504,7 +509,7 @@ class _HouseDetailScreenState extends State<HouseDetailScreen> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         const Text(
-                          'Rooms in this House',
+                          'Kamar di Rumah Kos Ini',
                           style: TextStyle(
                             fontFamily: 'Roboto',
                             fontSize: 18,
@@ -527,7 +532,7 @@ class _HouseDetailScreenState extends State<HouseDetailScreen> {
                               elevation: 0,
                             ),
                             icon: const Icon(Icons.add, size: 18),
-                            label: const Text('Add Room'),
+                            label: const Text('Tambah Kamar'),
                             onPressed: _handleAddRoom,
                           ),
                       ],
@@ -547,7 +552,7 @@ class _HouseDetailScreenState extends State<HouseDetailScreen> {
                             ),
                             const SizedBox(height: 10),
                             const Text(
-                              'No rooms registered yet',
+                              'Belum ada kamar yang terdaftar',
                               style: TextStyle(
                                 fontFamily: 'Roboto',
                                 fontSize: 16,
@@ -558,8 +563,8 @@ class _HouseDetailScreenState extends State<HouseDetailScreen> {
                             const SizedBox(height: 4),
                             Text(
                               _canManage
-                                  ? 'Click "Add Room" above to list rooms in this house.'
-                                  : 'Rooms will appear here once listed by the owner.',
+                                  ? 'Pilih "Tambah Kamar" di atas untuk menambahkan kamar ke rumah kos ini.'
+                                  : 'Kamar akan ditampilkan di sini setelah dicantumkan oleh pemilik.',
                               style: const TextStyle(
                                 fontSize: 13,
                                 color: AppTheme.textSubtle,
@@ -577,7 +582,7 @@ class _HouseDetailScreenState extends State<HouseDetailScreen> {
                         separatorBuilder: (_, _) => const SizedBox(height: 10),
                         itemBuilder: (context, index) {
                           final room = _rooms[index];
-                          final isAvailable =
+                          final isTersedia =
                               room.status == RoomStatus.available;
 
                           return Material(
@@ -600,14 +605,14 @@ class _HouseDetailScreenState extends State<HouseDetailScreen> {
                                       width: 44,
                                       height: 44,
                                       decoration: BoxDecoration(
-                                        color: isAvailable
+                                        color: isTersedia
                                             ? AppTheme.successLight
                                             : AppTheme.destructiveLight,
                                         borderRadius: BorderRadius.circular(8),
                                       ),
                                       child: Icon(
                                         Icons.bed_outlined,
-                                        color: isAvailable
+                                        color: isTersedia
                                             ? AppTheme.successColor
                                             : AppTheme.destructiveColor,
                                       ),
@@ -619,7 +624,7 @@ class _HouseDetailScreenState extends State<HouseDetailScreen> {
                                             CrossAxisAlignment.start,
                                         children: [
                                           Text(
-                                            'Room ${room.roomNumber} (${room.roomType})',
+                                            'Kamar ${room.roomNumber} (${RoomTypes.displayName(room.roomType)})',
                                             style: const TextStyle(
                                               fontFamily: 'Roboto',
                                               fontSize: 15,
@@ -629,7 +634,7 @@ class _HouseDetailScreenState extends State<HouseDetailScreen> {
                                           ),
                                           const SizedBox(height: 3),
                                           Text(
-                                            '${Formatters.formatCurrency(room.price)} / month',
+                                            '${Formatters.formatCurrency(room.price)} / bulan',
                                             style: const TextStyle(
                                               fontSize: 13,
                                               fontWeight: FontWeight.w500,
@@ -660,7 +665,7 @@ class _HouseDetailScreenState extends State<HouseDetailScreen> {
                                         vertical: 4,
                                       ),
                                       decoration: BoxDecoration(
-                                        color: isAvailable
+                                        color: isTersedia
                                             ? AppTheme.successLight
                                             : AppTheme.destructiveLight,
                                         borderRadius: BorderRadius.circular(6),
@@ -671,7 +676,7 @@ class _HouseDetailScreenState extends State<HouseDetailScreen> {
                                           fontFamily: 'Roboto',
                                           fontSize: 12,
                                           fontWeight: FontWeight.bold,
-                                          color: isAvailable
+                                          color: isTersedia
                                               ? AppTheme.successColor
                                               : AppTheme.destructiveColor,
                                         ),
@@ -715,7 +720,7 @@ class _HouseDetailScreenState extends State<HouseDetailScreen> {
             ),
             SizedBox(height: 8),
             Text(
-              'Boarding House',
+              'Rumah Kos',
               style: TextStyle(
                 fontFamily: 'Roboto',
                 color: AppTheme.textSubtle,

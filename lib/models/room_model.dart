@@ -19,13 +19,13 @@ enum RoomStatus {
   String get displayName {
     switch (this) {
       case RoomStatus.available:
-        return 'Available';
+        return 'Tersedia';
       case RoomStatus.occupied:
-        return 'Occupied';
+        return 'Terisi';
       case RoomStatus.maintenance:
-        return 'Maintenance';
+        return 'Dalam Perbaikan';
       case RoomStatus.unavailable:
-        return 'Unavailable';
+        return 'Tidak Tersedia';
     }
   }
 

@@ -76,14 +76,14 @@ class _TenantHomeTabState extends State<TenantHomeTab> {
       showDialog(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Text('No Active Room Booking'),
+          title: const Text('Tidak Ada Pemesanan Kamar Aktif'),
           content: const Text(
-            'You do not have an approved room booking yet. Complaints can only be submitted once your room booking request has been approved by the owner.',
+            'Anda belum memiliki pemesanan kamar yang disetujui. Keluhan dapat diajukan setelah pemilik menyetujui permintaan pemesanan Anda.',
           ),
           actions: [
             ElevatedButton(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('OK'),
+              child: const Text('Oke'),
             ),
           ],
         ),
@@ -116,28 +116,26 @@ class _TenantHomeTabState extends State<TenantHomeTab> {
 
     if (hasActiveRoom) {
       roomNumber = _activeBooking!.room!.roomNumber;
-      final houseName =
-          _activeBooking!.room!.house?.houseName ?? 'Boarding House';
-      subtitleLabel = 'Room $roomNumber • $houseName';
+      final houseName = _activeBooking!.room!.house?.houseName ?? 'Rumah Kos';
+      subtitleLabel = 'Kamar $roomNumber • $houseName';
       paymentStatus = _latestPayment != null
           ? _latestPayment!.status.displayName
-          : 'No Bills';
+          : 'Tidak Ada Tagihan';
     } else if (hasPendingBooking) {
-      roomNumber = 'Pending';
-      final houseName =
-          _pendingBooking!.room!.house?.houseName ?? 'Boarding House';
+      roomNumber = 'Menunggu';
+      final houseName = _pendingBooking!.room!.house?.houseName ?? 'Rumah Kos';
       subtitleLabel =
-          'Room ${_pendingBooking!.room!.roomNumber} • $houseName (Pending)';
-      paymentStatus = 'Awaiting';
+          'Kamar ${_pendingBooking!.room!.roomNumber} • $houseName (Menunggu)';
+      paymentStatus = 'Menunggu';
     } else {
-      roomNumber = 'No Room';
-      subtitleLabel = 'No room assigned • Explore boarding houses';
-      paymentStatus = 'No Bills';
+      roomNumber = 'Tidak Ada Kamar';
+      subtitleLabel = 'Belum ada kamar • Jelajahi rumah kos';
+      paymentStatus = 'Tidak Ada Tagihan';
     }
 
     final greetingName = widget.user.name.trim().isNotEmpty
         ? widget.user.name.trim()
-        : 'User';
+        : 'Pengguna';
 
     return RefreshIndicator(
       onRefresh: _loadDashboardData,
@@ -148,7 +146,7 @@ class _TenantHomeTabState extends State<TenantHomeTab> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Hello, $greetingName!',
+              'Halo, $greetingName!',
               style: const TextStyle(
                 fontFamily: 'Roboto',
                 fontSize: 26,
@@ -189,7 +187,7 @@ class _TenantHomeTabState extends State<TenantHomeTab> {
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Text(
-                                  'Room',
+                                  'Kamar',
                                   style: TextStyle(
                                     fontFamily: 'Roboto',
                                     fontSize: 14,
@@ -239,7 +237,7 @@ class _TenantHomeTabState extends State<TenantHomeTab> {
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Text(
-                                  'Payment',
+                                  'Pembayaran',
                                   style: TextStyle(
                                     fontFamily: 'Roboto',
                                     fontSize: 14,
@@ -274,7 +272,7 @@ class _TenantHomeTabState extends State<TenantHomeTab> {
             const SizedBox(height: 24),
 
             const Text(
-              'Quick actions',
+              'Aksi Cepat',
               style: TextStyle(
                 fontFamily: 'Roboto',
                 fontSize: 18,
@@ -293,20 +291,20 @@ class _TenantHomeTabState extends State<TenantHomeTab> {
                             ? Icons.pending_actions_outlined
                             : Icons.search_rounded),
                   label: hasActiveRoom
-                      ? 'Room info'
-                      : (hasPendingBooking ? 'My request' : 'Find Room'),
+                      ? 'Info kamar'
+                      : (hasPendingBooking ? 'Permintaan Saya' : 'Cari Kamar'),
                   onTap: () => widget.onNavigateToTab(1),
                 ),
                 const SizedBox(width: 12),
                 _buildActionTile(
                   icon: Icons.mail_outline_rounded,
-                  label: 'Payment',
+                  label: 'Pembayaran',
                   onTap: () => widget.onNavigateToTab(2),
                 ),
                 const SizedBox(width: 12),
                 _buildActionTile(
                   icon: Icons.feedback_outlined,
-                  label: 'Complaint',
+                  label: 'Keluhan',
                   onTap: _showNewComplaintSheet,
                 ),
               ],
@@ -314,7 +312,7 @@ class _TenantHomeTabState extends State<TenantHomeTab> {
             const SizedBox(height: 26),
 
             const Text(
-              'Recent information',
+              'Informasi Terbaru',
               style: TextStyle(
                 fontFamily: 'Roboto',
                 fontSize: 18,
@@ -357,7 +355,7 @@ class _TenantHomeTabState extends State<TenantHomeTab> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               const Text(
-                                'Latest Invoice',
+                                'Tagihan Terbaru',
                                 style: TextStyle(
                                   fontFamily: 'Roboto',
                                   fontSize: 15,
@@ -367,7 +365,7 @@ class _TenantHomeTabState extends State<TenantHomeTab> {
                               ),
                               const SizedBox(height: 3),
                               Text(
-                                '${Formatters.formatCurrency(_latestPayment!.amount)} • Due: ${Formatters.formatDate(_latestPayment!.dueDate)}',
+                                '${Formatters.formatCurrency(_latestPayment!.amount)} • Jatuh tempo: ${Formatters.formatDate(_latestPayment!.dueDate)}',
                                 style: const TextStyle(
                                   fontSize: 13,
                                   color: AppTheme.textMuted,
@@ -434,14 +432,14 @@ class _TenantHomeTabState extends State<TenantHomeTab> {
                             ),
                             const SizedBox(height: 12),
                             Text(
-                              'Category: ${_latestComplaint!.category.displayName}',
+                              'Kategori: ${_latestComplaint!.category.displayName}',
                               style: const TextStyle(
                                 fontSize: 13,
                                 color: AppTheme.textDark,
                               ),
                             ),
                             Text(
-                              'Priority: ${_latestComplaint!.priority.displayName}',
+                              'Prioritas: ${_latestComplaint!.priority.displayName}',
                               style: const TextStyle(
                                 fontSize: 13,
                                 color: AppTheme.textDark,
@@ -464,7 +462,7 @@ class _TenantHomeTabState extends State<TenantHomeTab> {
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                                 child: Text(
-                                  'Owner Response:\n${_latestComplaint!.response!}',
+                                  'Tanggapan Pemilik:\n${_latestComplaint!.response!}',
                                   style: const TextStyle(
                                     fontSize: 13,
                                     color: AppTheme.foregroundColor,
@@ -477,7 +475,7 @@ class _TenantHomeTabState extends State<TenantHomeTab> {
                         actions: [
                           TextButton(
                             onPressed: () => Navigator.pop(ctx),
-                            child: const Text('Close'),
+                            child: const Text('Tutup'),
                           ),
                         ],
                       ),
@@ -590,7 +588,7 @@ class _TenantHomeTabState extends State<TenantHomeTab> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Find your ideal room',
+                              'Temukan kamar yang sesuai untuk Anda',
                               style: TextStyle(
                                 fontWeight: FontWeight.w600,
                                 fontSize: 14,
@@ -599,7 +597,7 @@ class _TenantHomeTabState extends State<TenantHomeTab> {
                             ),
                             SizedBox(height: 2),
                             Text(
-                              'Browse available boarding houses and submit a booking request.',
+                              'Jelajahi rumah kos yang tersedia dan ajukan permintaan pemesanan.',
                               style: TextStyle(
                                 fontSize: 12,
                                 color: AppTheme.textMuted,
@@ -610,7 +608,7 @@ class _TenantHomeTabState extends State<TenantHomeTab> {
                       ),
                       TextButton(
                         onPressed: () => widget.onNavigateToTab(1),
-                        child: const Text('Browse'),
+                        child: const Text('Jelajahi'),
                       ),
                     ],
                   ),
@@ -620,7 +618,7 @@ class _TenantHomeTabState extends State<TenantHomeTab> {
                   padding: EdgeInsets.symmetric(vertical: 20),
                   child: Center(
                     child: Text(
-                      'No recent activities yet.',
+                      'Belum ada aktivitas terbaru.',
                       style: TextStyle(color: AppTheme.textMuted),
                     ),
                   ),

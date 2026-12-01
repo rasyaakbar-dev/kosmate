@@ -10,6 +10,8 @@ import '../../../core/widgets/kosmate_components.dart';
 import '../../../models/house_model.dart';
 import '../../../models/user_model.dart';
 
+import 'package:kosmate/core/errors/user_facing_error.dart';
+
 class AdminHouseFormScreen extends StatefulWidget {
   final HouseModel? house;
 
@@ -80,7 +82,7 @@ class _AdminHouseFormScreenState extends State<AdminHouseFormScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to pick image: $e'),
+            content: Text('Gagal memilih gambar. ${userFacingError(e)}'),
             backgroundColor: AppTheme.destructiveColor,
           ),
         );
@@ -100,7 +102,7 @@ class _AdminHouseFormScreenState extends State<AdminHouseFormScreen> {
             const Padding(
               padding: EdgeInsets.fromLTRB(20, 16, 20, 8),
               child: Text(
-                'Upload House Photo',
+                'Unggah Foto Rumah Kos',
                 style: TextStyle(
                   fontFamily: 'Roboto',
                   fontSize: 18,
@@ -114,7 +116,7 @@ class _AdminHouseFormScreenState extends State<AdminHouseFormScreen> {
                 Icons.photo_camera_outlined,
                 color: AppTheme.accentColor,
               ),
-              title: const Text('Take a photo'),
+              title: const Text('Ambil foto'),
               onTap: () {
                 Navigator.pop(ctx);
                 _pickImage(ImageSource.camera);
@@ -125,7 +127,7 @@ class _AdminHouseFormScreenState extends State<AdminHouseFormScreen> {
                 Icons.photo_library_outlined,
                 color: AppTheme.accentColor,
               ),
-              title: const Text('Choose from gallery'),
+              title: const Text('Pilih dari galeri'),
               onTap: () {
                 Navigator.pop(ctx);
                 _pickImage(ImageSource.gallery);
@@ -140,7 +142,7 @@ class _AdminHouseFormScreenState extends State<AdminHouseFormScreen> {
                   color: AppTheme.destructiveColor,
                 ),
                 title: const Text(
-                  'Remove photo',
+                  'Hapus foto',
                   style: TextStyle(color: AppTheme.destructiveColor),
                 ),
                 onTap: () {
@@ -183,7 +185,7 @@ class _AdminHouseFormScreenState extends State<AdminHouseFormScreen> {
     if (!_formKey.currentState!.validate()) return;
     if (_selectedOwnerId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please select an owner for this house.')),
+        const SnackBar(content: Text('Silakan pilih pemilik rumah kos ini.')),
       );
       return;
     }
@@ -212,7 +214,7 @@ class _AdminHouseFormScreenState extends State<AdminHouseFormScreen> {
         await _houseService.updateHouse(updated);
         messenger.showSnackBar(
           const SnackBar(
-            content: Text('House updated successfully!'),
+            content: Text('Rumah kos berhasil diperbarui.'),
             backgroundColor: AppTheme.successColor,
           ),
         );
@@ -229,7 +231,7 @@ class _AdminHouseFormScreenState extends State<AdminHouseFormScreen> {
         await _houseService.createHouse(newHouse);
         messenger.showSnackBar(
           const SnackBar(
-            content: Text('House created successfully!'),
+            content: Text('Rumah kos berhasil dibuat.'),
             backgroundColor: AppTheme.successColor,
           ),
         );
@@ -238,7 +240,7 @@ class _AdminHouseFormScreenState extends State<AdminHouseFormScreen> {
     } catch (e) {
       messenger.showSnackBar(
         SnackBar(
-          content: Text('Failed to save house: $e'),
+          content: Text('Gagal menyimpan rumah kos. ${userFacingError(e)}'),
           backgroundColor: AppTheme.destructiveColor,
         ),
       );
@@ -252,7 +254,7 @@ class _AdminHouseFormScreenState extends State<AdminHouseFormScreen> {
     return Scaffold(
       backgroundColor: AppTheme.scaffoldBackground,
       appBar: KosMateAppBar(
-        title: widget.isEditing ? 'Edit House' : 'Add House',
+        title: widget.isEditing ? 'Ubah Rumah Kos' : 'Tambah Rumah Kos',
         showBackButton: true,
       ),
       body: _isLoadingOwners
@@ -265,7 +267,7 @@ class _AdminHouseFormScreenState extends State<AdminHouseFormScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Text(
-                      'House information',
+                      'Informasi rumah kos',
                       style: TextStyle(
                         fontFamily: 'Roboto',
                         fontSize: 20,
@@ -275,7 +277,7 @@ class _AdminHouseFormScreenState extends State<AdminHouseFormScreen> {
                     ),
                     const SizedBox(height: 4),
                     const Text(
-                      'Enter the boarding house details and assign an owner.',
+                      'Masukkan informasi rumah kos dan tentukan pemiliknya.',
                       style: TextStyle(
                         fontFamily: 'Roboto',
                         fontSize: 13,
@@ -285,7 +287,7 @@ class _AdminHouseFormScreenState extends State<AdminHouseFormScreen> {
                     const SizedBox(height: 20),
 
                     const Text(
-                      'House name *',
+                      'Nama rumah kos *',
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
@@ -296,12 +298,12 @@ class _AdminHouseFormScreenState extends State<AdminHouseFormScreen> {
                     TextFormField(
                       controller: _nameController,
                       decoration: const InputDecoration(
-                        hintText: 'e.g. Kost Melati',
+                        hintText: 'Contoh: Kos Melati',
                         prefixIcon: Icon(Icons.apartment_outlined),
                       ),
                       validator: (val) {
                         if (val == null || val.trim().isEmpty) {
-                          return 'House name is required';
+                          return 'Nama rumah kos wajib diisi';
                         }
                         return null;
                       },
@@ -309,7 +311,7 @@ class _AdminHouseFormScreenState extends State<AdminHouseFormScreen> {
                     const SizedBox(height: 16),
 
                     const Text(
-                      'Owner *',
+                      'Pemilik *',
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
@@ -339,7 +341,7 @@ class _AdminHouseFormScreenState extends State<AdminHouseFormScreen> {
                     const SizedBox(height: 16),
 
                     const Text(
-                      'Address *',
+                      'Alamat *',
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
@@ -351,12 +353,12 @@ class _AdminHouseFormScreenState extends State<AdminHouseFormScreen> {
                       controller: _addressController,
                       maxLines: 2,
                       decoration: const InputDecoration(
-                        hintText: 'Enter boarding house address',
+                        hintText: 'Masukkan alamat rumah kos',
                         prefixIcon: Icon(Icons.location_on_outlined),
                       ),
                       validator: (val) {
                         if (val == null || val.trim().isEmpty) {
-                          return 'Address is required';
+                          return 'Alamat wajib diisi';
                         }
                         return null;
                       },
@@ -364,7 +366,7 @@ class _AdminHouseFormScreenState extends State<AdminHouseFormScreen> {
                     const SizedBox(height: 16),
 
                     const Text(
-                      'Description',
+                      'Deskripsi',
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
@@ -376,14 +378,14 @@ class _AdminHouseFormScreenState extends State<AdminHouseFormScreen> {
                       controller: _descriptionController,
                       maxLines: 3,
                       decoration: const InputDecoration(
-                        hintText: 'Write a short description',
+                        hintText: 'Tuliskan deskripsi singkat',
                         prefixIcon: Icon(Icons.notes_outlined),
                       ),
                     ),
                     const SizedBox(height: 16),
 
                     const Text(
-                      'House photo (optional)',
+                      'Foto rumah kos (opsional)',
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
@@ -438,7 +440,7 @@ class _AdminHouseFormScreenState extends State<AdminHouseFormScreen> {
                                   ),
                                   SizedBox(height: 8),
                                   Text(
-                                    'Tap to upload house photo',
+                                    'Ketuk untuk mengunggah foto rumah kos',
                                     style: TextStyle(
                                       fontSize: 13,
                                       color: AppTheme.textMuted,
@@ -465,8 +467,8 @@ class _AdminHouseFormScreenState extends State<AdminHouseFormScreen> {
                         Expanded(
                           child: KosMateButton.primary(
                             label: widget.isEditing
-                                ? 'Save Changes'
-                                : 'Save House',
+                                ? 'Simpan Perubahan'
+                                : 'Simpan Rumah Kos',
                             icon: Icons.save_outlined,
                             onPressed: _handleSave,
                             isLoading: _isSaving,

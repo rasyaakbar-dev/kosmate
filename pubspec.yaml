@@ -10,6 +10,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
 
   cupertino_icons: ^2.0.0
   supabase_flutter: ^2.18.3
@@ -26,6 +28,7 @@ dev_dependencies:
 flutter:
 
   uses-material-design: true
+  generate: true
 
 flutter_launcher_icons:
   android: true

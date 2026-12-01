@@ -5,6 +5,8 @@ import '../../core/theme/app_theme.dart';
 import '../../core/widgets/kosmate_app_bar.dart';
 import '../shared/splash_screen.dart';
 
+import 'package:kosmate/core/errors/user_facing_error.dart';
+
 class ResetPasswordScreen extends StatefulWidget {
   const ResetPasswordScreen({super.key});
 
@@ -47,7 +49,9 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
       setState(() => _isSubmitting = false);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Could not update password: $error'),
+          content: Text(
+            'Gagal memperbarui kata sandi. ${userFacingError(error)}',
+          ),
           backgroundColor: AppTheme.destructiveColor,
         ),
       );
@@ -64,7 +68,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: const KosMateAppBar(title: 'Reset Password'),
+      appBar: const KosMateAppBar(title: 'Atur Ulang Kata Sandi'),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -92,13 +96,13 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
           ),
           const SizedBox(height: 16),
           const Text(
-            'Choose a new password',
+            'Buat kata sandi baru',
             textAlign: TextAlign.center,
             style: AppTheme.headingMedium,
           ),
           const SizedBox(height: 8),
           const Text(
-            'Enter and confirm the new password for your account.',
+            'Masukkan dan konfirmasi kata sandi baru untuk akun Anda.',
             textAlign: TextAlign.center,
             style: AppTheme.bodyMuted,
           ),
@@ -108,7 +112,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
             enabled: !_isSubmitting,
             obscureText: _obscurePassword,
             decoration: InputDecoration(
-              labelText: 'New password',
+              labelText: 'Kata sandi baru',
               prefixIcon: const Icon(Icons.lock_outline_rounded),
               suffixIcon: IconButton(
                 onPressed: () =>
@@ -122,10 +126,10 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
             ),
             validator: (value) {
               if (value == null || value.isEmpty) {
-                return 'Enter a new password';
+                return 'Masukkan kata sandi baru';
               }
               if (value.length < 6) {
-                return 'Password must be at least 6 characters';
+                return 'Kata sandi harus terdiri dari minimal 6 karakter';
               }
               return null;
             },
@@ -136,7 +140,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
             enabled: !_isSubmitting,
             obscureText: _obscureConfirmation,
             decoration: InputDecoration(
-              labelText: 'Confirm new password',
+              labelText: 'Konfirmasi kata sandi baru',
               prefixIcon: const Icon(Icons.lock_clock_outlined),
               suffixIcon: IconButton(
                 onPressed: () => setState(
@@ -151,10 +155,10 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
             ),
             validator: (value) {
               if (value == null || value.isEmpty) {
-                return 'Confirm your new password';
+                return 'Konfirmasi kata sandi baru Anda';
               }
               if (value != _passwordController.text) {
-                return 'Passwords do not match';
+                return 'Kata sandi tidak cocok';
               }
               return null;
             },
@@ -172,7 +176,9 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                     ),
                   )
                 : const Icon(Icons.save_outlined),
-            label: Text(_isSubmitting ? 'Updating...' : 'Update password'),
+            label: Text(
+              _isSubmitting ? 'Memperbarui...' : 'Perbarui kata sandi',
+            ),
           ),
         ],
       ),
@@ -190,13 +196,13 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
         ),
         const SizedBox(height: 16),
         const Text(
-          'Password updated',
+          'Kata sandi diperbarui',
           textAlign: TextAlign.center,
           style: AppTheme.headingMedium,
         ),
         const SizedBox(height: 8),
         const Text(
-          'Your password has been changed. Continue to your KosMate account.',
+          'Kata sandi Anda telah diubah. Lanjutkan ke akun KosMate Anda.',
           textAlign: TextAlign.center,
           style: AppTheme.bodyMuted,
         ),
@@ -204,7 +210,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
         ElevatedButton.icon(
           onPressed: _continueToApp,
           icon: const Icon(Icons.arrow_forward_rounded),
-          label: const Text('Continue'),
+          label: const Text('Lanjutkan'),
         ),
       ],
     );

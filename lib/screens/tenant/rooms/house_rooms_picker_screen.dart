@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/constants/room_types.dart';
 import '../../../core/di/service_locator.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
@@ -13,12 +14,14 @@ import '../../../models/house_model.dart';
 import '../../../models/room_model.dart';
 import '../../../models/user_model.dart';
 
-class HouseRoomsPickerScreen extends StatefulWidget {
+import 'package:kosmate/core/errors/user_facing_error.dart';
+
+class HouseRoomPickerScreen extends StatefulWidget {
   final HouseModel house;
   final UserModel user;
   final int? initialRoomId;
 
-  const HouseRoomsPickerScreen({
+  const HouseRoomPickerScreen({
     super.key,
     required this.house,
     required this.user,
@@ -26,10 +29,10 @@ class HouseRoomsPickerScreen extends StatefulWidget {
   });
 
   @override
-  State<HouseRoomsPickerScreen> createState() => _HouseRoomsPickerScreenState();
+  State<HouseRoomPickerScreen> createState() => _HouseRoomPickerScreenState();
 }
 
-class _HouseRoomsPickerScreenState extends State<HouseRoomsPickerScreen> {
+class _HouseRoomPickerScreenState extends State<HouseRoomPickerScreen> {
   final _roomService = sl.room;
   final _bookingService = sl.booking;
 
@@ -46,7 +49,7 @@ class _HouseRoomsPickerScreenState extends State<HouseRoomsPickerScreen> {
   @override
   void initState() {
     super.initState();
-    _loadRooms();
+    _loadRoom();
   }
 
   @override
@@ -55,9 +58,9 @@ class _HouseRoomsPickerScreenState extends State<HouseRoomsPickerScreen> {
     super.dispose();
   }
 
-  void _loadRooms() {
+  void _loadRoom() {
     setState(() {
-      _roomsFuture = _roomService.getRooms(
+      _roomsFuture = _roomService.getRoom(
         houseId: widget.house.houseId,
         status: RoomStatus.available,
       );
@@ -139,7 +142,7 @@ class _HouseRoomsPickerScreenState extends State<HouseRoomsPickerScreen> {
                     ),
                     const SizedBox(height: 18),
                     Text(
-                      'Room ${room.roomNumber}',
+                      'Kamar ${room.roomNumber}',
                       style: const TextStyle(
                         fontFamily: 'Roboto',
                         fontSize: 22,
@@ -149,7 +152,7 @@ class _HouseRoomsPickerScreenState extends State<HouseRoomsPickerScreen> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      room.roomType,
+                      RoomTypes.displayName(room.roomType),
                       style: const TextStyle(
                         fontSize: 14,
                         color: AppTheme.textMuted,
@@ -167,7 +170,7 @@ class _HouseRoomsPickerScreenState extends State<HouseRoomsPickerScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const Text(
-                            'Monthly rent',
+                            'Sewa bulanan',
                             style: TextStyle(
                               fontSize: 13,
                               color: AppTheme.textMuted,
@@ -175,7 +178,7 @@ class _HouseRoomsPickerScreenState extends State<HouseRoomsPickerScreen> {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            '${Formatters.formatCurrency(room.price)} / month',
+                            '${Formatters.formatCurrency(room.price)} / bulan',
                             style: const TextStyle(
                               fontSize: 20,
                               fontWeight: FontWeight.w700,
@@ -187,7 +190,7 @@ class _HouseRoomsPickerScreenState extends State<HouseRoomsPickerScreen> {
                     ),
                     const SizedBox(height: 20),
                     const Text(
-                      'Facilities',
+                      'Fasilitas',
                       style: TextStyle(
                         fontFamily: 'Roboto',
                         fontSize: 16,
@@ -206,7 +209,7 @@ class _HouseRoomsPickerScreenState extends State<HouseRoomsPickerScreen> {
               child: SizedBox(
                 width: double.infinity,
                 child: KosMateButton.primary(
-                  label: 'Book this room',
+                  label: 'Pesan kamar ini',
                   icon: Icons.event_available_outlined,
                   onPressed: () {
                     Navigator.pop(sheetContext);
@@ -257,7 +260,7 @@ class _HouseRoomsPickerScreenState extends State<HouseRoomsPickerScreen> {
                 ),
                 const SizedBox(height: 16),
                 const Text(
-                  'Book Room',
+                  'Pesan Kamar',
                   style: TextStyle(
                     fontFamily: 'Roboto',
                     fontSize: 20,
@@ -267,7 +270,7 @@ class _HouseRoomsPickerScreenState extends State<HouseRoomsPickerScreen> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  '${widget.house.houseName} • Room ${room.roomNumber}',
+                  '${widget.house.houseName} • Kamar ${room.roomNumber}',
                   style: const TextStyle(
                     fontSize: 14,
                     color: AppTheme.textMuted,
@@ -302,7 +305,7 @@ class _HouseRoomsPickerScreenState extends State<HouseRoomsPickerScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Room ${room.roomNumber} (${room.roomType})',
+                              'Kamar ${room.roomNumber} (${RoomTypes.displayName(room.roomType)})',
                               style: const TextStyle(
                                 fontWeight: FontWeight.w700,
                                 fontSize: 15,
@@ -311,7 +314,7 @@ class _HouseRoomsPickerScreenState extends State<HouseRoomsPickerScreen> {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              '${Formatters.formatCurrency(room.price)} / month',
+                              '${Formatters.formatCurrency(room.price)} / bulan',
                               style: const TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
@@ -327,7 +330,7 @@ class _HouseRoomsPickerScreenState extends State<HouseRoomsPickerScreen> {
                 const SizedBox(height: 18),
 
                 const Text(
-                  'Desired Move-in Date *',
+                  'Tanggal Mulai Sewa yang Diinginkan *',
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
@@ -380,7 +383,7 @@ class _HouseRoomsPickerScreenState extends State<HouseRoomsPickerScreen> {
                 const SizedBox(height: 16),
 
                 const Text(
-                  'Notes for Owner (Optional)',
+                  'Catatan untuk Pemilik (Opsional)',
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
@@ -392,7 +395,7 @@ class _HouseRoomsPickerScreenState extends State<HouseRoomsPickerScreen> {
                   controller: notesController,
                   maxLines: 2,
                   decoration: InputDecoration(
-                    hintText: 'e.g. Student at Telkom University, bringing motorcycle...',
+                    hintText: 'Contoh: Mahasiswa Telkom University, membawa sepeda motor...',
                     hintStyle: const TextStyle(
                       fontSize: 13,
                       color: AppTheme.textSubtle,
@@ -441,7 +444,7 @@ class _HouseRoomsPickerScreenState extends State<HouseRoomsPickerScreen> {
                       SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          'Your booking request will be reviewed by the boarding house owner. Once approved, your tenancy will commence.',
+                          'Permintaan pemesanan Anda akan ditinjau oleh pemilik rumah kos. Masa sewa dimulai setelah permintaan disetujui.',
                           style: TextStyle(
                             fontSize: 12,
                             color: AppTheme.textMuted,
@@ -487,7 +490,7 @@ class _HouseRoomsPickerScreenState extends State<HouseRoomsPickerScreen> {
                                   messenger.showSnackBar(
                                     const SnackBar(
                                       content: Text(
-                                        'Booking request submitted! The owner will review your request.',
+                                        'Permintaan pemesanan berhasil dikirim. Pemilik rumah kos akan meninjaunya.',
                                       ),
                                       backgroundColor: AppTheme.successColor,
                                     ),
@@ -495,7 +498,11 @@ class _HouseRoomsPickerScreenState extends State<HouseRoomsPickerScreen> {
                                 } catch (e) {
                                   setModalState(() => _isSubmitting = false);
                                   messenger.showSnackBar(
-                                    SnackBar(content: Text('Error: $e')),
+                                    SnackBar(
+                                      content: Text(
+                                        'Terjadi kesalahan: ${userFacingError(e)}',
+                                      ),
+                                    ),
                                   );
                                 }
                               },
@@ -518,7 +525,7 @@ class _HouseRoomsPickerScreenState extends State<HouseRoomsPickerScreen> {
                                 ),
                               )
                             : const Text(
-                                'Request Booking',
+                                'Ajukan Pemesanan',
                                 style: TextStyle(
                                   fontFamily: 'Roboto',
                                   fontWeight: FontWeight.w700,
@@ -546,7 +553,7 @@ class _HouseRoomsPickerScreenState extends State<HouseRoomsPickerScreen> {
         showLogo: false,
       ),
       body: RefreshIndicator(
-        onRefresh: () async => _loadRooms(),
+        onRefresh: () async => _loadRoom(),
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
@@ -641,7 +648,7 @@ class _HouseRoomsPickerScreenState extends State<HouseRoomsPickerScreen> {
               const SizedBox(height: 20),
 
               const Text(
-                'Available Rooms',
+                'Kamar Tersedia',
                 style: TextStyle(
                   fontFamily: 'Roboto',
                   fontSize: 18,
@@ -682,7 +689,7 @@ class _HouseRoomsPickerScreenState extends State<HouseRoomsPickerScreen> {
                           ),
                           SizedBox(height: 8),
                           Text(
-                            'No available rooms in this boarding house right now.',
+                            'Saat ini tidak ada kamar tersedia di rumah kos ini.',
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               fontSize: 14,
@@ -712,32 +719,35 @@ class _HouseRoomsPickerScreenState extends State<HouseRoomsPickerScreen> {
 
                   final roomTypes = <String>{
                     'All',
-                    ...rooms.map((r) => r.roomType).where((t) => t.isNotEmpty),
+                    ...rooms
+                        .map((r) => RoomTypes.displayName(r.roomType))
+                        .where((t) => t.isNotEmpty),
                   }.toList();
 
                   final sortOptions = [
                     KosMateSortOption<RoomModel>(
                       id: 'price_asc',
-                      label: 'Price: Low to High',
+                      label: 'Harga: Terendah ke Tertinggi',
                       comparator: (a, b) => a.price.compareTo(b.price),
                     ),
                     KosMateSortOption<RoomModel>(
                       id: 'price_desc',
-                      label: 'Price: High to Low',
+                      label: 'Harga: Tertinggi ke Terendah',
                       comparator: (a, b) => b.price.compareTo(a.price),
                     ),
                     KosMateSortOption<RoomModel>(
                       id: 'room_asc',
-                      label: 'Room # (A–Z)',
+                      label: 'Kamar # (A–Z)',
                       comparator: (a, b) => a.roomNumber
                           .toLowerCase()
                           .compareTo(b.roomNumber.toLowerCase()),
                     ),
                   ];
 
-                  final filteredRooms = rooms.where((r) {
+                  final filteredRoom = rooms.where((r) {
                     if (_selectedTypeFilter != 'All' &&
-                        r.roomType != _selectedTypeFilter) {
+                        RoomTypes.displayName(r.roomType) !=
+                            _selectedTypeFilter) {
                       return false;
                     }
                     if (_searchQuery.isNotEmpty) {
@@ -753,16 +763,16 @@ class _HouseRoomsPickerScreenState extends State<HouseRoomsPickerScreen> {
                     (s) => s.id == _sortId,
                     orElse: () => sortOptions.first,
                   );
-                  filteredRooms.sort(selectedSort.comparator);
+                  filteredRoom.sort(selectedSort.comparator);
 
-                  final paged = paginateList(filteredRooms, _page, _pageSize);
+                  final paged = paginateList(filteredRoom, _page, _pageSize);
 
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       KosMateSearchField(
                         controller: _searchController,
-                        hintText: 'Search room number, type, or facilities...',
+                        hintText: 'Cari nomor kamar, tipe, atau fasilitas...',
                         onChanged: (val) => setState(() {
                           _searchQuery = val.trim();
                           _page = 1;
@@ -784,16 +794,16 @@ class _HouseRoomsPickerScreenState extends State<HouseRoomsPickerScreen> {
                           _sortId = val;
                           _page = 1;
                         }),
-                        totalCount: filteredRooms.length,
-                        itemLabel: filteredRooms.length == 1 ? 'room' : 'rooms',
+                        totalCount: filteredRoom.length,
+                        itemLabel: 'kamar',
                       ),
                       const SizedBox(height: 12),
-                      if (filteredRooms.isEmpty)
+                      if (filteredRoom.isEmpty)
                         Container(
                           padding: const EdgeInsets.all(24),
                           alignment: Alignment.center,
                           child: const Text(
-                            'No rooms match your search or filter.',
+                            'Tidak ada kamar yang sesuai dengan pencarian atau filter.',
                             style: TextStyle(color: AppTheme.textMuted),
                           ),
                         )
@@ -843,7 +853,7 @@ class _HouseRoomsPickerScreenState extends State<HouseRoomsPickerScreen> {
                                                 CrossAxisAlignment.start,
                                             children: [
                                               Text(
-                                                'Room ${r.roomNumber}',
+                                                'Kamar ${r.roomNumber}',
                                                 style: const TextStyle(
                                                   fontFamily: 'Roboto',
                                                   fontSize: 16,
@@ -854,7 +864,9 @@ class _HouseRoomsPickerScreenState extends State<HouseRoomsPickerScreen> {
                                               ),
                                               const SizedBox(height: 2),
                                               Text(
-                                                r.roomType,
+                                                RoomTypes.displayName(
+                                                  r.roomType,
+                                                ),
                                                 style: const TextStyle(
                                                   fontSize: 13,
                                                   color: AppTheme.textMuted,
@@ -862,7 +874,7 @@ class _HouseRoomsPickerScreenState extends State<HouseRoomsPickerScreen> {
                                               ),
                                               const SizedBox(height: 2),
                                               Text(
-                                                '${Formatters.formatCurrency(r.price)} / mo',
+                                                '${Formatters.formatCurrency(r.price)} / bulan',
                                                 style: const TextStyle(
                                                   fontSize: 13,
                                                   fontWeight: FontWeight.w600,
@@ -908,7 +920,7 @@ class _HouseRoomsPickerScreenState extends State<HouseRoomsPickerScreen> {
                         KosMatePaginationBar(
                           currentPage: paged.safePage,
                           totalPages: paged.totalPages,
-                          totalItems: filteredRooms.length,
+                          totalItems: filteredRoom.length,
                           startIndex: paged.startIndex,
                           endIndex: paged.endIndex,
                           pageSize: _pageSize,

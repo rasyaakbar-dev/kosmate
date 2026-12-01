@@ -25,7 +25,7 @@ class RoomFormScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: KosMateAppBar(
-        title: isEditing ? 'Edit room' : 'Add room',
+        title: isEditing ? 'Ubah kamar' : 'Tambah kamar',
         showBackButton: true,
         showLogo: false,
       ),
@@ -33,7 +33,7 @@ class RoomFormScreen extends StatelessWidget {
         room: room,
         initialHouseId: houseId,
         ownerId: ownerId,
-        roomTypeLabel: 'Room Type',
+        roomTypeLabel: 'Tipe Kamar',
         roomTypeOptions: const ['Standard', 'Deluxe', 'VIP', 'Studio'],
         onCreateHouse: (ctx) => Navigator.push<HouseModel>(
           ctx,

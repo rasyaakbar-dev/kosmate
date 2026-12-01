@@ -33,7 +33,7 @@ class AuthService {
     } on AuthException catch (e) {
       throw AuthAppException(e.message, code: e.statusCode, cause: e);
     } catch (e) {
-      throw AuthAppException('Sign up failed. Please try again.', cause: e);
+      throw AuthAppException('Gagal mendaftar. Silakan coba lagi.', cause: e);
     }
   }
 
@@ -49,7 +49,7 @@ class AuthService {
     } on AuthException catch (e) {
       throw AuthAppException(e.message, code: e.statusCode, cause: e);
     } catch (e) {
-      throw AuthAppException('Sign in failed. Please try again.', cause: e);
+      throw AuthAppException('Gagal masuk. Silakan coba lagi.', cause: e);
     }
   }
 
@@ -59,7 +59,7 @@ class AuthService {
     } on AuthException catch (e) {
       throw AuthAppException(e.message, code: e.statusCode, cause: e);
     } catch (e) {
-      throw AuthAppException('Sign out failed.', cause: e);
+      throw AuthAppException('Gagal keluar.', cause: e);
     }
   }
 
@@ -80,12 +80,12 @@ class AuthService {
       throw AuthAppException(e.message, code: e.statusCode, cause: e);
     } on PostgrestException catch (e) {
       throw ServiceException(
-        'Failed to load user profile.',
+        'Gagal memuat profil pengguna.',
         code: e.code,
         cause: e,
       );
     } catch (e) {
-      throw ServiceException('Failed to load user profile.', cause: e);
+      throw ServiceException('Gagal memuat profil pengguna.', cause: e);
     }
   }
 
@@ -117,12 +117,12 @@ class AuthService {
       return UserModel.fromJson(response);
     } on PostgrestException catch (e) {
       throw ServiceException(
-        'Failed to update profile.',
+        'Gagal memperbarui profil.',
         code: e.code,
         cause: e,
       );
     } catch (e) {
-      throw ServiceException('Failed to update profile.', cause: e);
+      throw ServiceException('Gagal memperbarui profil.', cause: e);
     }
   }
 
@@ -135,7 +135,10 @@ class AuthService {
     } on AuthException catch (e) {
       throw AuthAppException(e.message, code: e.statusCode, cause: e);
     } catch (e) {
-      throw AuthAppException('Failed to send password reset email.', cause: e);
+      throw AuthAppException(
+        'Gagal mengirim email pengaturan ulang kata sandi.',
+        cause: e,
+      );
     }
   }
 
@@ -147,7 +150,7 @@ class AuthService {
     } on AuthException catch (e) {
       throw AuthAppException(e.message, code: e.statusCode, cause: e);
     } catch (e) {
-      throw AuthAppException('Failed to update password.', cause: e);
+      throw AuthAppException('Gagal memperbarui kata sandi.', cause: e);
     }
   }
 
@@ -162,13 +165,9 @@ class AuthService {
     } on AppException {
       rethrow;
     } on PostgrestException catch (e) {
-      throw ServiceException(
-        'Failed to delete account.',
-        code: e.code,
-        cause: e,
-      );
+      throw ServiceException('Gagal menghapus akun.', code: e.code, cause: e);
     } catch (e) {
-      throw ServiceException('Failed to delete account.', cause: e);
+      throw ServiceException('Gagal menghapus akun.', cause: e);
     }
   }
 }

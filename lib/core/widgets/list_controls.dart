@@ -175,7 +175,7 @@ class KosMateFilterSortBar<T> extends StatelessWidget {
     required this.selectedSortId,
     required this.onSortChanged,
     required this.totalCount,
-    this.itemLabel = 'items',
+    this.itemLabel = 'entri',
     this.filterSortSpacing = 8,
   });
 
@@ -205,7 +205,7 @@ class KosMateFilterSortBar<T> extends StatelessWidget {
                           ? AppTheme.accentColor
                           : AppTheme.textMuted,
                     ),
-                    label: Text(option),
+                    label: Text(_localizedFilterLabel(option)),
                     selected: isSelected,
                     showCheckmark: false,
                     selectedColor: AppTheme.primaryLight,
@@ -333,6 +333,30 @@ class KosMateFilterSortBar<T> extends StatelessWidget {
       ],
     );
   }
+
+  String _localizedFilterLabel(String option) {
+    const labels = {
+      'All': 'Semua',
+      'Menunggu': 'Menunggu',
+      'Lunas': 'Lunas',
+      'Terlambat': 'Terlambat',
+      'Dibatalkan': 'Dibatalkan',
+      'Resolved': 'Selesai',
+      'Rejected': 'Ditolak',
+      'Tersedia': 'Tersedia',
+      'Terisi': 'Terisi',
+      'Maintenance': 'Dalam Perbaikan',
+      'Unavailable': 'Tidak Tersedia',
+      'In Progress': 'Sedang Diproses',
+      'Terbuka': 'Terbuka',
+      'Full': 'Penuh',
+      'Tenants': 'Penyewa',
+      'Owners': 'Pemilik',
+      'Admins': 'Administrator',
+      'Semua Users': 'Semua Pengguna',
+    };
+    return labels[option] ?? option;
+  }
 }
 
 IconData _filterIconFor(String option) {
@@ -429,7 +453,7 @@ class KosMatePaginationBar extends StatelessWidget {
           runSpacing: 10,
           children: [
             Text(
-              'Showing $startIndex–$endIndex of $totalItems',
+              'Menampilkan $startIndex–$endIndex dari $totalItems',
               style: const TextStyle(
                 fontFamily: 'Roboto',
                 fontSize: 12,
@@ -445,10 +469,10 @@ class KosMatePaginationBar extends StatelessWidget {
                     initialValue: pageSize,
                     onSelected: onPageSizeChanged,
                     itemBuilder: (_) => const [
-                      PopupMenuItem(value: 5, child: Text('5 / page')),
-                      PopupMenuItem(value: 10, child: Text('10 / page')),
-                      PopupMenuItem(value: 20, child: Text('20 / page')),
-                      PopupMenuItem(value: 50, child: Text('50 / page')),
+                      PopupMenuItem(value: 5, child: Text('5 / halaman')),
+                      PopupMenuItem(value: 10, child: Text('10 / halaman')),
+                      PopupMenuItem(value: 20, child: Text('20 / halaman')),
+                      PopupMenuItem(value: 50, child: Text('50 / halaman')),
                     ],
                     child: Container(
                       padding: const EdgeInsets.symmetric(
@@ -461,7 +485,7 @@ class KosMatePaginationBar extends StatelessWidget {
                         border: Border.all(color: AppTheme.borderMedium),
                       ),
                       child: Text(
-                        '$pageSize/pg',
+                        '$pageSize/hlm.',
                         style: const TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,

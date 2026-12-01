@@ -19,7 +19,7 @@ class AppNavigationItem {
 ///
 /// Features:
 /// - Light-blue rounded rectangle card (`AppTheme.primaryLight`) around BOTH icon & label when active.
-/// - Compact 11px Roboto typography preventing label overflow (e.g. "Management").
+/// - Compact 11px Roboto typography preventing label overflow (e.g. "Manajemen").
 /// - Subtle top border (`AppTheme.borderLight`).
 class AppNavigationBar extends StatelessWidget {
   final int currentIndex;

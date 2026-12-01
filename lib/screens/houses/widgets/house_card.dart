@@ -102,7 +102,7 @@ class HouseCard extends StatelessWidget {
                         if (showOwnerInfo) ...[
                           const SizedBox(height: 4),
                           Text(
-                            'Owner: ${house.owner?.name ?? "Owner #${house.ownerId}"}',
+                            'Pemilik: ${house.owner?.name ?? "Pemilik #${house.ownerId}"}',
                             style: const TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w500,
@@ -139,7 +139,7 @@ class HouseCard extends StatelessWidget {
                               color: AppTheme.accentColor,
                             ),
                             SizedBox(width: 8),
-                            Text('View Details & Rooms'),
+                            Text('Lihat Detail & Kamar'),
                           ],
                         ),
                       ),
@@ -153,7 +153,7 @@ class HouseCard extends StatelessWidget {
                               color: AppTheme.textMuted,
                             ),
                             SizedBox(width: 8),
-                            Text('Edit House'),
+                            Text('Ubah Rumah Kos'),
                           ],
                         ),
                       ),
@@ -168,7 +168,7 @@ class HouseCard extends StatelessWidget {
                             ),
                             SizedBox(width: 8),
                             Text(
-                              'Delete House',
+                              'Hapus Rumah Kos',
                               style: TextStyle(
                                 color: AppTheme.destructiveColor,
                               ),
@@ -183,7 +183,7 @@ class HouseCard extends StatelessWidget {
               const Divider(height: 18, color: AppTheme.surfaceLight),
 
               FutureBuilder<List<RoomModel>>(
-                future: roomService.getRooms(houseId: house.houseId),
+                future: roomService.getRoom(houseId: house.houseId),
                 builder: (context, roomSnap) {
                   if (roomSnap.connectionState == ConnectionState.waiting) {
                     return const Center(child: LinearProgressIndicator());
@@ -199,7 +199,7 @@ class HouseCard extends StatelessWidget {
                         ),
                         SizedBox(width: 6),
                         Text(
-                          'No rooms added to this house yet.',
+                          'Belum ada kamar yang ditambahkan ke rumah kos ini.',
                           style: TextStyle(
                             fontSize: 13,
                             color: AppTheme.textSubtle,
@@ -216,7 +216,7 @@ class HouseCard extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        '${rooms.length} Rooms total ($availableCount available)',
+                        '${rooms.length} kamar total ($availableCount tersedia)',
                         style: const TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
@@ -224,7 +224,7 @@ class HouseCard extends StatelessWidget {
                         ),
                       ),
                       const Text(
-                        'Manage >',
+                        'Kelola >',
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,

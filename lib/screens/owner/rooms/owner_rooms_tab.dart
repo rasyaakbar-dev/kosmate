@@ -8,21 +8,20 @@ import '../../houses/widgets/house_rooms_manager_view.dart';
 import 'room_detail_screen.dart';
 import 'room_form_screen.dart';
 
-class OwnerRoomsTab extends StatelessWidget {
+class OwnerRoomTab extends StatelessWidget {
   final UserModel currentUser;
 
-  const OwnerRoomsTab({super.key, required this.currentUser});
+  const OwnerRoomTab({super.key, required this.currentUser});
 
   @override
   Widget build(BuildContext context) {
-    return HouseRoomsManagerView(
+    return HouseRoomManagerView(
       filterOwnerId: currentUser.userId,
-      title: 'Boarding Houses',
-      subtitle: 'Select a house to manage its rooms',
-      searchHint: 'Search houses by name or address...',
-      emptyHousesSubtitle: 'Create your first boarding house to start managing its rooms and tenants.',
-      emptyRoomsSubtitle:
-          'Add your first room to make it available for tenants.',
+      title: 'Rumah Kos',
+      subtitle: 'Pilih rumah kos untuk mengelola kamarnya',
+      searchHint: 'Cari rumah kos berdasarkan nama atau alamat...',
+      emptyHousesSubtitle: 'Buat rumah kos pertama Anda untuk mulai mengelola kamar dan penyewanya.',
+      emptyRoomSubtitle: 'Tambahkan kamar pertama agar dapat disewa.',
       onAddHouse: (ctx) async {
         final created = await Navigator.push<HouseModel>(
           ctx,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/constants/room_types.dart';
 import '../../../core/di/service_locator.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
@@ -12,6 +13,8 @@ import '../../../models/user_model.dart';
 import '../widgets/midtrans_payment_sheet.dart';
 import 'widgets/qris_payment_card.dart';
 import 'widgets/submit_receipt_dialog.dart';
+
+import 'package:kosmate/core/errors/user_facing_error.dart';
 
 class TenantPaymentsTab extends StatefulWidget {
   final UserModel user;
@@ -96,7 +99,7 @@ class _TenantPaymentsTabState extends State<TenantPaymentsTab> {
               children: [
                 CircularProgressIndicator(),
                 SizedBox(height: 16),
-                Text('Connecting to Midtrans Core API...'),
+                Text('Menghubungkan ke Midtrans Core API...'),
               ],
             ),
           ),
@@ -123,7 +126,11 @@ class _TenantPaymentsTabState extends State<TenantPaymentsTab> {
     } catch (e) {
       if (mounted) Navigator.pop(context);
       messenger.showSnackBar(
-        SnackBar(content: Text('Failed to initialize GoPay/QRIS: $e')),
+        SnackBar(
+          content: Text(
+            'Gagal menginisialisasi GoPay/QRIS. ${userFacingError(e)}',
+          ),
+        ),
       );
     }
   }
@@ -167,7 +174,7 @@ class _TenantPaymentsTabState extends State<TenantPaymentsTab> {
                     ),
                     const SizedBox(height: 16),
                     const Text(
-                      'No invoices yet',
+                      'Belum ada tagihan',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontFamily: 'Roboto',
@@ -178,7 +185,7 @@ class _TenantPaymentsTabState extends State<TenantPaymentsTab> {
                     ),
                     const SizedBox(height: 6),
                     const Text(
-                      'When your room billing or rent invoices are issued, they will appear here.',
+                      'Tagihan kamar dan sewa yang diterbitkan akan ditampilkan di sini.',
                       textAlign: TextAlign.center,
                       style: TextStyle(fontSize: 13, color: AppTheme.textMuted),
                     ),
@@ -201,7 +208,9 @@ class _TenantPaymentsTabState extends State<TenantPaymentsTab> {
         _activeBooking?.room?.roomNumber ??
         '-';
     final roomType =
-        activePayment.room?.roomType ?? _activeBooking?.room?.roomType ?? '-';
+        RoomTypes.displayName(
+          activePayment.room?.roomType ?? _activeBooking?.room?.roomType ?? '-',
+        );
     final monthLabel = Formatters.formatMonthYear(activePayment.dueDate);
 
     return RefreshIndicator(
@@ -259,7 +268,7 @@ class _TenantPaymentsTabState extends State<TenantPaymentsTab> {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    'Due ${Formatters.formatDate(activePayment.dueDate)}',
+                    'Jatuh tempo ${Formatters.formatDate(activePayment.dueDate)}',
                     style: const TextStyle(
                       fontFamily: 'Roboto',
                       fontSize: 13,
@@ -297,7 +306,7 @@ class _TenantPaymentsTabState extends State<TenantPaymentsTab> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    'Bill information',
+                    'Informasi tagihan',
                     style: TextStyle(
                       fontFamily: 'Roboto',
                       fontSize: 15,
@@ -306,9 +315,9 @@ class _TenantPaymentsTabState extends State<TenantPaymentsTab> {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  _buildBillRow('Assigned room', roomNumber),
+                  _buildBillRow('Kamar yang ditetapkan', roomNumber),
                   const SizedBox(height: 8),
-                  _buildBillRow('Room type', roomType),
+                  _buildBillRow('Tipe kamar', roomType),
                 ],
               ),
             ),
@@ -322,7 +331,7 @@ class _TenantPaymentsTabState extends State<TenantPaymentsTab> {
                 borderRadius: BorderRadius.circular(10),
               ),
               child: const Text(
-                'Payment simulation only. Integrated with Midtrans Sandbox.',
+                'Simulasi pembayaran. Terintegrasi dengan Midtrans Sandbox.',
                 style: TextStyle(
                   fontSize: 12,
                   color: AppTheme.accentColor,
@@ -346,7 +355,7 @@ class _TenantPaymentsTabState extends State<TenantPaymentsTab> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Submitted for owner review',
+                      'Dikirim untuk ditinjau pemilik',
                       style: TextStyle(
                         fontFamily: 'Roboto',
                         fontSize: 14,
@@ -356,7 +365,7 @@ class _TenantPaymentsTabState extends State<TenantPaymentsTab> {
                     ),
                     SizedBox(height: 4),
                     Text(
-                      'Pending until payment settlement or owner confirms receipt.',
+                      'Menunggu penyelesaian pembayaran atau konfirmasi bukti oleh pemilik.',
                       style: TextStyle(fontSize: 12, color: AppTheme.textMuted),
                     ),
                   ],
@@ -366,7 +375,7 @@ class _TenantPaymentsTabState extends State<TenantPaymentsTab> {
             ],
 
             const Text(
-              'Payment history',
+              'Riwayat pembayaran',
               style: TextStyle(
                 fontFamily: 'Roboto',
                 fontSize: 18,
@@ -387,14 +396,14 @@ class _TenantPaymentsTabState extends State<TenantPaymentsTab> {
                 ),
                 alignment: Alignment.center,
                 child: const Text(
-                  'No previous payment records.',
+                  'Belum ada riwayat pembayaran sebelumnya.',
                   style: TextStyle(fontSize: 13, color: AppTheme.textMuted),
                 ),
               )
             else ...[
               KosMateSearchField(
                 controller: _historySearchController,
-                hintText: 'Search by month, room, or amount...',
+                hintText: 'Cari berdasarkan bulan, kamar, atau jumlah...',
                 onChanged: (val) => setState(() {
                   _historySearchQuery = val.trim();
                   _historyPage = 1;
@@ -406,41 +415,41 @@ class _TenantPaymentsTabState extends State<TenantPaymentsTab> {
                   final sortOptions = [
                     KosMateSortOption<PaymentModel>(
                       id: 'due_desc',
-                      label: 'Due Date (Newest)',
+                      label: 'Jatuh Tempo (Terbaru)',
                       comparator: (a, b) => b.dueDate.compareTo(a.dueDate),
                     ),
                     KosMateSortOption<PaymentModel>(
                       id: 'due_asc',
-                      label: 'Due Date (Oldest)',
+                      label: 'Jatuh Tempo (Terlama)',
                       comparator: (a, b) => a.dueDate.compareTo(b.dueDate),
                     ),
                     KosMateSortOption<PaymentModel>(
                       id: 'amount_desc',
-                      label: 'Amount: High to Low',
+                      label: 'Jumlah: Terbesar ke Terkecil',
                       comparator: (a, b) => b.amount.compareTo(a.amount),
                     ),
                     KosMateSortOption<PaymentModel>(
                       id: 'amount_asc',
-                      label: 'Amount: Low to High',
+                      label: 'Jumlah: Terkecil ke Terbesar',
                       comparator: (a, b) => a.amount.compareTo(b.amount),
                     ),
                   ];
 
                   final filteredHistory = paymentHistory.where((p) {
                     if (_historyStatusFilter != 'All') {
-                      if (_historyStatusFilter == 'Pending' &&
+                      if (_historyStatusFilter == 'Menunggu' &&
                           p.status != PaymentStatus.pending) {
                         return false;
                       }
-                      if (_historyStatusFilter == 'Paid' &&
+                      if (_historyStatusFilter == 'Lunas' &&
                           p.status != PaymentStatus.paid) {
                         return false;
                       }
-                      if (_historyStatusFilter == 'Overdue' &&
+                      if (_historyStatusFilter == 'Terlambat' &&
                           p.status != PaymentStatus.overdue) {
                         return false;
                       }
-                      if (_historyStatusFilter == 'Cancelled' &&
+                      if (_historyStatusFilter == 'Dibatalkan' &&
                           p.status != PaymentStatus.cancelled) {
                         return false;
                       }
@@ -475,10 +484,10 @@ class _TenantPaymentsTabState extends State<TenantPaymentsTab> {
                       KosMateFilterSortBar<PaymentModel>(
                         filterOptions: const [
                           'All',
-                          'Pending',
-                          'Paid',
-                          'Overdue',
-                          'Cancelled',
+                          'Menunggu',
+                          'Lunas',
+                          'Terlambat',
+                          'Dibatalkan',
                         ],
                         selectedFilter: _historyStatusFilter,
                         onFilterChanged: (val) => setState(() {
@@ -493,9 +502,7 @@ class _TenantPaymentsTabState extends State<TenantPaymentsTab> {
                           _historyPage = 1;
                         }),
                         totalCount: filteredHistory.length,
-                        itemLabel: filteredHistory.length == 1
-                            ? 'invoice'
-                            : 'invoices',
+                        itemLabel: 'tagihan',
                       ),
                       const SizedBox(height: 16),
                       if (filteredHistory.isEmpty)
@@ -509,7 +516,7 @@ class _TenantPaymentsTabState extends State<TenantPaymentsTab> {
                           ),
                           alignment: Alignment.center,
                           child: const Text(
-                            'No invoices match your filter.',
+                            'Tidak ada tagihan yang sesuai dengan filter Anda.',
                             style: TextStyle(
                               fontSize: 13,
                               color: AppTheme.textMuted,
@@ -529,8 +536,8 @@ class _TenantPaymentsTabState extends State<TenantPaymentsTab> {
                               p.dueDate,
                             );
                             final paidDateStr = p.paidDate != null
-                                ? 'Paid ${Formatters.formatShortDate(p.paidDate)}'
-                                : 'Due ${Formatters.formatShortDate(p.dueDate)}';
+                                ? 'Dibayar ${Formatters.formatShortDate(p.paidDate)}'
+                                : 'Jatuh tempo ${Formatters.formatShortDate(p.dueDate)}';
 
                             return InkWell(
                               onTap: () => PaymentDetailSheet.show(

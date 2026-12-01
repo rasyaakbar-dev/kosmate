@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/constants/room_types.dart';
 import '../../../../core/di/service_locator.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -13,6 +14,8 @@ import '../../../../models/complaint_model.dart';
 import '../../../../models/user_model.dart';
 import '../../complaints/tenant_add_complaint_sheet.dart';
 import '../../complaints/tenant_complaint_detail_sheet.dart';
+
+import 'package:kosmate/core/errors/user_facing_error.dart';
 
 class TenantMyRoomView extends StatefulWidget {
   final UserModel user;
@@ -53,17 +56,17 @@ class _TenantMyRoomViewState extends State<TenantMyRoomView> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Delete complaint?'),
+        title: const Text('Hapus keluhan?'),
         content: Text(
-          'Delete "${complaint.title}"? This action cannot be undone.',
+          'Hapus "${complaint.title}"? Tindakan ini tidak dapat dibatalkan.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Keep complaint'),
+            child: const Text('Pertahankan keluhan'),
           ),
           KosMateButton.destructive(
-            label: 'Delete',
+            label: 'Hapus',
             onPressed: () => Navigator.pop(ctx, true),
           ),
         ],
@@ -78,7 +81,7 @@ class _TenantMyRoomViewState extends State<TenantMyRoomView> {
       await widget.onRefresh();
       messenger.showSnackBar(
         const SnackBar(
-          content: Text('Complaint deleted.'),
+          content: Text('Keluhan berhasil dihapus.'),
           backgroundColor: AppTheme.successColor,
         ),
       );
@@ -92,7 +95,7 @@ class _TenantMyRoomViewState extends State<TenantMyRoomView> {
           content: Text(
             complaintWasDeleted
                 ? e.toString()
-                : 'Failed to delete complaint: $e',
+                : 'Gagal menghapus keluhan. ${userFacingError(e)}',
           ),
           backgroundColor: AppTheme.destructiveColor,
         ),
@@ -120,7 +123,7 @@ class _TenantMyRoomViewState extends State<TenantMyRoomView> {
             ),
             const SizedBox(height: 16),
             const Text(
-              'Room details are unavailable',
+              'Detail kamar tidak tersedia',
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 18,
@@ -130,7 +133,7 @@ class _TenantMyRoomViewState extends State<TenantMyRoomView> {
             ),
             const SizedBox(height: 8),
             const Text(
-              'Pull down to refresh. If the problem continues, contact the house owner.',
+              'Tarik ke bawah untuk memuat ulang. Jika masalah berlanjut, hubungi pemilik rumah kos.',
               textAlign: TextAlign.center,
               style: TextStyle(color: AppTheme.textMuted, height: 1.4),
             ),
@@ -144,26 +147,27 @@ class _TenantMyRoomViewState extends State<TenantMyRoomView> {
     final complaintSortOptions = [
       KosMateSortOption<ComplaintModel>(
         id: 'newest',
-        label: 'Newest',
+        label: 'Terbaru',
         comparator: (a, b) => b.date.compareTo(a.date),
       ),
       KosMateSortOption<ComplaintModel>(
         id: 'oldest',
-        label: 'Oldest',
+        label: 'Terlama',
         comparator: (a, b) => a.date.compareTo(b.date),
       ),
       KosMateSortOption<ComplaintModel>(
         id: 'priority',
-        label: 'Priority (High–Low)',
+        label: 'Prioritas (Tinggi–Rendah)',
         comparator: (a, b) => b.priority.index.compareTo(a.priority.index),
       ),
     ];
 
     final filteredComplaints = widget.complaints.where((c) {
-      if (_complaintFilter == 'Open' && c.status != ComplaintStatus.pending) {
+      if (_complaintFilter == 'Terbuka' &&
+          c.status != ComplaintStatus.pending) {
         return false;
       }
-      if (_complaintFilter == 'In Progress' &&
+      if (_complaintFilter == 'Sedang Diproses' &&
           c.status != ComplaintStatus.inProgress) {
         return false;
       }
@@ -226,7 +230,7 @@ class _TenantMyRoomViewState extends State<TenantMyRoomView> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Room ${room.roomNumber}',
+                        'Kamar ${room.roomNumber}',
                         style: const TextStyle(
                           fontFamily: 'Roboto',
                           fontSize: 22,
@@ -236,7 +240,7 @@ class _TenantMyRoomViewState extends State<TenantMyRoomView> {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        '${house?.houseName ?? "Boarding House"} • ${room.roomType}',
+                        '${house?.houseName ?? "Rumah Kos"} • ${RoomTypes.displayName(room.roomType)}',
                         style: const TextStyle(
                           fontSize: 13,
                           color: AppTheme.textMuted,
@@ -255,7 +259,7 @@ class _TenantMyRoomViewState extends State<TenantMyRoomView> {
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: const Text(
-                    'Occupied',
+                    'Terisi',
                     style: TextStyle(
                       fontFamily: 'Roboto',
                       fontSize: 12,
@@ -278,7 +282,7 @@ class _TenantMyRoomViewState extends State<TenantMyRoomView> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    'Room information',
+                    'Informasi kamar',
                     style: TextStyle(
                       fontFamily: 'Roboto',
                       fontSize: 16,
@@ -287,27 +291,30 @@ class _TenantMyRoomViewState extends State<TenantMyRoomView> {
                     ),
                   ),
                   const SizedBox(height: 14),
-                  _buildInfoRow('Room type', room.roomType),
+                  _buildInfoRow(
+                    'Tipe kamar',
+                    RoomTypes.displayName(room.roomType),
+                  ),
                   const SizedBox(height: 10),
                   _buildInfoRow(
-                    'Monthly rent',
+                    'Sewa bulanan',
                     Formatters.formatCurrency(room.price),
                   ),
                   const SizedBox(height: 10),
                   _buildInfoRow(
-                    'Request date',
+                    'Tanggal permintaan',
                     Formatters.formatDate(booking.requestDate),
                   ),
                   const SizedBox(height: 10),
-                  _buildInfoRow('Request ID', requestId),
+                  _buildInfoRow('ID Permintaan', requestId),
                   const SizedBox(height: 10),
-                  _buildInfoRow('Room ID', '#${room.roomId}'),
+                  _buildInfoRow('Kamar ID', '#${room.roomId}'),
                 ],
               ),
             ),
             const SizedBox(height: 20),
             const Text(
-              'Facilities',
+              'Fasilitas',
               style: TextStyle(
                 fontFamily: 'Roboto',
                 fontSize: 16,
@@ -334,7 +341,7 @@ class _TenantMyRoomViewState extends State<TenantMyRoomView> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    'House description',
+                    'Deskripsi rumah kos',
                     style: TextStyle(
                       fontFamily: 'Roboto',
                       fontSize: 15,
@@ -347,7 +354,7 @@ class _TenantMyRoomViewState extends State<TenantMyRoomView> {
                     house?.description != null &&
                             house!.description!.trim().isNotEmpty
                         ? house.description!
-                        : 'This house doesn\'t have any description.',
+                        : 'Rumah kos ini belum memiliki deskripsi.',
                     style: const TextStyle(
                       fontSize: 13,
                       color: AppTheme.textDark,
@@ -363,7 +370,7 @@ class _TenantMyRoomViewState extends State<TenantMyRoomView> {
               children: [
                 const Expanded(
                   child: Text(
-                    'Maintenance & Complaints',
+                    'Perbaikan & Keluhan',
                     style: TextStyle(
                       fontFamily: 'Roboto',
                       fontSize: 17,
@@ -377,7 +384,7 @@ class _TenantMyRoomViewState extends State<TenantMyRoomView> {
                 const SizedBox(width: 8),
                 KosMateHeaderActionButton(
                   icon: Icons.add,
-                  label: 'Add ticket',
+                  label: 'Buat Laporan',
                   isTextButton: true,
                   onPressed: () {
                     TenantAddComplaintSheet.show(
@@ -393,7 +400,7 @@ class _TenantMyRoomViewState extends State<TenantMyRoomView> {
             const SizedBox(height: 16),
             KosMateSearchField(
               controller: _complaintSearchController,
-              hintText: 'Search complaints by title or category...',
+              hintText: 'Cari keluhan berdasarkan judul atau kategori...',
               onChanged: (val) => setState(() {
                 _complaintSearchQuery = val;
                 _complaintPage = 1;
@@ -403,8 +410,8 @@ class _TenantMyRoomViewState extends State<TenantMyRoomView> {
             KosMateFilterSortBar<ComplaintModel>(
               filterOptions: const [
                 'All',
-                'Open',
-                'In Progress',
+                'Terbuka',
+                'Sedang Diproses',
                 'Resolved',
                 'Rejected',
               ],
@@ -421,9 +428,7 @@ class _TenantMyRoomViewState extends State<TenantMyRoomView> {
                 _complaintPage = 1;
               }),
               totalCount: filteredComplaints.length,
-              itemLabel: filteredComplaints.length == 1
-                  ? 'complaint'
-                  : 'complaints',
+              itemLabel: 'keluhan',
             ),
             const SizedBox(height: 16),
             if (filteredComplaints.isEmpty)
@@ -436,7 +441,7 @@ class _TenantMyRoomViewState extends State<TenantMyRoomView> {
                 ),
                 alignment: Alignment.center,
                 child: const Text(
-                  'No complaints match your filter.',
+                  'Tidak ada keluhan yang sesuai dengan filter Anda.',
                   style: TextStyle(fontSize: 13, color: AppTheme.textMuted),
                 ),
               )
@@ -542,7 +547,7 @@ class _TenantMyRoomViewState extends State<TenantMyRoomView> {
                   size: 20,
                 ),
                 label: const Text(
-                  'Cancel Booking / Vacate Room',
+                  'Batalkan Pemesanan / Kosongkan Kamar',
                   style: TextStyle(
                     fontFamily: 'Roboto',
                     fontSize: 14,
@@ -569,7 +574,7 @@ class _TenantMyRoomViewState extends State<TenantMyRoomView> {
             const SizedBox(height: 8),
             const Center(
               child: Text(
-                'First-month cancellation requires a paid first invoice. Near month-end (7–14 days before month-end), this month\'s invoice must be paid.',
+                'Pembatalan pada bulan pertama hanya dapat dilakukan jika tagihan pertama sudah lunas. Menjelang akhir bulan (7–14 hari sebelumnya), tagihan bulan berjalan harus sudah lunas.',
                 style: TextStyle(fontSize: 11, color: AppTheme.textSubtle),
               ),
             ),

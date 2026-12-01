@@ -9,6 +9,8 @@ import '../../../core/widgets/kosmate_app_bar.dart';
 import '../../../core/widgets/kosmate_components.dart';
 import '../../../models/user_model.dart';
 
+import 'package:kosmate/core/errors/user_facing_error.dart';
+
 class AdminUserFormScreen extends StatefulWidget {
   final UserModel? user;
 
@@ -81,7 +83,7 @@ class _AdminUserFormScreenState extends State<AdminUserFormScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to pick image: $e'),
+            content: Text('Gagal memilih gambar. ${userFacingError(e)}'),
             backgroundColor: AppTheme.destructiveColor,
           ),
         );
@@ -105,7 +107,7 @@ class _AdminUserFormScreenState extends State<AdminUserFormScreen> {
             const Padding(
               padding: EdgeInsets.fromLTRB(20, 16, 20, 8),
               child: Text(
-                'Change Profile Photo',
+                'Ubah Foto Profil',
                 style: TextStyle(
                   fontFamily: 'Roboto',
                   fontSize: 18,
@@ -119,7 +121,7 @@ class _AdminUserFormScreenState extends State<AdminUserFormScreen> {
                 Icons.camera_alt_outlined,
                 color: AppTheme.accentColor,
               ),
-              title: const Text('Take a Photo'),
+              title: const Text('Ambil Foto'),
               onTap: () {
                 Navigator.pop(ctx);
                 _pickImage(ImageSource.camera);
@@ -130,7 +132,7 @@ class _AdminUserFormScreenState extends State<AdminUserFormScreen> {
                 Icons.photo_library_outlined,
                 color: AppTheme.accentColor,
               ),
-              title: const Text('Choose from Gallery'),
+              title: const Text('Pilih dari Galeri'),
               onTap: () {
                 Navigator.pop(ctx);
                 _pickImage(ImageSource.gallery);
@@ -143,7 +145,7 @@ class _AdminUserFormScreenState extends State<AdminUserFormScreen> {
                   color: AppTheme.destructiveColor,
                 ),
                 title: const Text(
-                  'Remove Photo',
+                  'Hapus Foto',
                   style: TextStyle(color: AppTheme.destructiveColor),
                 ),
                 onTap: () {
@@ -198,14 +200,14 @@ class _AdminUserFormScreenState extends State<AdminUserFormScreen> {
             );
           } catch (e) {
             cleanupWarning =
-                'User saved, but the previous image could not be removed: $e';
+                'Pengguna berhasil disimpan, tetapi foto sebelumnya tidak dapat dihapus. ${userFacingError(e)}';
           }
         }
 
         messenger.showSnackBar(
           SnackBar(
             content: Text(
-              cleanupWarning ?? 'User profile updated successfully!',
+              cleanupWarning ?? 'Profil pengguna berhasil diperbarui.',
             ),
             backgroundColor: cleanupWarning == null
                 ? AppTheme.successColor
@@ -242,7 +244,7 @@ class _AdminUserFormScreenState extends State<AdminUserFormScreen> {
 
         messenger.showSnackBar(
           const SnackBar(
-            content: Text('User created successfully!'),
+            content: Text('Pengguna berhasil dibuat.'),
             backgroundColor: AppTheme.successColor,
           ),
         );
@@ -252,7 +254,7 @@ class _AdminUserFormScreenState extends State<AdminUserFormScreen> {
     } catch (e) {
       messenger.showSnackBar(
         SnackBar(
-          content: Text('Failed to save user: $e'),
+          content: Text('Gagal menyimpan pengguna. ${userFacingError(e)}'),
           backgroundColor: AppTheme.destructiveColor,
         ),
       );
@@ -273,7 +275,7 @@ class _AdminUserFormScreenState extends State<AdminUserFormScreen> {
     return Scaffold(
       backgroundColor: AppTheme.scaffoldBackground,
       appBar: KosMateAppBar(
-        title: widget.isEditing ? 'Edit User' : 'Add User',
+        title: widget.isEditing ? 'Ubah Pengguna' : 'Tambah Pengguna',
         showBackButton: true,
       ),
       body: SingleChildScrollView(
@@ -341,7 +343,7 @@ class _AdminUserFormScreenState extends State<AdminUserFormScreen> {
                         color: AppTheme.accentColor,
                       ),
                       label: const Text(
-                        'Change Profile Picture',
+                        'Ubah Foto Profil',
                         style: TextStyle(
                           fontFamily: 'Roboto',
                           fontSize: 13,
@@ -356,7 +358,7 @@ class _AdminUserFormScreenState extends State<AdminUserFormScreen> {
               const SizedBox(height: 20),
 
               const Text(
-                'User information',
+                'Informasi pengguna',
                 style: TextStyle(
                   fontFamily: 'Roboto',
                   fontSize: 18,
@@ -366,13 +368,13 @@ class _AdminUserFormScreenState extends State<AdminUserFormScreen> {
               ),
               const SizedBox(height: 4),
               const Text(
-                'Enter the user contact details and assign an account role.',
+                'Masukkan informasi kontak pengguna dan tentukan peran akunnya.',
                 style: TextStyle(fontSize: 13, color: AppTheme.textMuted),
               ),
               const SizedBox(height: 18),
 
               const Text(
-                'Full name *',
+                'Nama lengkap *',
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
@@ -383,12 +385,12 @@ class _AdminUserFormScreenState extends State<AdminUserFormScreen> {
               TextFormField(
                 controller: _nameController,
                 decoration: const InputDecoration(
-                  hintText: 'e.g. John Doe',
+                  hintText: 'Contoh: Budi Santoso',
                   prefixIcon: Icon(Icons.person_outline),
                 ),
                 validator: (val) {
                   if (val == null || val.trim().isEmpty) {
-                    return 'Please enter a name';
+                    return 'Silakan masukkan nama';
                   }
                   return null;
                 },
@@ -397,7 +399,7 @@ class _AdminUserFormScreenState extends State<AdminUserFormScreen> {
               const SizedBox(height: 16),
 
               const Text(
-                'Email address *',
+                'Alamat email *',
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
@@ -410,7 +412,7 @@ class _AdminUserFormScreenState extends State<AdminUserFormScreen> {
                 readOnly: widget.isEditing,
                 keyboardType: TextInputType.emailAddress,
                 decoration: InputDecoration(
-                  hintText: 'user@example.com',
+                  hintText: 'pengguna@contoh.com',
                   prefixIcon: const Icon(Icons.email_outlined),
                   suffixIcon: widget.isEditing
                       ? const Icon(
@@ -424,10 +426,10 @@ class _AdminUserFormScreenState extends State<AdminUserFormScreen> {
                 ),
                 validator: (val) {
                   if (val == null || val.trim().isEmpty) {
-                    return 'Please enter an email';
+                    return 'Silakan masukkan email';
                   }
                   if (!val.contains('@') || !val.contains('.')) {
-                    return 'Invalid email address';
+                    return 'Alamat email tidak valid';
                   }
                   return null;
                 },
@@ -435,7 +437,7 @@ class _AdminUserFormScreenState extends State<AdminUserFormScreen> {
               const SizedBox(height: 16),
 
               const Text(
-                'Phone number',
+                'Nomor telepon',
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
@@ -447,7 +449,7 @@ class _AdminUserFormScreenState extends State<AdminUserFormScreen> {
                 controller: _phoneController,
                 keyboardType: TextInputType.phone,
                 decoration: const InputDecoration(
-                  hintText: 'e.g. 081234567890',
+                  hintText: 'Contoh: 081234567890',
                   prefixIcon: Icon(Icons.phone_outlined),
                 ),
               ),
@@ -455,7 +457,7 @@ class _AdminUserFormScreenState extends State<AdminUserFormScreen> {
 
               if (!widget.isEditing) ...[
                 const Text(
-                  'Initial password *',
+                  'Kata sandi awal *',
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
@@ -467,7 +469,7 @@ class _AdminUserFormScreenState extends State<AdminUserFormScreen> {
                   controller: _passwordController,
                   obscureText: _obscurePassword,
                   decoration: InputDecoration(
-                    hintText: 'Min. 6 characters',
+                    hintText: 'Minimal 6 karakter',
                     prefixIcon: const Icon(Icons.lock_outline),
                     suffixIcon: IconButton(
                       icon: Icon(
@@ -483,7 +485,7 @@ class _AdminUserFormScreenState extends State<AdminUserFormScreen> {
                   ),
                   validator: (val) {
                     if (val == null || val.length < 6) {
-                      return 'Password must be at least 6 characters';
+                      return 'Kata sandi harus terdiri dari minimal 6 karakter';
                     }
                     return null;
                   },
@@ -495,7 +497,7 @@ class _AdminUserFormScreenState extends State<AdminUserFormScreen> {
                 value: _selectedRole,
                 isExpanded: true,
                 decoration: const InputDecoration(
-                  labelText: 'Account role',
+                  labelText: 'Peran akun',
                   prefixIcon: Icon(Icons.manage_accounts_outlined),
                 ),
                 items: UserRole.values
@@ -534,7 +536,9 @@ class _AdminUserFormScreenState extends State<AdminUserFormScreen> {
                   const SizedBox(width: 14),
                   Expanded(
                     child: KosMateButton.primary(
-                      label: widget.isEditing ? 'Save Changes' : 'Create User',
+                      label: widget.isEditing
+                          ? 'Simpan Perubahan'
+                          : 'Buat Pengguna',
                       icon: Icons.save_outlined,
                       onPressed: _handleSave,
                       isLoading: _isLoading,

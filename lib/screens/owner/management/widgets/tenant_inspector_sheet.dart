@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/constants/room_types.dart';
 import '../../../../core/constants/supabase_constants.dart';
 import '../../../../core/di/service_locator.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -12,6 +13,8 @@ import '../../../../core/widgets/zoomable_image.dart';
 import '../../../../models/booking_model.dart';
 import '../../../../models/complaint_model.dart';
 import '../../../../models/payment_model.dart';
+
+import 'package:kosmate/core/errors/user_facing_error.dart';
 
 class TenantInspectorSheet extends StatefulWidget {
   final BookingModel booking;
@@ -54,6 +57,7 @@ class TenantInspectorSheetState extends State<TenantInspectorSheet> {
     required List<String> options,
     required String selected,
     required ValueChanged<String> onSelected,
+    Map<String, String> labels = const {},
   }) {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
@@ -63,7 +67,7 @@ class TenantInspectorSheetState extends State<TenantInspectorSheet> {
           return Padding(
             padding: const EdgeInsets.only(right: 6),
             child: ChoiceChip(
-              label: Text(option),
+              label: Text(labels[option] ?? option),
               selected: isSelected,
               showCheckmark: false,
               selectedColor: AppTheme.primaryLight,
@@ -100,7 +104,7 @@ class TenantInspectorSheetState extends State<TenantInspectorSheet> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Confirm Payment'),
+        title: const Text('Konfirmasi Pembayaran'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -113,16 +117,16 @@ class TenantInspectorSheetState extends State<TenantInspectorSheet> {
               ),
               const SizedBox(height: 12),
             ] else
-              const Text('No receipt has been uploaded.'),
+              const Text('Belum ada bukti pembayaran yang diunggah.'),
             Text(
-              'Mark invoice of ${Formatters.formatCurrency(payment.amount)} as paid?',
+              'Tandai tagihan sebesar ${Formatters.formatCurrency(payment.amount)} sebagai lunas?',
             ),
           ],
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
+            child: const Text('Batal'),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -130,7 +134,7 @@ class TenantInspectorSheetState extends State<TenantInspectorSheet> {
               foregroundColor: Colors.white,
             ),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Confirm as Paid'),
+            child: const Text('Konfirmasi sebagai Lunas'),
           ),
         ],
       ),
@@ -154,14 +158,14 @@ class TenantInspectorSheetState extends State<TenantInspectorSheet> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Delete Invoice?'),
+        title: const Text('Hapus Tagihan?'),
         content: Text(
-          'Permanently delete the ${Formatters.formatCurrency(payment.amount)} invoice? This cannot be undone.',
+          'Hapus tagihan sebesar ${Formatters.formatCurrency(payment.amount)} secara permanen? Tindakan ini tidak dapat dibatalkan.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Keep Invoice'),
+            child: const Text('Pertahankan Tagihan'),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -169,7 +173,7 @@ class TenantInspectorSheetState extends State<TenantInspectorSheet> {
               foregroundColor: Colors.white,
             ),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Delete Invoice'),
+            child: const Text('Hapus Tagihan'),
           ),
         ],
       ),
@@ -185,7 +189,7 @@ class TenantInspectorSheetState extends State<TenantInspectorSheet> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Failed to delete invoice: $e'),
+          content: Text('Gagal menghapus tagihan. ${userFacingError(e)}'),
           backgroundColor: AppTheme.destructiveColor,
         ),
       );
@@ -252,14 +256,14 @@ class TenantInspectorSheetState extends State<TenantInspectorSheet> {
     }
 
     final filteredPayments = widget.payments.where((payment) {
-      if (_paymentFilter == 'Pending' &&
+      if (_paymentFilter == 'Menunggu' &&
           payment.status != PaymentStatus.pending) {
         return false;
       }
-      if (_paymentFilter == 'Paid' && payment.status != PaymentStatus.paid) {
+      if (_paymentFilter == 'Lunas' && payment.status != PaymentStatus.paid) {
         return false;
       }
-      if (_paymentFilter == 'Overdue' &&
+      if (_paymentFilter == 'Terlambat' &&
           payment.status != PaymentStatus.overdue) {
         return false;
       }
@@ -357,7 +361,7 @@ class TenantInspectorSheetState extends State<TenantInspectorSheet> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                tenant?.name ?? 'Tenant Details',
+                                tenant?.name ?? 'Detail Penyewa',
                                 style: const TextStyle(
                                   fontFamily: 'Roboto',
                                   fontSize: 18,
@@ -367,7 +371,7 @@ class TenantInspectorSheetState extends State<TenantInspectorSheet> {
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                tenant?.email ?? 'No email',
+                                tenant?.email ?? 'Tidak ada email',
                                 style: const TextStyle(
                                   fontSize: 13,
                                   color: AppTheme.textMuted,
@@ -375,7 +379,7 @@ class TenantInspectorSheetState extends State<TenantInspectorSheet> {
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                tenant?.phone ?? 'No phone',
+                                tenant?.phone ?? 'Tidak ada telepon',
                                 style: const TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w500,
@@ -400,7 +404,7 @@ class TenantInspectorSheetState extends State<TenantInspectorSheet> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const Text(
-                            'Occupied Room',
+                            'Kamar Terisi',
                             style: TextStyle(
                               fontFamily: 'Roboto',
                               fontSize: 11,
@@ -416,7 +420,7 @@ class TenantInspectorSheetState extends State<TenantInspectorSheet> {
                               Expanded(
                                 child: Text(
                                   room?.roomNumber ??
-                                      'Room ${widget.booking.roomId}',
+                                      'Kamar ${widget.booking.roomId}',
                                   style: const TextStyle(
                                     fontFamily: 'Roboto',
                                     fontSize: 16,
@@ -429,7 +433,7 @@ class TenantInspectorSheetState extends State<TenantInspectorSheet> {
                               ),
                               const SizedBox(width: 8),
                               Text(
-                                '${Formatters.formatCurrency(room?.price ?? 0)} / mo',
+                                '${Formatters.formatCurrency(room?.price ?? 0)} / bulan',
                                 style: const TextStyle(
                                   fontFamily: 'Roboto',
                                   fontSize: 14,
@@ -441,7 +445,7 @@ class TenantInspectorSheetState extends State<TenantInspectorSheet> {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            '${house?.houseName ?? "Boarding House"} • ${room?.roomType ?? "Standard"}',
+                            '${house?.houseName ?? "Rumah Kos"} • ${RoomTypes.displayName(room?.roomType ?? "Standard")}',
                             style: const TextStyle(
                               fontSize: 13,
                               color: AppTheme.textDark,
@@ -449,7 +453,7 @@ class TenantInspectorSheetState extends State<TenantInspectorSheet> {
                           ),
                           const SizedBox(height: 6),
                           Text(
-                            'Move-in Date: ${Formatters.formatDate(widget.booking.requestDate)}',
+                            'Tanggal mulai sewa: ${Formatters.formatDate(widget.booking.requestDate)}',
                             style: const TextStyle(
                               fontSize: 12,
                               color: AppTheme.textMuted,
@@ -465,7 +469,7 @@ class TenantInspectorSheetState extends State<TenantInspectorSheet> {
                       children: [
                         const Expanded(
                           child: Text(
-                            'Complaints',
+                            'Keluhan',
                             style: TextStyle(
                               fontFamily: 'Roboto',
                               fontSize: 16,
@@ -478,7 +482,7 @@ class TenantInspectorSheetState extends State<TenantInspectorSheet> {
                         ),
                         const SizedBox(width: 8),
                         Text(
-                          '${filteredComplaints.length} found',
+                          '${filteredComplaints.length} keluhan',
                           style: const TextStyle(
                             fontSize: 12,
                             color: AppTheme.textMuted,
@@ -496,6 +500,13 @@ class TenantInspectorSheetState extends State<TenantInspectorSheet> {
                         'Rejected',
                       ],
                       selected: _complaintFilter,
+                      labels: const {
+                        'All': 'Semua',
+                        'Open': 'Terbuka',
+                        'In Progress': 'Sedang Diproses',
+                        'Resolved': 'Selesai',
+                        'Rejected': 'Ditolak',
+                      },
                       onSelected: (value) => setState(() {
                         _complaintFilter = value;
                       }),
@@ -505,7 +516,7 @@ class TenantInspectorSheetState extends State<TenantInspectorSheet> {
                       const Padding(
                         padding: EdgeInsets.symmetric(vertical: 12),
                         child: Text(
-                          'No complaints reported by this tenant.',
+                          'Penyewa ini belum mengajukan keluhan.',
                           style: TextStyle(
                             fontSize: 13,
                             color: AppTheme.textMuted,
@@ -516,7 +527,7 @@ class TenantInspectorSheetState extends State<TenantInspectorSheet> {
                       const Padding(
                         padding: EdgeInsets.symmetric(vertical: 12),
                         child: Text(
-                          'No complaints match these filters.',
+                          'Tidak ada keluhan yang sesuai dengan filter ini.',
                           style: TextStyle(
                             fontSize: 13,
                             color: AppTheme.textMuted,
@@ -615,7 +626,7 @@ class TenantInspectorSheetState extends State<TenantInspectorSheet> {
                                   visualDensity: VisualDensity.compact,
                                 ),
                                 child: Text(
-                                  isResolved ? 'View' : 'Respond',
+                                  isResolved ? 'Lihat' : 'Tanggapi',
                                   style: const TextStyle(fontSize: 11),
                                 ),
                               ),
@@ -630,7 +641,7 @@ class TenantInspectorSheetState extends State<TenantInspectorSheet> {
                       children: [
                         const Expanded(
                           child: Text(
-                            'Payment History',
+                            'Riwayat Pembayaran',
                             style: TextStyle(
                               fontFamily: 'Roboto',
                               fontSize: 16,
@@ -648,14 +659,14 @@ class TenantInspectorSheetState extends State<TenantInspectorSheet> {
                             if (widget.onIssueInvoice != null) ...[
                               KosMateHeaderActionButton(
                                 icon: Icons.add,
-                                label: 'Issue Invoice',
+                                label: 'Terbitkan Tagihan',
                                 onPressed: widget.onIssueInvoice!,
                                 collapseBreakpoint: 450,
                               ),
                               const SizedBox(width: 8),
                             ],
                             Text(
-                              '${filteredPayments.length} invoices',
+                              '${filteredPayments.length} tagihan',
                               style: const TextStyle(
                                 fontSize: 12,
                                 color: AppTheme.textMuted,
@@ -667,8 +678,9 @@ class TenantInspectorSheetState extends State<TenantInspectorSheet> {
                     ),
                     const SizedBox(height: 10),
                     _buildFilterChips(
-                      options: const ['All', 'Pending', 'Paid', 'Overdue'],
+                      options: const ['All', 'Menunggu', 'Lunas', 'Terlambat'],
                       selected: _paymentFilter,
+                      labels: const {'All': 'Semua'},
                       onSelected: (value) => setState(() {
                         _paymentFilter = value;
                       }),
@@ -678,7 +690,7 @@ class TenantInspectorSheetState extends State<TenantInspectorSheet> {
                       const Padding(
                         padding: EdgeInsets.symmetric(vertical: 12),
                         child: Text(
-                          'No payment invoices recorded yet.',
+                          'Belum ada tagihan pembayaran.',
                           style: TextStyle(
                             fontSize: 13,
                             color: AppTheme.textMuted,
@@ -689,7 +701,7 @@ class TenantInspectorSheetState extends State<TenantInspectorSheet> {
                       const Padding(
                         padding: EdgeInsets.symmetric(vertical: 12),
                         child: Text(
-                          'No invoices match these filters.',
+                          'Tidak ada tagihan yang sesuai dengan filter ini.',
                           style: TextStyle(
                             fontSize: 13,
                             color: AppTheme.textMuted,
@@ -777,7 +789,7 @@ class TenantInspectorSheetState extends State<TenantInspectorSheet> {
                                             ),
                                           ),
                                           Text(
-                                            'Due: ${Formatters.formatDate(p.dueDate)}',
+                                            'Jatuh tempo: ${Formatters.formatDate(p.dueDate)}',
                                             style: const TextStyle(
                                               fontSize: 12,
                                               color: AppTheme.textMuted,
@@ -799,7 +811,7 @@ class TenantInspectorSheetState extends State<TenantInspectorSheet> {
                                           ),
                                         ),
                                         child: const Text(
-                                          'Paid',
+                                          'Lunas',
                                           style: TextStyle(
                                             fontSize: 11,
                                             fontWeight: FontWeight.bold,
@@ -823,7 +835,7 @@ class TenantInspectorSheetState extends State<TenantInspectorSheet> {
                                             Icons.delete_outline,
                                             size: 18,
                                           ),
-                                          label: const Text('Delete Invoice'),
+                                          label: const Text('Hapus Tagihan'),
                                           style: TextButton.styleFrom(
                                             foregroundColor:
                                                 AppTheme.destructiveColor,
@@ -839,7 +851,7 @@ class TenantInspectorSheetState extends State<TenantInspectorSheet> {
                                             visualDensity:
                                                 VisualDensity.compact,
                                           ),
-                                          child: const Text('Mark Paid'),
+                                          child: const Text('Tandai Lunas'),
                                         ),
                                       ],
                                     ),

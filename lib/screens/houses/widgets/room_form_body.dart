@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../core/constants/room_facilities.dart';
+import '../../../core/constants/room_types.dart';
 import '../../../core/di/service_locator.dart';
 import '../../../core/errors/app_exception.dart';
 import '../../../core/theme/app_theme.dart';
@@ -11,6 +12,8 @@ import '../../../core/widgets/kosmate_components.dart';
 import '../../../core/widgets/room_facilities_selector.dart';
 import '../../../models/house_model.dart';
 import '../../../models/room_model.dart';
+
+import 'package:kosmate/core/errors/user_facing_error.dart';
 
 class RoomFormBody extends StatefulWidget {
   final RoomModel? room;
@@ -29,7 +32,7 @@ class RoomFormBody extends StatefulWidget {
     this.initialHouseId,
     this.ownerId,
     required this.roomTypeOptions,
-    this.roomTypeLabel = 'Room Type',
+    this.roomTypeLabel = 'Tipe Kamar',
     this.allowDelete = false,
     this.onCreateHouse,
     required this.onSaved,
@@ -152,7 +155,7 @@ class _RoomFormBodyState extends State<RoomFormBody> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to pick image: $e'),
+            content: Text('Gagal memilih gambar. ${userFacingError(e)}'),
             backgroundColor: AppTheme.destructiveColor,
           ),
         );
@@ -172,7 +175,7 @@ class _RoomFormBodyState extends State<RoomFormBody> {
             const Padding(
               padding: EdgeInsets.fromLTRB(20, 16, 20, 8),
               child: Text(
-                'Upload Room Photo',
+                'Unggah Foto Kamar',
                 style: TextStyle(
                   fontFamily: 'Roboto',
                   fontSize: 18,
@@ -186,7 +189,7 @@ class _RoomFormBodyState extends State<RoomFormBody> {
                 Icons.photo_camera_outlined,
                 color: AppTheme.primaryColor,
               ),
-              title: const Text('Take a photo'),
+              title: const Text('Ambil foto'),
               onTap: () {
                 Navigator.pop(ctx);
                 _pickImage(ImageSource.camera);
@@ -197,7 +200,7 @@ class _RoomFormBodyState extends State<RoomFormBody> {
                 Icons.photo_library_outlined,
                 color: AppTheme.primaryColor,
               ),
-              title: const Text('Choose from gallery'),
+              title: const Text('Pilih dari galeri'),
               onTap: () {
                 Navigator.pop(ctx);
                 _pickImage(ImageSource.gallery);
@@ -211,7 +214,7 @@ class _RoomFormBodyState extends State<RoomFormBody> {
                   color: AppTheme.destructiveColor,
                 ),
                 title: const Text(
-                  'Remove photo',
+                  'Hapus foto',
                   style: TextStyle(color: AppTheme.destructiveColor),
                 ),
                 onTap: () {
@@ -232,7 +235,9 @@ class _RoomFormBodyState extends State<RoomFormBody> {
     if (!_formKey.currentState!.validate()) return;
     if (_selectedHouseId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please select a boarding house first.')),
+        const SnackBar(
+          content: Text('Silakan pilih rumah kos terlebih dahulu.'),
+        ),
       );
       return;
     }
@@ -277,8 +282,8 @@ class _RoomFormBodyState extends State<RoomFormBody> {
           SnackBar(
             content: Text(
               widget.isEditing
-                  ? 'Room updated successfully!'
-                  : 'Room created successfully!',
+                  ? 'Kamar berhasil diperbarui.'
+                  : 'Kamar berhasil dibuat.',
             ),
             backgroundColor: AppTheme.successColor,
           ),
@@ -289,7 +294,7 @@ class _RoomFormBodyState extends State<RoomFormBody> {
       if (mounted) {
         final message = e is ValidationException
             ? e.message
-            : 'Failed to save room: $e';
+            : 'Gagal menyimpan kamar. ${userFacingError(e)}';
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(message),
@@ -310,14 +315,14 @@ class _RoomFormBodyState extends State<RoomFormBody> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Delete Room'),
+        title: const Text('Hapus Kamar'),
         content: Text(
-          'Are you sure you want to delete Room "${widget.room!.roomNumber}"? This cannot be undone.',
+          'Apakah Anda yakin ingin menghapus kamar "${widget.room!.roomNumber}"? Tindakan ini tidak dapat dibatalkan.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
+            child: const Text('Batal'),
           ),
           ElevatedButton.icon(
             onPressed: () => Navigator.pop(ctx, true),
@@ -326,7 +331,7 @@ class _RoomFormBodyState extends State<RoomFormBody> {
               foregroundColor: Colors.white,
             ),
             icon: const Icon(Icons.delete_outline, size: 18),
-            label: const Text('Delete'),
+            label: const Text('Hapus'),
           ),
         ],
       ),
@@ -340,7 +345,7 @@ class _RoomFormBodyState extends State<RoomFormBody> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Room deleted successfully!'),
+            content: Text('Kamar berhasil dihapus.'),
             backgroundColor: AppTheme.successColor,
           ),
         );
@@ -350,7 +355,7 @@ class _RoomFormBodyState extends State<RoomFormBody> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to delete room: $e'),
+            content: Text('Gagal menghapus kamar. ${userFacingError(e)}'),
             backgroundColor: AppTheme.destructiveColor,
           ),
         );
@@ -384,7 +389,7 @@ class _RoomFormBodyState extends State<RoomFormBody> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     const Text(
-                      'Boarding house',
+                      'Rumah kos',
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
@@ -395,7 +400,7 @@ class _RoomFormBodyState extends State<RoomFormBody> {
                       TextButton.icon(
                         onPressed: _openCreateHouse,
                         icon: const Icon(Icons.add, size: 16),
-                        label: const Text('New house'),
+                        label: const Text('Rumah kos baru'),
                         style: TextButton.styleFrom(
                           padding: EdgeInsets.zero,
                           minimumSize: Size.zero,
@@ -432,7 +437,7 @@ class _RoomFormBodyState extends State<RoomFormBody> {
                 const SizedBox(height: 18),
               ],
               const Text(
-                'Room number',
+                'Nomor kamar',
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
@@ -443,12 +448,12 @@ class _RoomFormBodyState extends State<RoomFormBody> {
               TextFormField(
                 controller: _nameController,
                 decoration: _inputDecoration(
-                  hintText: 'Room C-01',
+                  hintText: 'Kamar C-01',
                   prefixIcon: Icons.meeting_room_outlined,
                 ),
                 validator: (val) {
                   if (val == null || val.trim().isEmpty) {
-                    return 'Please enter a room number';
+                    return 'Silakan masukkan nomor kamar';
                   }
                   return null;
                 },
@@ -476,7 +481,7 @@ class _RoomFormBodyState extends State<RoomFormBody> {
                       (type) => DropdownMenuItem(
                         value: type,
                         child: Text(
-                          type,
+                          RoomTypes.displayName(type),
                           overflow: TextOverflow.ellipsis,
                           maxLines: 1,
                         ),
@@ -491,7 +496,7 @@ class _RoomFormBodyState extends State<RoomFormBody> {
               ),
               const SizedBox(height: 18),
               const Text(
-                'Monthly rent',
+                'Sewa bulanan',
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
@@ -508,11 +513,11 @@ class _RoomFormBodyState extends State<RoomFormBody> {
                 ),
                 validator: (val) {
                   if (val == null || val.trim().isEmpty) {
-                    return 'Please enter monthly rent';
+                    return 'Silakan masukkan harga sewa bulanan';
                   }
                   final parsed = double.tryParse(val.trim());
                   if (parsed == null || parsed <= 0) {
-                    return 'Enter a valid amount';
+                    return 'Masukkan jumlah yang valid';
                   }
                   return null;
                 },
@@ -555,7 +560,7 @@ class _RoomFormBodyState extends State<RoomFormBody> {
               ),
               const SizedBox(height: 18),
               const Text(
-                'Facilities',
+                'Fasilitas',
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
@@ -571,7 +576,7 @@ class _RoomFormBodyState extends State<RoomFormBody> {
               ),
               const SizedBox(height: 18),
               const Text(
-                'Room Photo (Optional)',
+                'Foto Kamar (Opsional)',
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
@@ -593,7 +598,9 @@ class _RoomFormBodyState extends State<RoomFormBody> {
                   const SizedBox(width: 14),
                   Expanded(
                     child: KosMateButton.primary(
-                      label: widget.isEditing ? 'Update room' : 'Save room',
+                      label: widget.isEditing
+                          ? 'Perbarui kamar'
+                          : 'Simpan kamar',
                       icon: Icons.save_outlined,
                       onPressed: _saveRoom,
                       isLoading: _isSaving,
@@ -612,7 +619,7 @@ class _RoomFormBodyState extends State<RoomFormBody> {
                       color: AppTheme.destructiveColor,
                     ),
                     label: const Text(
-                      'Delete Room',
+                      'Hapus Kamar',
                       style: TextStyle(
                         color: AppTheme.destructiveColor,
                         fontWeight: FontWeight.w600,
@@ -651,7 +658,7 @@ class _RoomFormBodyState extends State<RoomFormBody> {
               Icon(Icons.warning_amber_rounded, color: AppTheme.warningColor),
               SizedBox(width: 8),
               Text(
-                'No boarding house found',
+                'Rumah kos tidak ditemukan',
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
                   color: AppTheme.warningColor,
@@ -662,7 +669,7 @@ class _RoomFormBodyState extends State<RoomFormBody> {
           ),
           const SizedBox(height: 6),
           const Text(
-            'You must create a boarding house first before you can add rooms to it.',
+            'Anda harus membuat rumah kos terlebih dahulu sebelum menambahkan kamar.',
             style: TextStyle(color: AppTheme.textDark, fontSize: 13),
           ),
           if (widget.onCreateHouse != null) ...[
@@ -670,7 +677,7 @@ class _RoomFormBodyState extends State<RoomFormBody> {
             ElevatedButton.icon(
               onPressed: _openCreateHouse,
               icon: const Icon(Icons.add, size: 18),
-              label: const Text('Create Boarding House'),
+              label: const Text('Buat Rumah Kos'),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppTheme.accentColor,
                 foregroundColor: Colors.white,
@@ -766,7 +773,7 @@ class _RoomFormBodyState extends State<RoomFormBody> {
             Icon(Icons.camera_alt, color: Colors.white, size: 14),
             SizedBox(width: 4),
             Text(
-              'Change',
+              'Ganti',
               style: TextStyle(
                 color: Colors.white,
                 fontSize: 12,
@@ -786,7 +793,7 @@ class _RoomFormBodyState extends State<RoomFormBody> {
         Icon(Icons.add_a_photo_outlined, size: 36, color: AppTheme.accentColor),
         SizedBox(height: 8),
         Text(
-          'Tap to upload room photo',
+          'Ketuk untuk mengunggah foto kamar',
           style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w600,
@@ -795,7 +802,7 @@ class _RoomFormBodyState extends State<RoomFormBody> {
         ),
         SizedBox(height: 4),
         Text(
-          'JPEG or PNG up to 5MB',
+          'JPEG atau PNG, maksimal 5 MB',
           style: TextStyle(fontSize: 11, color: AppTheme.textMuted),
         ),
       ],

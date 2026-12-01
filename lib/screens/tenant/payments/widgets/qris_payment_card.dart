@@ -64,7 +64,7 @@ class QrisPaymentCard extends StatelessWidget {
                     ),
                     SizedBox(width: 6),
                     Text(
-                      'Scan with Gojek / Any QRIS App',
+                      'Pindai dengan Gojek atau aplikasi QRIS',
                       style: TextStyle(
                         fontFamily: 'Roboto',
                         fontSize: 12,
@@ -86,8 +86,8 @@ class QrisPaymentCard extends StatelessWidget {
                   icon: const Icon(Icons.payment_rounded, size: 18),
                   label: Text(
                     hasQrUrl
-                        ? 'Pay / Simulate Payment'
-                        : 'Pay via QRIS / E-Wallet',
+                        ? 'Bayar / Simulasikan Pembayaran'
+                        : 'Bayar melalui QRIS / Dompet Digital',
                     style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                   style: ElevatedButton.styleFrom(
@@ -109,7 +109,7 @@ class QrisPaymentCard extends StatelessWidget {
             child: TextButton.icon(
               icon: const Icon(Icons.upload_file, size: 16),
               label: const Text(
-                'Submit bank transfer receipt',
+                'Kirim bukti transfer bank',
                 style: TextStyle(fontSize: 12),
               ),
               onPressed: onSubmitReceiptPressed,
@@ -134,7 +134,7 @@ class QrisPaymentCard extends StatelessWidget {
           Icon(Icons.qr_code_2_rounded, size: 80, color: AppTheme.primaryColor),
           SizedBox(height: 6),
           Text(
-            'QRIS Code Ready',
+            'Kode QRIS Siap',
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,

@@ -8,6 +8,8 @@ import '../../models/complaint_model.dart';
 import 'kosmate_components.dart';
 import 'private_storage_image.dart';
 
+import 'package:kosmate/core/errors/user_facing_error.dart';
+
 /// Bottom sheet for Admin / Owner to inspect a complaint in full (matching
 /// [TenantComplaintDetailSheet]) and respond / update its status.
 class ComplaintResponseSheet extends StatefulWidget {
@@ -79,7 +81,7 @@ class _ComplaintResponseSheetState extends State<ComplaintResponseSheet> {
       }
       messenger.showSnackBar(
         const SnackBar(
-          content: Text('Complaint updated successfully!'),
+          content: Text('Keluhan berhasil diperbarui.'),
           backgroundColor: AppTheme.successColor,
         ),
       );
@@ -87,7 +89,7 @@ class _ComplaintResponseSheetState extends State<ComplaintResponseSheet> {
       if (mounted) setState(() => _isSaving = false);
       messenger.showSnackBar(
         SnackBar(
-          content: Text('Error updating complaint: $e'),
+          content: Text('Gagal memperbarui keluhan. ${userFacingError(e)}'),
           backgroundColor: AppTheme.destructiveColor,
         ),
       );
@@ -125,7 +127,7 @@ class _ComplaintResponseSheetState extends State<ComplaintResponseSheet> {
             ),
             const SizedBox(height: 16),
             const Text(
-              'Complaint Detail & Response',
+              'Detail & Tanggapan Keluhan',
               style: TextStyle(
                 fontFamily: 'Roboto',
                 fontSize: 20,
@@ -205,7 +207,7 @@ class _ComplaintResponseSheetState extends State<ComplaintResponseSheet> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    'Complaint information',
+                    'Informasi keluhan',
                     style: TextStyle(
                       fontFamily: 'Roboto',
                       fontSize: 15,
@@ -214,19 +216,19 @@ class _ComplaintResponseSheetState extends State<ComplaintResponseSheet> {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  _buildRow('Submitted', Formatters.formatDate(c.date)),
+                  _buildRow('Dikirim', Formatters.formatDate(c.date)),
                   const SizedBox(height: 8),
-                  _buildRow('Priority', c.priority.displayName),
+                  _buildRow('Prioritas', c.priority.displayName),
                   if (c.user != null) ...[
                     const SizedBox(height: 8),
-                    _buildRow('Tenant', c.user!.name),
+                    _buildRow('Penyewa', c.user!.name),
                   ],
                   const SizedBox(height: 8),
                   _buildRow(
-                    'Room',
+                    'Kamar',
                     c.room != null
-                        ? 'Room ${c.room!.roomNumber}'
-                        : 'Room #${c.roomId}',
+                        ? 'Kamar ${c.room!.roomNumber}'
+                        : 'Kamar #${c.roomId}',
                   ),
                   const SizedBox(height: 10),
                   const Divider(height: 1, color: AppTheme.borderLight),
@@ -245,7 +247,7 @@ class _ComplaintResponseSheetState extends State<ComplaintResponseSheet> {
             if (attachmentPath != null && attachmentPath.isNotEmpty) ...[
               const SizedBox(height: 16),
               const Text(
-                'Attachment',
+                'Lampiran',
                 style: TextStyle(
                   fontFamily: 'Roboto',
                   fontSize: 14,
@@ -266,7 +268,7 @@ class _ComplaintResponseSheetState extends State<ComplaintResponseSheet> {
               isExpanded: true,
               initialValue: _selectedStatus,
               decoration: InputDecoration(
-                labelText: 'Update Status',
+                labelText: 'Perbarui Status',
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(10),
                 ),
@@ -290,8 +292,8 @@ class _ComplaintResponseSheetState extends State<ComplaintResponseSheet> {
               controller: _responseCtrl,
               maxLines: 3,
               decoration: InputDecoration(
-                labelText: 'Response / Action taken',
-                hintText: 'e.g., Plumber has completed the repairs.',
+                labelText: 'Tanggapan / Tindakan yang dilakukan',
+                hintText: 'Contoh: Perbaikan saluran air telah selesai.',
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(10),
                 ),
@@ -320,7 +322,9 @@ class _ComplaintResponseSheetState extends State<ComplaintResponseSheet> {
                             ),
                           )
                         : const Icon(Icons.save_outlined, size: 18),
-                    label: Text(_isSaving ? 'Saving...' : 'Save Response'),
+                    label: Text(
+                      _isSaving ? 'Menyimpan...' : 'Simpan Tanggapan',
+                    ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppTheme.accentColor,
                       foregroundColor: Colors.white,

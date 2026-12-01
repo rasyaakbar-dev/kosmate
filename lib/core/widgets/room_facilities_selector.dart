@@ -37,7 +37,7 @@ class RoomFacilitiesSelector extends StatelessWidget {
             size: 18,
             color: selected ? AppTheme.accentColor : AppTheme.textMuted,
           ),
-          label: Text(facility),
+          label: Text(RoomFacilities.displayName(facility)),
           selected: selected,
           onSelected: (enabled) {
             final next = [...selectedFacilities];

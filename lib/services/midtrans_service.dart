@@ -28,7 +28,7 @@ class MidtransService {
             ? responseBody['error']?.toString()
             : null;
         throw ServiceException(
-          message ?? 'Payment operation failed (${response.status}).',
+          message ?? 'Pembayaran gagal (kode respons: ${response.status}).',
           code: response.status.toString(),
         );
       }
@@ -36,7 +36,7 @@ class MidtransService {
       rethrow;
     } catch (error) {
       throw ServiceException(
-        'Unable to complete the payment operation.',
+        'Pembayaran tidak dapat diproses. Silakan coba lagi.',
         cause: error,
       );
     }

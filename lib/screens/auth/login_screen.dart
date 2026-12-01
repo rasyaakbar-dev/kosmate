@@ -11,6 +11,8 @@ import '../owner/owner_main_screen.dart';
 import '../tenant/tenant_main_screen.dart';
 import 'register_screen.dart';
 
+import 'package:kosmate/core/errors/user_facing_error.dart';
+
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -86,7 +88,7 @@ class _LoginScreenState extends State<LoginScreen> {
         messenger.showSnackBar(
           const SnackBar(
             content: Text(
-              'Profile not found. Please contact support or retry.',
+              'Profil tidak ditemukan. Hubungi dukungan atau coba lagi.',
             ),
             backgroundColor: AppTheme.warningColor,
           ),
@@ -116,7 +118,7 @@ class _LoginScreenState extends State<LoginScreen> {
     } catch (e) {
       messenger.showSnackBar(
         SnackBar(
-          content: Text('Login failed: ${e.toString()}'),
+          content: Text('Gagal masuk. ${userFacingError(e)}'),
           backgroundColor: AppTheme.destructiveColor,
         ),
       );
@@ -211,7 +213,7 @@ class _LoginScreenState extends State<LoginScreen> {
               Icon(Icons.lock_reset_rounded, color: AppTheme.accentColor),
               SizedBox(width: 10),
               Text(
-                'Reset Password',
+                'Atur Ulang Kata Sandi',
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
               ),
             ],
@@ -223,7 +225,7 @@ class _LoginScreenState extends State<LoginScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'Enter your registered email address and we will send you a password reset link.',
+                  'Masukkan alamat email terdaftar Anda. Kami akan mengirimkan tautan untuk mengatur ulang kata sandi.',
                   style: TextStyle(fontSize: 13, color: AppTheme.textMuted),
                 ),
                 const SizedBox(height: 16),
@@ -232,16 +234,16 @@ class _LoginScreenState extends State<LoginScreen> {
                   keyboardType: TextInputType.emailAddress,
                   autofocus: true,
                   decoration: const InputDecoration(
-                    labelText: 'E-mail',
-                    hintText: 'name@example.com',
+                    labelText: 'Email',
+                    hintText: 'nama@contoh.com',
                     prefixIcon: Icon(Icons.email_outlined),
                   ),
                   validator: (val) {
                     if (val == null || val.trim().isEmpty) {
-                      return 'Please enter your email';
+                      return 'Silakan masukkan email Anda';
                     }
                     if (!val.contains('@')) {
-                      return 'Please enter a valid email address';
+                      return 'Masukkan alamat email yang valid';
                     }
                     return null;
                   },
@@ -277,7 +279,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         messenger.showSnackBar(
                           const SnackBar(
                             content: Text(
-                              'If an account exists for this email, a password reset link will be sent. Check your inbox and spam folder.',
+                              'Jika akun dengan email ini tersedia, tautan pengaturan ulang kata sandi akan dikirim. Periksa kotak masuk dan folder spam Anda.',
                             ),
                             backgroundColor: AppTheme.successColor,
                           ),
@@ -286,7 +288,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         setDialogState(() => isSubmitting = false);
                         messenger.showSnackBar(
                           SnackBar(
-                            content: Text('Failed: $e'),
+                            content: Text('Gagal. ${userFacingError(e)}'),
                             backgroundColor: AppTheme.destructiveColor,
                           ),
                         );
@@ -301,7 +303,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         color: Colors.white,
                       ),
                     )
-                  : const Text('Send Reset Link'),
+                  : const Text('Kirim Tautan Atur Ulang'),
             ),
           ],
         ),
@@ -330,7 +332,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           const Text(
-                            'Welcome Back',
+                            'Selamat Datang Kembali',
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               fontFamily: 'Roboto',
@@ -342,15 +344,15 @@ class _LoginScreenState extends State<LoginScreen> {
                           const SizedBox(height: 32),
                           _buildPrefixedInput(
                             controller: _emailController,
-                            label: 'E-mail',
+                            label: 'Email',
                             prefixIcon: Icons.account_circle_outlined,
                             keyboardType: TextInputType.emailAddress,
                             validator: (val) {
                               if (val == null || val.trim().isEmpty) {
-                                return 'Please enter your email';
+                                return 'Silakan masukkan email Anda';
                               }
                               if (!val.contains('@')) {
-                                return 'Please enter a valid email address';
+                                return 'Masukkan alamat email yang valid';
                               }
                               return null;
                             },
@@ -358,7 +360,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           const SizedBox(height: 18),
                           _buildPrefixedInput(
                             controller: _passwordController,
-                            label: 'Password',
+                            label: 'Kata Sandi',
                             prefixIcon: Icons.vpn_key_outlined,
                             obscureText: _obscurePassword,
                             suffixIcon: IconButton(
@@ -374,7 +376,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
                             validator: (val) {
                               if (val == null || val.isEmpty) {
-                                return 'Please enter your password';
+                                return 'Silakan masukkan kata sandi Anda';
                               }
                               return null;
                             },
@@ -415,7 +417,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                       ),
                                       const SizedBox(width: 8),
                                       const Text(
-                                        'Remember Me',
+                                        'Ingat Saya',
                                         style: TextStyle(
                                           fontFamily: 'Roboto',
                                           fontSize: 14,
@@ -451,7 +453,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
                                           Text(
-                                            'Login',
+                                            'Masuk',
                                             style: TextStyle(
                                               fontSize: 15,
                                               fontWeight: FontWeight.w600,
@@ -489,7 +491,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                   );
                                 },
                                 child: const Text(
-                                  'Register now',
+                                  'Daftar sekarang',
                                   style: TextStyle(
                                     fontFamily: 'Roboto',
                                     fontSize: 14,
@@ -507,7 +509,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 ),
                                 onPressed: _showForgotPasswordDialog,
                                 child: const Text(
-                                  'Forgot password?',
+                                  'Lupa kata sandi?',
                                   style: TextStyle(
                                     fontFamily: 'Roboto',
                                     fontSize: 14,

@@ -28,7 +28,7 @@ class _TenantMainScreenState extends State<TenantMainScreen> {
   Widget build(BuildContext context) {
     final screens = [
       TenantHomeTab(user: widget.user, onNavigateToTab: _navigateToTab),
-      TenantRoomsTab(user: widget.user),
+      TenantRoomTab(user: widget.user),
       TenantPaymentsTab(user: widget.user),
       ProfileScreen(user: widget.user),
     ];
@@ -36,13 +36,13 @@ class _TenantMainScreenState extends State<TenantMainScreen> {
     String appBarTitle;
     switch (_currentIndex) {
       case 1:
-        appBarTitle = 'Rooms';
+        appBarTitle = 'Kamar';
         break;
       case 2:
-        appBarTitle = 'Payments';
+        appBarTitle = 'Pembayaran';
         break;
       case 3:
-        appBarTitle = 'Profile';
+        appBarTitle = 'Profil';
         break;
       default:
         appBarTitle = 'KosMate';
@@ -58,22 +58,22 @@ class _TenantMainScreenState extends State<TenantMainScreen> {
           AppNavigationItem(
             icon: Icons.home_outlined,
             activeIcon: Icons.home,
-            label: 'Home',
+            label: 'Beranda',
           ),
           AppNavigationItem(
             icon: Icons.sensor_door_outlined,
             activeIcon: Icons.sensor_door,
-            label: 'Room',
+            label: 'Kamar',
           ),
           AppNavigationItem(
             icon: Icons.mail_outline_rounded,
             activeIcon: Icons.mail,
-            label: 'Payment',
+            label: 'Pembayaran',
           ),
           AppNavigationItem(
             icon: Icons.person_outline,
             activeIcon: Icons.person,
-            label: 'Profile',
+            label: 'Profil',
           ),
         ],
       ),

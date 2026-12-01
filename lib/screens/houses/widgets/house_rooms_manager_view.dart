@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/constants/room_types.dart';
 import '../../../core/di/service_locator.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/zoomable_image.dart';
@@ -9,13 +10,15 @@ import '../../../models/booking_model.dart';
 import '../../../models/house_model.dart';
 import '../../../models/room_model.dart';
 
-class HouseRoomsManagerView extends StatefulWidget {
+import 'package:kosmate/core/errors/user_facing_error.dart';
+
+class HouseRoomManagerView extends StatefulWidget {
   final int? filterOwnerId;
   final String title;
   final String subtitle;
   final String searchHint;
   final String emptyHousesSubtitle;
-  final String emptyRoomsSubtitle;
+  final String emptyRoomSubtitle;
   final bool showOwnerInfo;
   final Future<({bool changed, HouseModel? selectHouse})> Function(
     BuildContext context,
@@ -28,14 +31,14 @@ class HouseRoomsManagerView extends StatefulWidget {
   final Future<bool> Function(BuildContext context, RoomModel room) onEditRoom;
   final Future<bool> Function(BuildContext context, RoomModel room)? onRoomTap;
 
-  const HouseRoomsManagerView({
+  const HouseRoomManagerView({
     super.key,
     this.filterOwnerId,
     required this.title,
     required this.subtitle,
     required this.searchHint,
     required this.emptyHousesSubtitle,
-    required this.emptyRoomsSubtitle,
+    required this.emptyRoomSubtitle,
     this.showOwnerInfo = false,
     required this.onAddHouse,
     required this.onEditHouse,
@@ -45,16 +48,16 @@ class HouseRoomsManagerView extends StatefulWidget {
   });
 
   @override
-  State<HouseRoomsManagerView> createState() => _HouseRoomsManagerViewState();
+  State<HouseRoomManagerView> createState() => _HouseRoomManagerViewState();
 }
 
-class _HouseRoomsManagerViewState extends State<HouseRoomsManagerView> {
+class _HouseRoomManagerViewState extends State<HouseRoomManagerView> {
   final _roomService = sl.room;
   final _houseService = sl.house;
   final _searchController = TextEditingController();
 
   List<HouseModel> _houses = [];
-  Map<int, List<RoomModel>> _houseRooms = {};
+  Map<int, List<RoomModel>> _houseRoom = {};
   final Map<int, String> _roomTenants = {};
 
   HouseModel? _selectedHouse;
@@ -91,18 +94,18 @@ class _HouseRoomsManagerViewState extends State<HouseRoomsManagerView> {
       _houses = houses;
 
       final Map<int, List<RoomModel>> roomMap = {};
-      final List<RoomModel> allRooms = [];
+      final List<RoomModel> allRoom = [];
 
       for (final h in houses) {
-        final rooms = await _roomService.getRooms(houseId: h.houseId);
+        final rooms = await _roomService.getRoom(houseId: h.houseId);
         roomMap[h.houseId] = rooms;
-        allRooms.addAll(rooms);
+        allRoom.addAll(rooms);
       }
-      _houseRooms = roomMap;
+      _houseRoom = roomMap;
 
-      if (allRooms.isNotEmpty) {
+      if (allRoom.isNotEmpty) {
         try {
-          final roomIds = allRooms.map((r) => r.roomId).toList();
+          final roomIds = allRoom.map((r) => r.roomId).toList();
           final bookings = await sl.booking.getBookingsByRoomIds(
             roomIds,
             status: BookingStatus.approved,
@@ -155,15 +158,15 @@ class _HouseRoomsManagerViewState extends State<HouseRoomsManagerView> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Delete Boarding House'),
+        title: const Text('Hapus Rumah Kos'),
         content: Text(
-          'Are you sure you want to delete "${house.houseName}"?\n\n'
-          'All rooms in this house will also be deleted.',
+          'Apakah Anda yakin ingin menghapus "${house.houseName}"?\n\n'
+          'Seluruh kamar di rumah kos ini juga akan dihapus.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
+            child: const Text('Batal'),
           ),
           ElevatedButton.icon(
             style: ElevatedButton.styleFrom(
@@ -172,7 +175,7 @@ class _HouseRoomsManagerViewState extends State<HouseRoomsManagerView> {
             ),
             onPressed: () => Navigator.pop(ctx, true),
             icon: const Icon(Icons.delete_outline, size: 18),
-            label: const Text('Delete'),
+            label: const Text('Hapus'),
           ),
         ],
       ),
@@ -188,7 +191,7 @@ class _HouseRoomsManagerViewState extends State<HouseRoomsManagerView> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text('Boarding house deleted successfully.'),
+              content: Text('Rumah kos berhasil dihapus.'),
               backgroundColor: AppTheme.successColor,
             ),
           );
@@ -197,7 +200,7 @@ class _HouseRoomsManagerViewState extends State<HouseRoomsManagerView> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Failed to delete house: $e'),
+              content: Text('Gagal menghapus rumah kos. ${userFacingError(e)}'),
               backgroundColor: AppTheme.destructiveColor,
             ),
           );
@@ -238,14 +241,14 @@ class _HouseRoomsManagerViewState extends State<HouseRoomsManagerView> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Delete Room'),
+        title: const Text('Hapus Kamar'),
         content: Text(
-          'Are you sure you want to delete Room ${room.roomNumber}? This cannot be undone.',
+          'Apakah Anda yakin ingin menghapus kamar ${room.roomNumber}? Tindakan ini tidak dapat dibatalkan.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
+            child: const Text('Batal'),
           ),
           ElevatedButton.icon(
             style: ElevatedButton.styleFrom(
@@ -254,7 +257,7 @@ class _HouseRoomsManagerViewState extends State<HouseRoomsManagerView> {
             ),
             onPressed: () => Navigator.pop(ctx, true),
             icon: const Icon(Icons.delete_outline, size: 18),
-            label: const Text('Delete'),
+            label: const Text('Hapus'),
           ),
         ],
       ),
@@ -267,7 +270,7 @@ class _HouseRoomsManagerViewState extends State<HouseRoomsManagerView> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text('Room deleted successfully.'),
+              content: Text('Kamar berhasil dihapus.'),
               backgroundColor: AppTheme.successColor,
             ),
           );
@@ -276,7 +279,7 @@ class _HouseRoomsManagerViewState extends State<HouseRoomsManagerView> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Failed to delete room: $e'),
+              content: Text('Gagal menghapus kamar. ${userFacingError(e)}'),
               backgroundColor: AppTheme.destructiveColor,
             ),
           );
@@ -295,7 +298,7 @@ class _HouseRoomsManagerViewState extends State<HouseRoomsManagerView> {
       onRefresh: _loadData,
       child: _selectedHouse == null
           ? _buildHouseDirectoryView()
-          : _buildHouseRoomsView(),
+          : _buildHouseRoomView(),
     );
   }
 
@@ -303,31 +306,31 @@ class _HouseRoomsManagerViewState extends State<HouseRoomsManagerView> {
     final sortOptions = [
       KosMateSortOption<HouseModel>(
         id: 'name_asc',
-        label: 'Name (A–Z)',
+        label: 'Nama (A–Z)',
         comparator: (a, b) =>
             a.houseName.toLowerCase().compareTo(b.houseName.toLowerCase()),
       ),
       KosMateSortOption<HouseModel>(
         id: 'name_desc',
-        label: 'Name (Z–A)',
+        label: 'Nama (Z–A)',
         comparator: (a, b) =>
             b.houseName.toLowerCase().compareTo(a.houseName.toLowerCase()),
       ),
       KosMateSortOption<HouseModel>(
         id: 'rooms_desc',
-        label: 'Most Rooms',
-        comparator: (a, b) => (_houseRooms[b.houseId]?.length ?? 0).compareTo(
-          _houseRooms[a.houseId]?.length ?? 0,
+        label: 'Kamar Terbanyak',
+        comparator: (a, b) => (_houseRoom[b.houseId]?.length ?? 0).compareTo(
+          _houseRoom[a.houseId]?.length ?? 0,
         ),
       ),
       KosMateSortOption<HouseModel>(
         id: 'avail_desc',
-        label: 'Most Available',
+        label: 'Paling Banyak Tersedia',
         comparator: (a, b) {
-          final aAvail = (_houseRooms[a.houseId] ?? [])
+          final aAvail = (_houseRoom[a.houseId] ?? [])
               .where((r) => r.status == RoomStatus.available)
               .length;
-          final bAvail = (_houseRooms[b.houseId] ?? [])
+          final bAvail = (_houseRoom[b.houseId] ?? [])
               .where((r) => r.status == RoomStatus.available)
               .length;
           return bAvail.compareTo(aAvail);
@@ -335,15 +338,15 @@ class _HouseRoomsManagerViewState extends State<HouseRoomsManagerView> {
       ),
       KosMateSortOption<HouseModel>(
         id: 'newest',
-        label: 'Newest',
+        label: 'Terbaru',
         comparator: (a, b) => b.houseId.compareTo(a.houseId),
       ),
     ];
 
     final filteredHouses = _houses.where((h) {
-      final rooms = _houseRooms[h.houseId] ?? [];
+      final rooms = _houseRoom[h.houseId] ?? [];
       final avail = rooms.where((r) => r.status == RoomStatus.available).length;
-      if (_houseFilter == 'Has Available' && avail == 0) return false;
+      if (_houseFilter == 'Memiliki Kamar Tersedia' && avail == 0) return false;
       if (_houseFilter == 'Full' && avail > 0) return false;
 
       if (_searchQuery.isEmpty) return true;
@@ -411,7 +414,7 @@ class _HouseRoomsManagerViewState extends State<HouseRoomsManagerView> {
                     const SizedBox(width: 12),
                     KosMateHeaderActionButton(
                       icon: Icons.add,
-                      label: 'Add House',
+                      label: 'Tambah Rumah Kos',
                       onPressed: _handleAddHouse,
                     ),
                   ],
@@ -427,7 +430,11 @@ class _HouseRoomsManagerViewState extends State<HouseRoomsManagerView> {
                 ),
                 const SizedBox(height: 10),
                 KosMateFilterSortBar<HouseModel>(
-                  filterOptions: const ['All', 'Has Available', 'Full'],
+                  filterOptions: const [
+                    'All',
+                    'Memiliki Kamar Tersedia',
+                    'Full',
+                  ],
                   selectedFilter: _houseFilter,
                   onFilterChanged: (val) => setState(() {
                     _houseFilter = val;
@@ -440,7 +447,7 @@ class _HouseRoomsManagerViewState extends State<HouseRoomsManagerView> {
                     _housePage = 1;
                   }),
                   totalCount: filteredHouses.length,
-                  itemLabel: filteredHouses.length == 1 ? 'house' : 'houses',
+                  itemLabel: 'rumah kos',
                 ),
                 const SizedBox(height: 14),
                 if (_houses.isEmpty)
@@ -450,7 +457,7 @@ class _HouseRoomsManagerViewState extends State<HouseRoomsManagerView> {
                     padding: EdgeInsets.symmetric(vertical: 40),
                     child: Center(
                       child: Text(
-                        'No boarding houses match your search or filter.',
+                        'Tidak ada rumah kos yang sesuai dengan pencarian atau filter Anda.',
                         style: TextStyle(
                           color: AppTheme.textMuted,
                           fontSize: 14,
@@ -465,7 +472,7 @@ class _HouseRoomsManagerViewState extends State<HouseRoomsManagerView> {
                     itemCount: paged.pageItems.length,
                     itemBuilder: (context, idx) {
                       final house = paged.pageItems[idx];
-                      final rooms = _houseRooms[house.houseId] ?? [];
+                      final rooms = _houseRoom[house.houseId] ?? [];
                       return _buildHouseCard(
                         house: house,
                         totalCount: rooms.length,
@@ -616,7 +623,7 @@ class _HouseRoomsManagerViewState extends State<HouseRoomsManagerView> {
                                       color: AppTheme.primaryColor,
                                     ),
                                     SizedBox(width: 8),
-                                    Text('Edit House'),
+                                    Text('Ubah Rumah Kos'),
                                   ],
                                 ),
                               ),
@@ -631,7 +638,7 @@ class _HouseRoomsManagerViewState extends State<HouseRoomsManagerView> {
                                     ),
                                     SizedBox(width: 8),
                                     Text(
-                                      'Delete House',
+                                      'Hapus Rumah Kos',
                                       style: TextStyle(
                                         color: AppTheme.destructiveColor,
                                       ),
@@ -655,7 +662,7 @@ class _HouseRoomsManagerViewState extends State<HouseRoomsManagerView> {
                             const SizedBox(width: 4),
                             Expanded(
                               child: Text(
-                                'Owner: ${house.owner!.name}',
+                                'Pemilik: ${house.owner!.name}',
                                 style: const TextStyle(
                                   fontFamily: 'Roboto',
                                   fontSize: 11,
@@ -698,17 +705,17 @@ class _HouseRoomsManagerViewState extends State<HouseRoomsManagerView> {
                         runSpacing: 6,
                         children: [
                           _buildPillBadge(
-                            label: '$totalCount Rooms',
+                            label: '$totalCount kamar',
                             bgColor: AppTheme.surfaceLight,
                             textColor: AppTheme.primaryColor,
                           ),
                           _buildPillBadge(
-                            label: '$availableCount Available',
+                            label: '$availableCount Tersedia',
                             bgColor: AppTheme.successLight,
                             textColor: AppTheme.successColor,
                           ),
                           _buildPillBadge(
-                            label: '$occupiedCount Occupied',
+                            label: '$occupiedCount Terisi',
                             bgColor: AppTheme.primaryLight,
                             textColor: AppTheme.primaryColor,
                           ),
@@ -745,7 +752,7 @@ class _HouseRoomsManagerViewState extends State<HouseRoomsManagerView> {
             ),
             const SizedBox(height: 16),
             const Text(
-              'No Boarding Houses Yet',
+              'Belum Ada Rumah Kos',
               style: TextStyle(
                 fontFamily: 'Roboto',
                 fontSize: 18,
@@ -763,7 +770,7 @@ class _HouseRoomsManagerViewState extends State<HouseRoomsManagerView> {
             ElevatedButton.icon(
               onPressed: _handleAddHouse,
               icon: const Icon(Icons.add),
-              label: const Text('Add Boarding House'),
+              label: const Text('Tambah Rumah Kos'),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppTheme.accentColor,
                 foregroundColor: Colors.white,
@@ -782,25 +789,25 @@ class _HouseRoomsManagerViewState extends State<HouseRoomsManagerView> {
     );
   }
 
-  Widget _buildHouseRoomsView() {
+  Widget _buildHouseRoomView() {
     final house = _selectedHouse!;
-    final rooms = _houseRooms[house.houseId] ?? [];
+    final rooms = _houseRoom[house.houseId] ?? [];
 
     final roomSortOptions = [
       KosMateSortOption<RoomModel>(
         id: 'room_asc',
-        label: 'Room # (A–Z)',
+        label: 'Kamar # (A–Z)',
         comparator: (a, b) =>
             a.roomNumber.toLowerCase().compareTo(b.roomNumber.toLowerCase()),
       ),
       KosMateSortOption<RoomModel>(
         id: 'price_asc',
-        label: 'Price: Low to High',
+        label: 'Harga: Terendah ke Tertinggi',
         comparator: (a, b) => a.price.compareTo(b.price),
       ),
       KosMateSortOption<RoomModel>(
         id: 'price_desc',
-        label: 'Price: High to Low',
+        label: 'Harga: Tertinggi ke Terendah',
         comparator: (a, b) => b.price.compareTo(a.price),
       ),
       KosMateSortOption<RoomModel>(
@@ -810,13 +817,13 @@ class _HouseRoomsManagerViewState extends State<HouseRoomsManagerView> {
       ),
     ];
 
-    final filteredRooms = rooms.where((r) {
+    final filteredRoom = rooms.where((r) {
       if (_selectedStatusFilter != 'All') {
-        if (_selectedStatusFilter == 'Available' &&
+        if (_selectedStatusFilter == 'Tersedia' &&
             r.status != RoomStatus.available) {
           return false;
         }
-        if (_selectedStatusFilter == 'Occupied' &&
+        if (_selectedStatusFilter == 'Terisi' &&
             r.status != RoomStatus.occupied) {
           return false;
         }
@@ -840,9 +847,9 @@ class _HouseRoomsManagerViewState extends State<HouseRoomsManagerView> {
       (s) => s.id == _roomSortId,
       orElse: () => roomSortOptions.first,
     );
-    filteredRooms.sort(selectedSort.comparator);
+    filteredRoom.sort(selectedSort.comparator);
 
-    final paged = paginateList(filteredRooms, _roomPage, _roomPageSize);
+    final paged = paginateList(filteredRoom, _roomPage, _roomPageSize);
 
     final totalCount = rooms.length;
     final availableCount = rooms
@@ -880,7 +887,7 @@ class _HouseRoomsManagerViewState extends State<HouseRoomsManagerView> {
                         Icons.arrow_back,
                         color: AppTheme.foregroundColor,
                       ),
-                      tooltip: 'Back to houses',
+                      tooltip: 'Kembali ke daftar rumah kos',
                     ),
                     const SizedBox(width: 8),
                     Expanded(
@@ -914,7 +921,7 @@ class _HouseRoomsManagerViewState extends State<HouseRoomsManagerView> {
                     const SizedBox(width: 8),
                     KosMateHeaderActionButton(
                       icon: Icons.add,
-                      label: 'Add Room',
+                      label: 'Tambah Kamar',
                       onPressed: () => _handleAddRoom(house.houseId),
                     ),
                   ],
@@ -943,7 +950,7 @@ class _HouseRoomsManagerViewState extends State<HouseRoomsManagerView> {
                         color: AppTheme.borderMedium,
                       ),
                       _buildStatPill(
-                        'Available',
+                        'Tersedia',
                         '$availableCount',
                         AppTheme.successColor,
                       ),
@@ -953,7 +960,7 @@ class _HouseRoomsManagerViewState extends State<HouseRoomsManagerView> {
                         color: AppTheme.borderMedium,
                       ),
                       _buildStatPill(
-                        'Occupied',
+                        'Terisi',
                         '$occupiedCount',
                         AppTheme.accentColor,
                       ),
@@ -963,7 +970,7 @@ class _HouseRoomsManagerViewState extends State<HouseRoomsManagerView> {
                 const SizedBox(height: 14),
                 KosMateSearchField(
                   controller: _searchController,
-                  hintText: 'Search room number, type, or tenant...',
+                  hintText: 'Cari nomor kamar, tipe, atau penyewa...',
                   onChanged: (val) => setState(() {
                     _searchQuery = val.trim();
                     _roomPage = 1;
@@ -973,8 +980,8 @@ class _HouseRoomsManagerViewState extends State<HouseRoomsManagerView> {
                 KosMateFilterSortBar<RoomModel>(
                   filterOptions: const [
                     'All',
-                    'Available',
-                    'Occupied',
+                    'Tersedia',
+                    'Terisi',
                     'Maintenance',
                   ],
                   selectedFilter: _selectedStatusFilter,
@@ -988,8 +995,8 @@ class _HouseRoomsManagerViewState extends State<HouseRoomsManagerView> {
                     _roomSortId = val;
                     _roomPage = 1;
                   }),
-                  totalCount: filteredRooms.length,
-                  itemLabel: filteredRooms.length == 1 ? 'room' : 'rooms',
+                  totalCount: filteredRoom.length,
+                  itemLabel: 'kamar',
                 ),
                 const SizedBox(height: 14),
                 if (rooms.isEmpty)
@@ -1005,7 +1012,7 @@ class _HouseRoomsManagerViewState extends State<HouseRoomsManagerView> {
                           ),
                           const SizedBox(height: 12),
                           const Text(
-                            'No rooms in this boarding house yet.',
+                            'Belum ada kamar di rumah kos ini.',
                             style: TextStyle(
                               fontFamily: 'Roboto',
                               fontSize: 15,
@@ -1015,7 +1022,7 @@ class _HouseRoomsManagerViewState extends State<HouseRoomsManagerView> {
                           ),
                           const SizedBox(height: 6),
                           Text(
-                            widget.emptyRoomsSubtitle,
+                            widget.emptyRoomSubtitle,
                             style: const TextStyle(
                               fontSize: 12,
                               color: AppTheme.textMuted,
@@ -1025,7 +1032,7 @@ class _HouseRoomsManagerViewState extends State<HouseRoomsManagerView> {
                           ElevatedButton.icon(
                             onPressed: () => _handleAddRoom(house.houseId),
                             icon: const Icon(Icons.add),
-                            label: const Text('Add First Room'),
+                            label: const Text('Tambah Kamar Pertama'),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: AppTheme.accentColor,
                               foregroundColor: Colors.white,
@@ -1035,12 +1042,12 @@ class _HouseRoomsManagerViewState extends State<HouseRoomsManagerView> {
                       ),
                     ),
                   )
-                else if (filteredRooms.isEmpty)
+                else if (filteredRoom.isEmpty)
                   const Padding(
                     padding: EdgeInsets.symmetric(vertical: 40),
                     child: Center(
                       child: Text(
-                        'No rooms match your filter.',
+                        'Tidak ada kamar yang sesuai dengan filter.',
                         style: TextStyle(
                           color: AppTheme.textMuted,
                           fontSize: 14,
@@ -1065,13 +1072,13 @@ class _HouseRoomsManagerViewState extends State<HouseRoomsManagerView> {
             ),
           ),
         ),
-        if (rooms.isNotEmpty && filteredRooms.isNotEmpty)
+        if (rooms.isNotEmpty && filteredRoom.isNotEmpty)
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
             child: KosMatePaginationBar(
               currentPage: paged.safePage,
               totalPages: paged.totalPages,
-              totalItems: filteredRooms.length,
+              totalItems: filteredRoom.length,
               startIndex: paged.startIndex,
               endIndex: paged.endIndex,
               pageSize: _roomPageSize,
@@ -1187,7 +1194,7 @@ class _HouseRoomsManagerViewState extends State<HouseRoomsManagerView> {
                       ),
                       const SizedBox(height: 3),
                       Text(
-                        room.roomType,
+                        RoomTypes.displayName(room.roomType),
                         style: const TextStyle(
                           fontSize: 12,
                           color: AppTheme.textMuted,
@@ -1199,7 +1206,7 @@ class _HouseRoomsManagerViewState extends State<HouseRoomsManagerView> {
                         children: [
                           Flexible(
                             child: Text(
-                              '${Formatters.formatCurrency(room.price)} / mo',
+                              '${Formatters.formatCurrency(room.price)} / bulan',
                               style: const TextStyle(
                                 fontFamily: 'Roboto',
                                 fontSize: 13,
@@ -1271,7 +1278,7 @@ class _HouseRoomsManagerViewState extends State<HouseRoomsManagerView> {
                               color: AppTheme.accentColor,
                             ),
                             SizedBox(width: 8),
-                            Text('View Details'),
+                            Text('Lihat Detail'),
                           ],
                         ),
                       ),
@@ -1285,7 +1292,7 @@ class _HouseRoomsManagerViewState extends State<HouseRoomsManagerView> {
                             color: AppTheme.primaryColor,
                           ),
                           SizedBox(width: 8),
-                          Text('Edit Room'),
+                          Text('Ubah Kamar'),
                         ],
                       ),
                     ),
@@ -1300,7 +1307,7 @@ class _HouseRoomsManagerViewState extends State<HouseRoomsManagerView> {
                           ),
                           SizedBox(width: 8),
                           Text(
-                            'Delete Room',
+                            'Hapus Kamar',
                             style: TextStyle(color: AppTheme.destructiveColor),
                           ),
                         ],
