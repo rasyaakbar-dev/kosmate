@@ -34,12 +34,7 @@ class RoomFormScreen extends StatelessWidget {
         initialHouseId: houseId,
         ownerId: ownerId,
         roomTypeLabel: 'Room Type',
-        roomTypeOptions: const [
-          'Standard',
-          'Deluxe',
-          'VIP',
-          'Studio',
-        ],
+        roomTypeOptions: const ['Standard', 'Deluxe', 'VIP', 'Studio'],
         onCreateHouse: (ctx) => Navigator.push<HouseModel>(
           ctx,
           MaterialPageRoute(builder: (_) => HouseFormScreen(ownerId: ownerId)),

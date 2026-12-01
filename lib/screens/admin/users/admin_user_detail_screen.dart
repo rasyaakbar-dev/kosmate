@@ -429,8 +429,7 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen> {
                       const SizedBox(height: 10),
                       if (visibleBookings.isEmpty)
                         const UserDetailEmptyTile(
-                          text:
-                              'No active room assignment or pending booking requests.',
+                          text: 'No active room assignment or pending booking requests.',
                         )
                       else
                         ...visibleBookings.map(

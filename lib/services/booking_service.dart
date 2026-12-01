@@ -244,7 +244,12 @@ class BookingService {
     List<PaymentModel> payments, {
     DateTime? now,
   }) {
-    final currentDate = now ?? DateTime.now();
+    // PostgreSQL evaluates the authoritative policy using the UTC calendar
+    // date. Use the same calendar date here so the explanation shown in the
+    // app does not disagree with the booking update trigger near midnight.
+    // An injected local DateTime is treated as a date in tests/callers; only
+    // the live clock is converted to UTC.
+    final currentDate = now ?? DateTime.now().toUtc();
     final today = DateTime(
       currentDate.year,
       currentDate.month,

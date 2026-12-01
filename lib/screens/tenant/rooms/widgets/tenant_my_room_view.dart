@@ -104,7 +104,40 @@ class _TenantMyRoomViewState extends State<TenantMyRoomView> {
   @override
   Widget build(BuildContext context) {
     final booking = widget.booking;
-    final room = booking.room!;
+    final room = booking.room;
+    if (room == null) {
+      return RefreshIndicator(
+        onRefresh: widget.onRefresh,
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.all(24),
+          children: [
+            const SizedBox(height: 72),
+            const Icon(
+              Icons.meeting_room_outlined,
+              size: 56,
+              color: AppTheme.textMuted,
+            ),
+            const SizedBox(height: 16),
+            const Text(
+              'Room details are unavailable',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+                color: AppTheme.foregroundColor,
+              ),
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'Pull down to refresh. If the problem continues, contact the house owner.',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: AppTheme.textMuted, height: 1.4),
+            ),
+          ],
+        ),
+      );
+    }
     final house = room.house;
     final requestId = 'KM-RR-${booking.bookingId.toString().padLeft(4, '0')}';
 

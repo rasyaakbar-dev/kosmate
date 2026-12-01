@@ -23,12 +23,7 @@ class AdminRoomFormScreen extends StatelessWidget {
         room: room,
         initialHouseId: initialHouseId,
         roomTypeLabel: 'Room Type',
-        roomTypeOptions: const [
-          'Standard',
-          'Deluxe',
-          'VIP',
-          'Studio',
-        ],
+        roomTypeOptions: const ['Standard', 'Deluxe', 'VIP', 'Studio'],
         onSaved: (_) => Navigator.pop(context, true),
       ),
     );

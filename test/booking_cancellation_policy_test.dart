@@ -77,4 +77,37 @@ void main() {
 
     expect(result.allowed, isTrue);
   });
+
+  test('first-month rule ends exactly 30 days after the request date', () {
+    final day29 = BookingService.evaluateCancellationEligibility(
+      booking,
+      const [],
+      now: DateTime(2026, 3, 30),
+    );
+    final day30 = BookingService.evaluateCancellationEligibility(
+      booking,
+      const [],
+      now: DateTime(2026, 3, 31),
+    );
+
+    expect(day29.allowed, isFalse);
+    expect(day30.allowed, isTrue);
+  });
+
+  test('month-end restriction includes 14 remaining days, excludes 6', () {
+    final laterBooking = booking.copyWith(requestDate: DateTime(2026, 1, 1));
+    final atFourteenDays = BookingService.evaluateCancellationEligibility(
+      laterBooking,
+      const [],
+      now: DateTime(2026, 4, 16),
+    );
+    final atSixDays = BookingService.evaluateCancellationEligibility(
+      laterBooking,
+      const [],
+      now: DateTime(2026, 4, 24),
+    );
+
+    expect(atFourteenDays.allowed, isFalse);
+    expect(atSixDays.allowed, isTrue);
+  });
 }
