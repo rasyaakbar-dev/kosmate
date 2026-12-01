@@ -516,7 +516,7 @@ class _OwnerManagementHubTabState extends State<OwnerManagementHubTab> {
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Text(
-                '${_pendingBookings.length} Action Needed',
+                '${_pendingBookings.length} Aksi Dibutuhkan',
                 style: const TextStyle(
                   fontFamily: 'Roboto',
                   fontSize: 12,
