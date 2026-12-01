@@ -194,7 +194,7 @@ class _HouseDetailScreenState extends State<HouseDetailScreen> {
                   controller: typeCtrl,
                   decoration: const InputDecoration(
                     labelText: 'Tipe Kamar *',
-                    hintText: 'Contoh: Deluxe, Standar, Single',
+                    hintText: 'Contoh: Deluks, Standar, Tunggal',
                   ),
                 ),
                 const SizedBox(height: 12),

@@ -55,7 +55,7 @@ class TermsOfServiceDialog extends StatelessWidget {
               ),
               const SizedBox(height: 6),
               const Text(
-                'Terakhir diperbarui: November 2026',
+                'Terakhir diperbarui: Desember 2026',
                 style: TextStyle(
                   fontFamily: 'Roboto',
                   fontSize: 12,
@@ -83,23 +83,25 @@ class TermsOfServiceDialog extends StatelessWidget {
                       _buildSectionBody(
                         '• Pengguna wajib memberikan informasi pendaftaran yang akurat, terkini, dan lengkap, termasuk nama sesuai identitas, nomor telepon yang valid, dan alamat email.\n'
                         '• Anda bertanggung jawab menjaga kerahasiaan informasi login dan seluruh aktivitas pada akun Anda.\n'
-                        '• Pemilik wajib memiliki hak yang sah untuk mengelola dan menyewakan rumah kos yang didaftarkan.',
+                        '• Pemilik wajib memiliki hak yang sah untuk mengelola dan menyewakan rumah kos yang didaftarkan, serta memastikan informasi kamar, harga, ketersediaan, dan peraturan yang dicantumkan akurat.',
                       ),
                       const SizedBox(height: 16),
 
                       _buildSectionTitle('3. Pemesanan dan Hunian'),
                       _buildSectionBody(
-                        '• Permintaan pemesanan kamar harus dikonfirmasi dan disetujui oleh pemilik rumah kos.\n'
-                        '• Pemesanan yang disetujui merupakan perjanjian sewa yang mengikat selama jangka waktu yang dipilih.\n'
-                        '• Status hunian kamar akan diperbarui secara otomatis setelah permintaan pemesanan disetujui.',
+                        '• Permintaan pemesanan belum menjadi pemesanan aktif sampai disetujui oleh pemilik. Penyewa dapat membatalkan permintaan yang masih menunggu persetujuan.\n'
+                        '• Setelah pemesanan disetujui, kamar ditandai terisi dan tagihan sewa dibuat. Jatuh tempo yang tercantum pada tagihan adalah acuan pembayaran. Untuk pemesanan baru, tagihan pertama dijadwalkan jatuh tempo 30 hari setelah persetujuan; tagihan berikutnya dijadwalkan bulanan.\n'
+                        '• Untuk membatalkan pemesanan yang telah disetujui dalam 30 hari pertama sejak tanggal permintaan, tagihan pertama harus berstatus lunas.\n'
+                        '• Setelah 30 hari pertama, apabila pembatalan dilakukan saat tersisa 7–14 hari sampai akhir bulan, tagihan bulan berjalan harus berstatus lunas. Di luar periode tersebut, aplikasi tidak mensyaratkan pelunasan tagihan bulan berjalan untuk mengajukan pembatalan.\n'
+                        '• Pembatalan menghentikan penjadwalan tagihan bulanan berikutnya, tetapi tidak menghapus tagihan yang sudah terbit atau memproses pengembalian dana secara otomatis. Pengembalian dana, jika berlaku, perlu disepakati dengan pemilik dan mengikuti ketentuan penyedia pembayaran.',
                       ),
                       const SizedBox(height: 16),
 
                       _buildSectionTitle('4. Pembayaran dan Tagihan'),
                       _buildSectionBody(
-                        '• Pembayaran diproses dengan aman melalui gerbang pembayaran terintegrasi, termasuk Midtrans Core API dan dompet digital yang didukung.\n'
-                        '• Penyewa wajib melunasi tagihan paling lambat pada tanggal jatuh tempo.\n'
-                        '• Keterlambatan atau tagihan yang belum dibayar dapat dikenai denda atau berakibat pada pengakhiran perjanjian sewa sesuai peraturan rumah kos.',
+                        '• Jumlah dan tanggal jatuh tempo pembayaran tercantum pada setiap tagihan. Penyewa wajib membayar paling lambat pada tanggal tersebut melalui metode yang tersedia di aplikasi.\n'
+                        '• Jika pembayaran dilakukan melalui penyedia pembayaran seperti Midtrans, transaksi juga tunduk pada ketentuan penyedia tersebut. Jika bukti pembayaran diunggah, tagihan baru berstatus lunas setelah pembayaran diverifikasi dan statusnya diperbarui oleh pemilik atau administrator.\n'
+                        '• Tagihan yang belum lunas setelah tanggal jatuh tempo dapat ditandai terlambat oleh aplikasi. Aplikasi tidak menghitung denda keterlambatan secara otomatis. Denda atau konsekuensi lain hanya berlaku jika disepakati secara terpisah dengan pemilik dan sesuai ketentuan yang berlaku.',
                       ),
                       const SizedBox(height: 16),
 
@@ -108,14 +110,22 @@ class TermsOfServiceDialog extends StatelessWidget {
                       ),
                       _buildSectionBody(
                         '• Penyewa wajib mematuhi peraturan rumah kos, jam malam, dan ketentuan area bersama.\n'
-                        '• Masalah perbaikan atau perselisihan hendaknya segera dilaporkan melalui fitur Keluhan KosMate.\n'
-                        '• Pemilik wajib meninjau dan menanggapi keluhan penyewa dalam waktu yang wajar.',
+                        '• Masalah perbaikan atau perselisihan dapat dilaporkan melalui fitur Keluhan KosMate. Pengguna dapat melihat status dan tanggapan yang dicatat di aplikasi.\n'
+                        '• Fitur keluhan membantu komunikasi antara penyewa dan pemilik, tetapi tidak menjamin waktu tanggapan atau penyelesaian tertentu.',
                       ),
                       const SizedBox(height: 16),
 
                       _buildSectionTitle('6. Privasi dan Perlindungan Data'),
                       _buildSectionBody(
-                        'Privasi Anda sangat penting bagi kami. Data pribadi dan dokumen yang diunggah dienkripsi dan dikelola sesuai standar keamanan modern serta kebijakan Keamanan Tingkat Baris (RLS) PostgreSQL.',
+                        '• KosMate memproses informasi akun, rumah dan kamar, pemesanan, tagihan, keluhan, serta file yang Anda unggah untuk menyediakan fitur aplikasi. Akses ke data akun dan transaksi di aplikasi dibatasi sesuai peran pengguna.\n'
+                        '• Foto profil, rumah, kamar, bukti pembayaran, dan lampiran keluhan yang diunggah dapat diakses oleh siapa pun yang memiliki tautan file. Jangan mengunggah informasi sensitif yang tidak diperlukan.\n'
+                        '• Saat Anda menggunakan pembayaran melalui penyedia pihak ketiga, informasi transaksi yang diperlukan akan diproses oleh penyedia tersebut sesuai kebijakan privasinya. KosMate tidak menyatakan bahwa seluruh data atau file dienkripsi secara end-to-end.',
+                      ),
+                      const SizedBox(height: 16),
+
+                      _buildSectionTitle('7. Penghapusan Akun'),
+                      _buildSectionBody(
+                        'Penghapusan akun menghapus profil dan data terkait yang dikelola aplikasi, lalu mengakhiri sesi Anda. File yang disimpan terpisah, data yang telah diproses penyedia pembayaran, atau salinan yang wajib disimpan berdasarkan ketentuan hukum dapat tetap tersimpan sesuai kebijakan penyimpanan masing-masing.',
                       ),
                     ],
                   ),

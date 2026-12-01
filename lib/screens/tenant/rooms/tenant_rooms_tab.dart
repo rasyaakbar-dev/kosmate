@@ -422,7 +422,7 @@ class _TenantRoomTabState extends State<TenantRoomTab> {
           tilePadding: EdgeInsets.zero,
           title: Text(
             _selectedFacilities.isEmpty
-                ? 'Filter berdasarkan fasilitas'
+                ? 'Saring berdasarkan fasilitas'
                 : 'Fasilitas (${_selectedFacilities.length} dipilih)',
             style: const TextStyle(
               fontSize: 14,
@@ -888,8 +888,8 @@ class _TenantRoomTabState extends State<TenantRoomTab> {
                       tilePadding: EdgeInsets.zero,
                       title: Text(
                         hasHouseRoomFilters
-                            ? 'Filter kamar ($activeHouseFilterCount diterapkan)'
-                            : 'Filter rumah kos berdasarkan harga sewa atau fasilitas kamar',
+                            ? 'Saring kamar ($activeHouseFilterCount kriteria aktif)'
+                            : 'Saring rumah kos berdasarkan harga sewa atau fasilitas kamar',
                         style: const TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,

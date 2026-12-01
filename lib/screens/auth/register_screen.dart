@@ -364,7 +364,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 const SizedBox(height: 16),
                 _buildPrefixedInput(
                   controller: _emailController,
-                  label: 'Email',
+                  label: 'Alamat email',
                   prefixIcon: Icons.alternate_email_rounded,
                   keyboardType: TextInputType.emailAddress,
                   validator: (val) {

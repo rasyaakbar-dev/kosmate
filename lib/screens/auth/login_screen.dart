@@ -234,7 +234,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   keyboardType: TextInputType.emailAddress,
                   autofocus: true,
                   decoration: const InputDecoration(
-                    labelText: 'Email',
+                    labelText: 'Alamat email',
                     hintText: 'nama@contoh.com',
                     prefixIcon: Icon(Icons.email_outlined),
                   ),
@@ -344,7 +344,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           const SizedBox(height: 32),
                           _buildPrefixedInput(
                             controller: _emailController,
-                            label: 'Email',
+                            label: 'Alamat email',
                             prefixIcon: Icons.account_circle_outlined,
                             keyboardType: TextInputType.emailAddress,
                             validator: (val) {

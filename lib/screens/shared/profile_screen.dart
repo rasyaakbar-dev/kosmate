@@ -189,7 +189,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   const Divider(height: 22, color: AppTheme.surfaceLight),
                   _buildInfoRow(
                     icon: Icons.email_outlined,
-                    label: 'Email',
+                    label: 'Alamat email',
                     value: _currentUser.email,
                   ),
                   const Divider(height: 22, color: AppTheme.surfaceLight),
