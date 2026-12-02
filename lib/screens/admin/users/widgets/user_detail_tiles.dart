@@ -630,7 +630,11 @@ class UserRoleBadge extends StatelessWidget {
         AppTheme.destructiveColor,
         'ADMINISTRATOR',
       ),
-      UserRole.owner => (AppTheme.warningLight, AppTheme.warningColor, 'PEMILIK'),
+      UserRole.owner => (
+        AppTheme.warningLight,
+        AppTheme.warningColor,
+        'PEMILIK',
+      ),
       UserRole.tenant => (
         AppTheme.primaryLight,
         AppTheme.primaryColor,

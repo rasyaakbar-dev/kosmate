@@ -323,7 +323,9 @@ class _TenantRoomTabState extends State<TenantRoomTab> {
         final query = _roomSearchQuery.toLowerCase();
         final roomMatches =
             room.roomNumber.toLowerCase().contains(query) ||
-            RoomTypes.displayName(room.roomType).toLowerCase().contains(query) ||
+            RoomTypes.displayName(room.roomType)
+                .toLowerCase()
+                .contains(query) ||
             room.roomType.toLowerCase().contains(query);
         final houseMatches =
             house?.houseName.toLowerCase().contains(query) == true ||
@@ -800,7 +802,7 @@ class _TenantRoomTabState extends State<TenantRoomTab> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 const Text(
-                                  'Permintaan Pemesanan Menunggu',
+                                  'Permintaan Menunggu',
                                   style: TextStyle(
                                     fontWeight: FontWeight.w700,
                                     fontSize: 14,

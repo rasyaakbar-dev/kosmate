@@ -2,7 +2,7 @@ name: kosmate
 description: Boarding house management app built with Flutter and Supabase.
 publish_to: 'none'
 
-version: 1.2.2
+version: 1.2.3
 
 environment:
   sdk: ^3.13.5

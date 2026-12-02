@@ -477,8 +477,10 @@ class _AdminPaymentsScreenState extends State<AdminPaymentsScreen> {
                         ),
                       ),
                       const SizedBox(height: 4),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        spacing: 8,
+                        runSpacing: 4,
                         children: [
                           Text(
                             Formatters.formatCurrency(p.amount),

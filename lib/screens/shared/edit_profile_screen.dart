@@ -590,7 +590,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                             )
                           : const Icon(Icons.save_outlined, size: 18),
                       label: const Text(
-                        'Simpan Perubahan',
+                        'Simpan',
                         style: TextStyle(
                           fontFamily: 'Roboto',
                           fontSize: 15,

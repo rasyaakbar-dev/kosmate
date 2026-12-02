@@ -207,10 +207,9 @@ class _TenantPaymentsTabState extends State<TenantPaymentsTab> {
         activePayment.room?.roomNumber ??
         _activeBooking?.room?.roomNumber ??
         '-';
-    final roomType =
-        RoomTypes.displayName(
-          activePayment.room?.roomType ?? _activeBooking?.room?.roomType ?? '-',
-        );
+    final roomType = RoomTypes.displayName(
+      activePayment.room?.roomType ?? _activeBooking?.room?.roomType ?? '-',
+    );
     final monthLabel = Formatters.formatMonthYear(activePayment.dueDate);
 
     return RefreshIndicator(

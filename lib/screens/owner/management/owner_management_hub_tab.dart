@@ -501,7 +501,7 @@ class _OwnerManagementHubTabState extends State<OwnerManagementHubTab> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             const Text(
-              'Permintaan Pemesanan Menunggu',
+              'Permintaan Menunggu',
               style: TextStyle(
                 fontFamily: 'Roboto',
                 fontSize: 18,
