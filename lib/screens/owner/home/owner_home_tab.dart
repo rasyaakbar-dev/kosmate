@@ -314,19 +314,19 @@ class _OwnerHomeTabState extends State<OwnerHomeTab> {
                   label: 'Kamar',
                   onTap: () => widget.onNavigateToTab(1),
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: 8),
                 _buildQuickActionTile(
                   icon: Icons.assignment_ind_outlined,
                   label: 'Pemesanan',
                   onTap: _showBookingRequestsModal,
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: 8),
                 _buildQuickActionTile(
                   icon: Icons.build_circle_outlined,
                   label: 'Keluhan',
                   onTap: _openComplaintsScreen,
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: 8),
                 _buildQuickActionTile(
                   icon: Icons.receipt_long_outlined,
                   label: 'Pembayaran',
@@ -584,26 +584,36 @@ class _OwnerHomeTabState extends State<OwnerHomeTab> {
             onTap: onTap,
             borderRadius: BorderRadius.circular(12),
             child: Container(
-              padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 4),
+              padding: const EdgeInsets.symmetric(vertical: 16),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppTheme.borderLight, width: 1.2),
+                border: Border.all(color: AppTheme.borderMedium, width: 1.2),
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(icon, color: AppTheme.accentColor, size: 24),
+                  SizedBox(
+                    height: 28,
+                    child: Center(
+                      child: Icon(icon, color: AppTheme.accentColor, size: 28),
+                    ),
+                  ),
                   const SizedBox(height: 8),
-                  Text(
-                    label,
-                    textAlign: TextAlign.center,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontFamily: 'Roboto',
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
-                      color: AppTheme.foregroundColor,
+                  SizedBox(
+                    height: 36,
+                    child: Center(
+                      child: Text(
+                        label,
+                        textAlign: TextAlign.center,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontFamily: 'Roboto',
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                          color: AppTheme.foregroundColor,
+                        ),
+                      ),
                     ),
                   ),
                 ],

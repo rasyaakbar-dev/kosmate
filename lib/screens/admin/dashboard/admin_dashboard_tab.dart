@@ -356,18 +356,28 @@ class _AdminDashboardTabState extends State<AdminDashboardTab> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(icon, color: AppTheme.accentColor, size: 28),
+                  SizedBox(
+                    height: 28,
+                    child: Center(
+                      child: Icon(icon, color: AppTheme.accentColor, size: 28),
+                    ),
+                  ),
                   const SizedBox(height: 8),
-                  Text(
-                    label,
-                    textAlign: TextAlign.center,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontFamily: 'Roboto',
-                      fontSize: 13,
-                      fontWeight: FontWeight.w500,
-                      color: AppTheme.foregroundColor,
+                  SizedBox(
+                    height: 36,
+                    child: Center(
+                      child: Text(
+                        label,
+                        textAlign: TextAlign.center,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontFamily: 'Roboto',
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                          color: AppTheme.foregroundColor,
+                        ),
+                      ),
                     ),
                   ),
                 ],
